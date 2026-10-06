@@ -1,13 +1,13 @@
 {
   "scenario": "S-0057",
   "version": "5f359c88252b",
-  "commit": "049e6b0d",
-  "run": "e2e-2026-10-06T17-47-58.702Z",
+  "commit": "0a42fb17",
+  "run": "e2e-2026-10-06T22-20-28.699Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T18:13:55.448Z",
-  "ms": 8,
+  "at": "2026-10-06T22:30:00.295Z",
+  "ms": 7,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,8 +38,8 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/phases.ts": "ab12103b663ec4567155bab023a5b873bb9bab5b",
-    "packages/core/test/phase-checks.test.ts": "e697651863295ea1cc87e40bc29ef9ca6bb1079b",
-    "packages/core/test/plan-task.test.ts": "255f1c3bfb76b2b14ba69093dfb928836296091a"
+    "packages/core/src/phases.ts": "6b76f822fb55108a52c70aeaac57c800a50671b9",
+    "packages/core/test/phase-checks.test.ts": "1f4ff718d4a297cee7233d1919799617a0e19186",
+    "packages/core/test/plan-task.test.ts": "d22b31216eca615b75817d4083ea482fabac0dc8"
   }
 }

@@ -1,9 +1,9 @@
-                       │  inbox   4 open                                                                                
+                       │  inbox   3 open                                                                                
  ◆ zarg                │                                                                                                
-   project · main      │  ▍◆ zarg          Add this to the requirements? the …  question · waiting · 2 options  18m     
-                       │   · zarg          Built: Parent assigns a chore; Parent removes a chore (790b…  report  7m     
- VIEWS               3 │   · zarg          Built: Parent removes a chore (1088e2d)  report  5m                          
-▍ ◆ Inbox            4 │   · zarg          Landing waits on your uncommitted edits in .zarg/plans/S-0…  report  now     
+   project · main      │  ▍◆ zarg          When the child sees the new chore, …  question · waiting · 2 options  6m     
+                       │   · zarg          Built: Parent assigns a chore; Parent removes a chore (d042…  report  3m     
+ VIEWS               3 │   · zarg          Built: Parent removes a chore (5f035f5)  report  now                         
+▍ ◇ Inbox            3 │                                                                                                
   ▤ Journeys           │                                                                                                
   ▤ Intents            │                                                                                                
                        │                                                                                                
@@ -37,4 +37,4 @@
                        │                                                                                                
                        │                                                                                                
                        │ › type a message, Enter to send                                                                
-                       │ core child · ◆ 1 blocking · 4 open · idle · thread main · zarg-router:dee…   ⏎ send   esc leave
+                       │ core child · ◆ 1 blocking · 3 open · idle · thread main · zarg-router:dee…   ⏎ send   esc leave

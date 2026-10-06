@@ -1,13 +1,13 @@
 {
   "scenario": "S-0025",
   "version": "6d66db3e8f9e",
-  "commit": "049e6b0d",
-  "run": "e2e-2026-10-06T17-47-58.702Z",
+  "commit": "0a42fb17",
+  "run": "e2e-2026-10-06T22-20-28.699Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T18:13:55.454Z",
-  "ms": 5,
+  "at": "2026-10-06T22:30:00.301Z",
+  "ms": 6,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -39,6 +39,6 @@
   "failure": null,
   "code": {
     "packages/core/src/reconcile.ts": "af371e163553c03fafb0c30299c4ceaf09636696",
-    "packages/e2e/journeys/J-0004.test.ts": "706c2196a843a465c159659cb61f59c5d472e49b"
+    "packages/e2e/journeys/J-0004.test.ts": "a9168eaa4cfd02b2701b99097139f23d7d6c493c"
   }
 }

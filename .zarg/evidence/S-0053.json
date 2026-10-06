@@ -1,12 +1,12 @@
 {
   "scenario": "S-0053",
   "version": "53ab7c965ea9",
-  "commit": "049e6b0d",
-  "run": "e2e-2026-10-06T17-47-58.702Z",
+  "commit": "0a42fb17",
+  "run": "e2e-2026-10-06T22-20-28.699Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T18:14:01.907Z",
+  "at": "2026-10-06T22:30:04.781Z",
   "ms": 6,
   "media": [
     {
@@ -40,13 +40,13 @@
       "caption": "the step as it played",
       "path": "media/S-0053/5-step.cast",
       "meta": {
-        "startAt": 16.6
+        "startAt": 14.6
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/phases.ts": "ab12103b663ec4567155bab023a5b873bb9bab5b",
+    "packages/core/src/phases.ts": "6b76f822fb55108a52c70aeaac57c800a50671b9",
     "packages/reconcile/src/merge.ts": "60c9670552f95087c83c21d5c9e9d52ede48f139",
     "packages/reconcile/test/pass.test.ts": "ca42c133fefb82f483f5e8a54f5a7e32300e709b",
     "packages/reconcile/test/worktree.test.ts": "8d6537917787f3df13bd4f790ad4ddbe735281b4"

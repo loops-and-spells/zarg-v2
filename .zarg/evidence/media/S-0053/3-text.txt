@@ -1,2 +1,4 @@
+// @scenario S-0003
 export const three = 3
+// @scenario S-0004
 export const four = 4

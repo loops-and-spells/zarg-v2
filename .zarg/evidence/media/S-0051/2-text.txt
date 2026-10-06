@@ -2,12 +2,12 @@
   {
     "kind": "landing-blocked",
     "title": "the implementation commit cannot land",
-    "detail": "waiting on your uncommitted edits in .zarg/plans/S-0001.md, src/chores.ts",
+    "detail": "waiting on your uncommitted edits in .zarg/plans/S-0001.md",
     "about": [
       "S-0001"
     ],
-    "pass": "3d72d6c5c659",
-    "id": "F-39f414f7",
-    "at": "2026-10-06T18:06:55.380Z"
+    "pass": "82bbc8589003",
+    "id": "F-7808b710",
+    "at": "2026-10-06T22:29:39.866Z"
   }
 ]

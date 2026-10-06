@@ -1,90 +1,70 @@
 diff --git a/src/chores.ts b/src/chores.ts
-index 8e78d42..6d95cc2 100644
+index 8e78d42..26c586d 100644
 --- a/src/chores.ts
 +++ b/src/chores.ts
-@@ -1 +1,32 @@
+@@ -1 +1,20 @@
 -export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
-+export type Viewer = { kind: "parent" } | { kind: "child"; child: string }
-+export type Chore = { readonly child: string; readonly chore: string }
++// A chore store per child: each child has their own list, plus a family union.
++export type Chores = ReadonlyArray<{ child: string; list: ReadonlyArray<string> }>
 +
 +// @scenario S-0001
-+export const assignTo = (
-+  chores: ReadonlyArray<Chore>,
-+  child: string,
-+  chore: string
-+): ReadonlyArray<Chore> => [...chores, { child, chore }]
++export const assign = (chores: Chores, child: string, chore: string): Chores =>
++  chores.some((entry) => entry.child === child)
++    ? chores.map((entry) => entry.child === child ? { child, list: [...entry.list, chore] } : entry)
++    : [...chores, { child, list: [chore] }]
 +
 +// @scenario S-0001
-+export const visibleTo = (
-+  chores: ReadonlyArray<Chore>,
-+  viewer: Viewer
-+): ReadonlyArray<Chore> =>
-+  viewer.kind === "parent" ? [...chores] : chores.filter(({ child }) => child === viewer.child);
++export const childChores = (chores: Chores, child: string): ReadonlyArray<string> =>
++  chores.find((entry) => entry.child === child)?.list ?? []
++
++// @scenario S-0001
++export const familyChores = (chores: Chores): ReadonlyArray<string> =>
++  chores.flatMap((entry) => entry.list)
 +
 +// @scenario S-0002
-+export const assign = (store: ReadonlyArray<Chore>, chore: string, child = ""): ReadonlyArray<Chore> =>
-+  [...store, { chore, child }]
-+
-+// @scenario S-0002
-+export const remove = (store: ReadonlyArray<Chore>, chore: string): ReadonlyArray<Chore> =>
-+  store.filter((entry) => entry.chore !== chore)
-+
-+// @scenario S-0002
-+export const familyChores = (store: ReadonlyArray<Chore>): ReadonlyArray<string> =>
-+  store.map((entry) => entry.chore)
-+
-+// @scenario S-0002
-+export const childChores = (store: ReadonlyArray<Chore>, child: string): ReadonlyArray<string> =>
-+  store.filter((entry) => entry.child === child).map((entry) => entry.chore)
++export const remove = (chores: Chores, chore: string): Chores =>
++  chores.map((entry) => ({ child: entry.child, list: entry.list.filter((assigned) => assigned !== chore) }))
 diff --git a/test/chores.test.ts b/test/chores.test.ts
-index 1596ebe..a553691 100644
+index 1596ebe..6ea0163 100644
 --- a/test/chores.test.ts
 +++ b/test/chores.test.ts
-@@ -1,6 +1,45 @@
+@@ -1,6 +1,35 @@
  import { expect, test } from "bun:test"
 -import { assign } from "../src/chores"
-+import { assign, assignTo, childChores, familyChores, remove, visibleTo } from "../src/chores"
++import { assign, childChores, familyChores, remove } from "../src/chores"
++import type { Chores } from "../src/chores"
  
+-test("a chore is assigned", () => {
+-  expect(assign([], "dishes")).toEqual(["dishes"])
 +// @scenario S-0001
-+test("a parent sees the family's chores", () => {
-+  const store = assignTo([], "kid", "dishes")
-+  expect(visibleTo(store, { kind: "parent" }).length).toBe(1)
++test("a chore is assigned to a child", () => {
++  expect(childChores(assign([], "Ada", "dishes"), "Ada")).toEqual(["dishes"])
+ })
++
++// @scenario S-0001
++test("the parent sees the family's chores", () => {
++  expect(familyChores(assign([], "Ada", "dishes"))).toEqual(["dishes"])
 +})
 +
-+// @scenario S-0002
- test("a chore is assigned", () => {
--  expect(assign([], "dishes")).toEqual(["dishes"])
-+  const store = assign([], "dishes", "kid")
-+  expect(familyChores(store)).toEqual(["dishes"])
-+  expect(childChores(store, "kid")).toEqual(["dishes"])
- })
++// @scenario S-0001
++test("another child does not see it", () => {
++  expect(childChores(assign([], "Ada", "dishes"), "Ben")).toEqual([])
++})
 +
 +// @scenario S-0002
 +test("a chore is removed", () => {
-+  const store = assign(assign([], "dishes", "kid"), "laundry", "kid")
-+  const after = remove(store, "dishes")
-+  expect(after).not.toContainEqual({ chore: "dishes", child: "kid" })
++  expect(childChores(remove(assign([], "Ada", "dishes"), "dishes"), "Ada")).toEqual([])
 +})
 +
 +// @scenario S-0002
-+test("a removed chore leaves every list", () => {
-+  const store = assign(assign([], "dishes", "kid"), "laundry", "kid")
-+  const after = remove(store, "dishes")
-+  expect(familyChores(after)).not.toContain("dishes")
-+  expect(childChores(after, "kid")).not.toContain("dishes")
-+  expect(familyChores(after)).toContain("laundry")
++test("removal leaves every list", () => {
++  const dishes = "dishes"
++  const state = (list: ReadonlyArray<string>): Chores => [{ child: "Ada", list }]
++  const lists = [
++    assign(state([]), "Ada", dishes),
++    assign(state(["dusting"]), "Ada", dishes),
++    assign(state([dishes, "vacuum"]), "Ada", dishes),
++  ]
++  expect(lists.map((chores) => childChores(remove(chores, dishes), "Ada"))).toEqual([[], ["dusting"], ["vacuum"]])
 +})
-+
-+// @scenario S-0001
-+test("a chore assigned to a child appears in that child's view", () => {
-+  const store = assignTo([], "kid", "dishes")
-+  expect(visibleTo(store, { kind: "child", child: "kid" })).toEqual([
-+    { child: "kid", chore: "dishes" },
-+  ])
-+})
-+
-+// @scenario S-0001
-+test("assigning to one child stays out of another child's view", () => {
-+  const store = assignTo([], "kid", "dishes")
-+  expect(visibleTo(store, { kind: "child", child: "other" })).toEqual([])
-+});
+\ No newline at end of file

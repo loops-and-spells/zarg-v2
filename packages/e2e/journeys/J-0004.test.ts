@@ -189,7 +189,10 @@ const SECRET = "zt-e2e-reconcile-hush-5521"
 const PLAN = 'return yield* Rlm.done({ value: { plan: "## Approach\\nWrite it.\\n## Files\\n- src — it\\n## Tests\\n- the project test — it\\n## Depends on\\nnone" } })'
 const done = (files: ReadonlyArray<string>) => `return yield* Rlm.done({ value: { files: ${JSON.stringify(files)}, summary: "written" } })`
 const write = (path: string, content: string) => `yield* Fs.write({ path: ${JSON.stringify(path)}, content: ${JSON.stringify(content)} })`
-const implement = (id: string, path: string, content: string, before = "") => ({ when: `Implement scenario ${id} by`, cells: [`${before}${write(path, content)}\n${done([path])}`] })
+// Built code carries its scenario's tag (a pass refuses a scenario with none); written in parts, so this file holds no tag.
+const TAG = "@" + "scenario"
+const tagged = (id: string, content: string) => `// ${TAG} ${id}\n${content}`
+const implement = (id: string, path: string, content: string, before = "") => ({ when: `Implement scenario ${id} by`, cells: [`${before}${write(path, tagged(id, content))}\n${done([path])}`] })
 const STUB_FILE = join(mkdtempSync(join(tmpdir(), "zarg-e2e-stub-")), "cells.json")
 writeFileSync(
   STUB_FILE,
@@ -199,7 +202,7 @@ writeFileSync(
     routes: [
       // S-0003 built again for a code plan: its plan follows the finding, its implementation changes the code.
       { when: "following this finding", cells: ['return yield* Rlm.done({ value: { plan: "## Approach\\nREDO-S0003: three is thirty-three.\\n## Files\\n- src/three.ts — it\\n## Tests\\n- the project test — it\\n## Depends on\\nnone" } })'] },
-      { when: "REDO-S0003", cells: [`${write("src/three.ts", "export const three = 33\n")}\n${done(["src/three.ts"])}`] },
+      { when: "REDO-S0003", cells: [`${write("src/three.ts", tagged("S-0003", "export const three = 33\n"))}\n${done(["src/three.ts"])}`] },
       // zarg takes up the finding S-0002 left: it asks the operator what to do.
       { when: "S-0002 cannot be planned", cells: ['const a = yield* Inquire.ask({ question: "S-0002 cannot be planned: reword it, or drop it?", options: [{ id: "reword", label: "Reword S-0002", recommended: true }, { id: "drop", label: "Drop S-0002" }] })\nyield* Rlm.done({ value: String(a.choice) })'] },
       { when: "implementation plan for scenario S-0001:", cells: [PLAN] },
@@ -207,14 +210,14 @@ writeFileSync(
       { when: "implementation plan for scenario S-0002:", cells: ['return yield* Rlm.done({ value: { blocked: "S-0002 contradicts S-0001: a chore cannot leave every list while it stays assigned" } })', PLAN] },
       { when: "implementation plan for scenario", cells: [PLAN] },
       // S-0001 runs a command first: its environment, with the project's secret in the core's.
-      { when: "Implement scenario S-0001 by", cells: ['const r = yield* Sh.run({ command: "env" })\nreturn r', `${write("src/assign.ts", "export const assignTo = (child: string) => child\n")}\n${done(["src/assign.ts"])}`] },
+      { when: "Implement scenario S-0001 by", cells: ['const r = yield* Sh.run({ command: "env" })\nreturn r', `${write("src/assign.ts", tagged("S-0001", "export const assignTo = (child: string) => child\n"))}\n${done(["src/assign.ts"])}`] },
       { when: "Implement scenario S-0002 by", cells: ['return yield* Rlm.done({ value: { files: [], summary: "", blocked: "S-0002 contradicts S-0001: removing leaves the chore assigned" } })'] },
       // Two scenarios adding the same file: an obvious conflict (resolved), then one beyond an obvious fix (not).
       implement("S-0003", "src/shared.ts", "export const three = 3\n"),
       implement("S-0004", "src/shared.ts", "export const four = 4\n"),
       implement("S-0005", "src/other.ts", "export const five = 5\n"),
       implement("S-0006", "src/other.ts", "export const five = 6\n"),
-      { when: "These files have merge conflicts", cells: [`${write("src/shared.ts", "export const three = 3\nexport const four = 4\n")}\nreturn yield* Rlm.done({ value: { resolved: true } })`, "return yield* Rlm.done({ value: { resolved: false } })"] },
+      { when: "These files have merge conflicts", cells: [`${write("src/shared.ts", `${tagged("S-0003", "export const three = 3\n")}${tagged("S-0004", "export const four = 4\n")}`)}\nreturn yield* Rlm.done({ value: { resolved: true } })`, "return yield* Rlm.done({ value: { resolved: false } })"] },
       // S-0008 writes a test that fails; the fixes change nothing: verify keeps failing.
       implement("S-0008", "test/eight.test.ts", 'import { expect, test } from "bun:test"\ntest("eight", () => expect(8).toBe(9))\n'),
       { when: "Verify fails after merging", cells: ['return yield* Rlm.done({ value: "nothing to change" })'] },
@@ -290,7 +293,8 @@ journey(
       expect(log).toContain("S-0004")
       const shared = readFileSync(join(s.w.project, "src/shared.ts"), "utf8")
       s.note("buffer", "src/shared.ts", shared)
-      expect(shared).toBe("export const three = 3\nexport const four = 4\n")
+      expect(shared).toContain("export const three = 3\n")
+      expect(shared).toContain("export const four = 4\n")
     })
 
     proves("S-0054", async (s) => {
@@ -351,7 +355,7 @@ journey(
       s.note("buffer", "git log", git(s.w, "log", "-2", "--format=%h %s"))
       s.note("buffer", ".zarg/backlog/B-90.json", readFileSync(file, "utf8"))
       expect(git(s.w, "log", "-1", "--format=%s")).toContain("S-0003")
-      expect(readFileSync(join(s.w.project, "src/three.ts"), "utf8")).toBe("export const three = 33\n")
+      expect(readFileSync(join(s.w.project, "src/three.ts"), "utf8")).toContain("export const three = 33\n")
       expect(tasksOf(s.w, "plan").some((x) => x.includes("three is thirty-three"))).toBe(true)
     }, { timeoutMs: 300_000 })
 

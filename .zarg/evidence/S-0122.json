@@ -1,13 +1,13 @@
 {
   "scenario": "S-0122",
   "version": "07777df12379",
-  "commit": "049e6b0d",
-  "run": "e2e-2026-10-06T17-47-58.702Z",
+  "commit": "0a42fb17",
+  "run": "e2e-2026-10-06T22-20-28.699Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T18:14:35.200Z",
-  "ms": 10572,
+  "at": "2026-10-06T22:30:39.912Z",
+  "ms": 12353,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -48,18 +48,18 @@
       "caption": "the step as it played",
       "path": "media/S-0122/6-step.cast",
       "meta": {
-        "startAt": 39.3
+        "startAt": 37.4
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/phases.ts": "ab12103b663ec4567155bab023a5b873bb9bab5b",
+    "packages/core/src/phases.ts": "6b76f822fb55108a52c70aeaac57c800a50671b9",
     "packages/core/src/planner.ts": "faff7029cb324dde95625d05a61ea0f576c3ba65",
-    "packages/core/test/phase-checks.test.ts": "e697651863295ea1cc87e40bc29ef9ca6bb1079b",
-    "packages/core/test/plan-task.test.ts": "255f1c3bfb76b2b14ba69093dfb928836296091a",
+    "packages/core/test/phase-checks.test.ts": "1f4ff718d4a297cee7233d1919799617a0e19186",
+    "packages/core/test/plan-task.test.ts": "d22b31216eca615b75817d4083ea482fabac0dc8",
     "packages/core/test/planner.test.ts": "34bbe7a1e8fe6b83d33bab97d795ae9d9489b005",
-    "packages/e2e/journeys/J-0004.test.ts": "706c2196a843a465c159659cb61f59c5d472e49b",
+    "packages/e2e/journeys/J-0004.test.ts": "a9168eaa4cfd02b2701b99097139f23d7d6c493c",
     "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
     "packages/plugin-backlog/test/inbox.test.ts": "28df97591af5bd240b0839defd177ac92198f781",
     "packages/plugin-backlog/test/items.test.ts": "b6a5bb15d4db2493567d11b7b18fc716524bf179",
