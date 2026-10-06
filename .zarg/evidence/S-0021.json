@@ -1,13 +1,13 @@
 {
   "scenario": "S-0021",
   "version": "1b0d2bacb789",
-  "commit": "2c6a3b60",
-  "run": "e2e-2026-10-06T12-31-51.651Z",
+  "commit": "0852b69f",
+  "run": "e2e-2026-10-06T14-52-53.754Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T12:35:50.735Z",
-  "ms": 7,
+  "at": "2026-10-06T14:58:27.649Z",
+  "ms": 8,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,13 +32,15 @@
       "caption": "the step as it played",
       "path": "media/S-0021/4-step.cast",
       "meta": {
-        "startAt": 231.2
+        "startAt": 325.9
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/phases.ts": "98f5743d67e554390bf5141aecfe772b41ccfc4e",
-    "packages/core/test/phase-checks.test.ts": "a45503f6d0411642b13af8abe1e863a15f9304a5"
+    "packages/core/src/phases.ts": "ab12103b663ec4567155bab023a5b873bb9bab5b",
+    "packages/core/test/phase-checks.test.ts": "e697651863295ea1cc87e40bc29ef9ca6bb1079b",
+    "packages/rlm/src/services/core.ts": "92d8b69887f44ae025eacea39d4a52154b914aa9",
+    "packages/rlm/test/fs.test.ts": "658b637baa8bbd131cfe8cd2be6069d498e9e55c"
   }
 }

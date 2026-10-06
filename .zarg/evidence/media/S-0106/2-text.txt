@@ -5,20 +5,20 @@
   ],
   "persona": "Parent",
   "kind": "drift",
-  "severity": "high",
-  "note": "The step says the chore leaves every list, but the shown `remove` returns the chores array unchanged and only marks it hidden for the parent; every other list still shows it. Suggested graph change: change the `remove` op to filter out `_chore` from `chores` so the chore actually leaves every list.",
+  "severity": "medium",
+  "note": "The step says the chore leaves every list, but `remove` only marks it hidden for the parent and returns the list unchanged, so every other list still shows it. Suggest changing the op so `remove` filters out `_chore` from all lists, or revise the step to say \"Then the chore is hidden only for the parent and remains in every other list.\"",
   "from": {
     "agent": "rehearse",
-    "run": "r-72134838"
+    "run": "r-45abb08b"
   },
   "triage": {
     "on": true,
     "why": "ask · real 1.00",
     "by": "agent"
   },
-  "id": "F-60a09fe4",
+  "id": "F-f93de846",
   "count": 1,
   "runs": [
-    "rehearse:r-72134838"
+    "rehearse:r-45abb08b"
   ]
 }

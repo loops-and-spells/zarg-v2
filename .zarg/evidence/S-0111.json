@@ -1,13 +1,13 @@
 {
   "scenario": "S-0111",
   "version": "807837da9af6",
-  "commit": "405120b2",
-  "run": "e2e-2026-10-06T11-47-44.895Z",
+  "commit": "0852b69f",
+  "run": "e2e-2026-10-06T14-51-30.427Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T11:47:56.680Z",
-  "ms": 858,
+  "at": "2026-10-06T14:51:44.140Z",
+  "ms": 884,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -40,15 +40,15 @@
       "caption": "the step as it played",
       "path": "media/S-0111/5-step.cast",
       "meta": {
-        "startAt": 9.4
+        "startAt": 11.2
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/planner.ts": "98f649c2d309401e046b1dd607f0ea48bfd6cd22",
-    "packages/core/test/planner.test.ts": "4dd51b5ccc4c40a48ad2d329f5d7690458a63e9a",
-    "packages/plugin-backlog/src/index.ts": "f843349a1b6d8ffb3e04b8ae9b9e6f23772af22e",
+    "packages/core/src/planner.ts": "aa54df958926da181d7e699acedc9cd84e3604b6",
+    "packages/core/test/planner.test.ts": "20fbacc88efb215e194f49cb623f7aa4ded25232",
+    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
     "packages/plugin-backlog/test/backlog.test.ts": "78cbe42e24b676d71395e680f8b7722ce4822785"
   }
 }

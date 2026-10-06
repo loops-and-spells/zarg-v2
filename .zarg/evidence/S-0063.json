@@ -1,13 +1,13 @@
 {
   "scenario": "S-0063",
   "version": "07bf040233c3",
-  "commit": "405120b2",
-  "run": "e2e-2026-10-06T11-46-12.899Z",
+  "commit": "0852b69f",
+  "run": "e2e-2026-10-06T14-49-36.678Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T11:46:48.104Z",
-  "ms": 1561,
+  "at": "2026-10-06T14:50:13.405Z",
+  "ms": 1563,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -24,13 +24,13 @@
       "caption": "the step as it played",
       "path": "media/S-0063/3-step.cast",
       "meta": {
-        "startAt": 7.1
+        "startAt": 7.2
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/plugin/src/runtime/powers.ts": "5f2696731d331d8d311938c54ca555d921290289",
+    "packages/plugin/src/runtime/powers.ts": "95554bbe03ab80664107fbc8b75a736bcac01281",
     "packages/plugin/test/powers.test.ts": "274890f9808c32d3e98f35dffc5e420cc3eba4db"
   }
 }

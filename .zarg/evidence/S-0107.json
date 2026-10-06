@@ -1,13 +1,13 @@
 {
   "scenario": "S-0107",
   "version": "003a42df5302",
-  "commit": "405120b2",
-  "run": "e2e-2026-10-06T11-47-44.895Z",
+  "commit": "0852b69f",
+  "run": "e2e-2026-10-06T14-51-30.427Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T11:48:41.941Z",
-  "ms": 5,
+  "at": "2026-10-06T14:52:53.618Z",
+  "ms": 6,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,7 +32,7 @@
       "caption": "the step as it played",
       "path": "media/S-0107/4-step.cast",
       "meta": {
-        "startAt": 43.5
+        "startAt": 67.7
       }
     }
   ],
@@ -44,7 +44,7 @@
     "packages/agent-rehearse/test/findings.test.ts": "80cf883c200423b1ab0dbd9959457cc9d226c068",
     "packages/agent-rehearse/test/screen.test.ts": "955c476a648e06b3d208c2a89f3e42f1b5decac0",
     "packages/agent-rehearse/test/triage.test.ts": "b6b8e02271dacfe5631a0f94ccc88b80d41db0a5",
-    "packages/plugin-backlog/src/index.ts": "f843349a1b6d8ffb3e04b8ae9b9e6f23772af22e",
-    "packages/plugin-backlog/test/inbox.test.ts": "c16b06d87dcf1c511e343c68bbc768dc5af13f2d"
+    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
+    "packages/plugin-backlog/test/inbox.test.ts": "28df97591af5bd240b0839defd177ac92198f781"
   }
 }

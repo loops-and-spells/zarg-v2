@@ -1,5 +1,1 @@
-This graph has nothing that says what the product is for yet. What does it do for the people using it — which result or rule matters most to them?
-
-One result it must reach: Add intent I-0001 titled from your words, then add-outcome to it one sentence, at most 20 words, one idea, no "if".
-
-One rule it must keep: Add intent I-0001 titled from your words, then add-constraint to it one sentence, at most 20 words, one idea, no "if".
+What is this product for, and who uses it? In your words: who meets it, and what does it do for them.

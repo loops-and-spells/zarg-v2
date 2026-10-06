@@ -1,12 +1,15 @@
 bun test v1.4.2 (744846f84)
 
 test/chores.test.ts:
-(pass) a chore is assigned [0.09ms]
-(pass) the parent sees the family's chores [0.05ms]
-(pass) the child sees the new chore [0.01ms]
-(pass) a chore is removed from every list [0.09ms]
+(pass) a chore is assigned [0.10ms]
+(pass) the parent sees the new chore [0.01ms]
+(pass) the child sees the new chore [0.09ms]
+(pass) a chore assigned to another child stays unseen [0.01ms]
+(pass) a chore is removed [0.03ms]
+(pass) removing a chore keeps the others
+(pass) removing an unnamed chore changes nothing
 
- 4 pass
+ 7 pass
  0 fail
  7 expect() calls
-Ran 4 tests across 1 file. [11.00ms]
+Ran 7 tests across 1 file. [12.00ms]

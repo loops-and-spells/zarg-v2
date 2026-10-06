@@ -1,3 +1,3 @@
-Landed S-0001, S-0002 in bb9a629.
-Landed S-0002 in b21509f.
+Landed S-0001, S-0002 in 59f5a5f.
+Landed S-0002 in 96e89ad.
 Landing waits on your uncommitted edits in .zarg/plans/S-0001.md: commit or stash them (try 1 of 2, again in 3s).

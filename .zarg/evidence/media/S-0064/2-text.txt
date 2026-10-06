@@ -1,6 +1,6 @@
 [
   {
     "kind": "fs-read",
-    "glob": "/tmp/zarg-e2e-H6k5sz/project/notes/b.md"
+    "glob": "/tmp/zarg-e2e-wk6C3J/project/notes/b.md"
   }
 ]

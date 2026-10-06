@@ -1,13 +1,13 @@
 {
   "scenario": "S-0122",
   "version": "07777df12379",
-  "commit": "2c6a3b60",
-  "run": "e2e-2026-10-06T12-31-51.651Z",
+  "commit": "0852b69f",
+  "run": "e2e-2026-10-06T14-52-53.754Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T12:49:50.249Z",
-  "ms": 12418,
+  "at": "2026-10-06T15:13:33.719Z",
+  "ms": 10573,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -48,20 +48,20 @@
       "caption": "the step as it played",
       "path": "media/S-0122/6-step.cast",
       "meta": {
-        "startAt": 39.2
+        "startAt": 39.3
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/phases.ts": "98f5743d67e554390bf5141aecfe772b41ccfc4e",
-    "packages/core/src/planner.ts": "98f649c2d309401e046b1dd607f0ea48bfd6cd22",
-    "packages/core/test/phase-checks.test.ts": "a45503f6d0411642b13af8abe1e863a15f9304a5",
-    "packages/core/test/plan-task.test.ts": "62fb5e69d570214281e743697cc1c207a9495444",
-    "packages/core/test/planner.test.ts": "4dd51b5ccc4c40a48ad2d329f5d7690458a63e9a",
+    "packages/core/src/phases.ts": "ab12103b663ec4567155bab023a5b873bb9bab5b",
+    "packages/core/src/planner.ts": "aa54df958926da181d7e699acedc9cd84e3604b6",
+    "packages/core/test/phase-checks.test.ts": "e697651863295ea1cc87e40bc29ef9ca6bb1079b",
+    "packages/core/test/plan-task.test.ts": "255f1c3bfb76b2b14ba69093dfb928836296091a",
+    "packages/core/test/planner.test.ts": "20fbacc88efb215e194f49cb623f7aa4ded25232",
     "packages/e2e/journeys/J-0004.test.ts": "706c2196a843a465c159659cb61f59c5d472e49b",
-    "packages/plugin-backlog/src/index.ts": "f843349a1b6d8ffb3e04b8ae9b9e6f23772af22e",
-    "packages/plugin-backlog/test/inbox.test.ts": "c16b06d87dcf1c511e343c68bbc768dc5af13f2d",
+    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
+    "packages/plugin-backlog/test/inbox.test.ts": "28df97591af5bd240b0839defd177ac92198f781",
     "packages/plugin-backlog/test/items.test.ts": "b6a5bb15d4db2493567d11b7b18fc716524bf179",
     "packages/reconcile/src/redo.ts": "a5a4c7f140fbcdc38d97a4bb6c967d7bab01d7e6",
     "packages/reconcile/test/pass.test.ts": "ca42c133fefb82f483f5e8a54f5a7e32300e709b"

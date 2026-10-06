@@ -1,43 +1,54 @@
 {
-  "title": "Parent awards points for finished chores",
+  "title": "Chore Assignee opens Chore List",
   "journey": "",
   "scenarios": [],
   "changes": [
     {
-      "tool": "add-journey",
+      "tool": "add-persona",
       "params": {
-        "name": "Reward chores"
+        "name": "Chore Assignee",
+        "kind": "human",
+        "text": "a family member who opens the app to check their chores"
       }
     },
     {
-      "tool": "add-persona",
+      "tool": "add-journey",
       "params": {
-        "name": "Parent",
-        "kind": "human",
-        "text": "a parent who runs the family chore list"
+        "name": "Check Chores"
       }
     },
     {
       "tool": "add-scenario",
       "params": {
-        "title": "Parent awards points for finished chores",
-        "when": "the parent marks a chore finished",
+        "title": "Chore Assignee checks own chores",
+        "when": "they open their chore list",
         "by": [
           {
-            "name": "Parent"
+            "name": "Chore Assignee"
           }
         ],
         "in": [
           {
-            "id": "J-0001"
+            "name": "Check Chores"
           }
         ],
         "arrives": {
-          "text": "the family chore list"
+          "text": "App Home"
         },
         "then": [
           {
-            "text": "the app credits points to the child"
+            "text": "App Home lists only chores assigned to Chore Assignee"
+          },
+          {
+            "text": "each listed chore names its assignee clearly"
+          }
+        ],
+        "given": [
+          {
+            "text": "they are a signed-in family member"
+          },
+          {
+            "text": "chores were assigned to them by another member"
           }
         ]
       }
@@ -49,18 +60,19 @@
         "journey": {
           "id": "J-0001"
         },
-        "outcome": "O-0003"
+        "outcome": "O-0001"
       }
     }
   ],
   "feedback": [],
   "steps": [
-    "Add journey Reward chores",
-    "Add human persona Parent who runs the family chore list",
-    "Add scenario Parent awards points for finished chores in Rewards chores",
-    "Have it serve O-0003 Parents reward finished chores with points"
+    "Add a Chore Assignee persona",
+    "Create a Check Chores journey",
+    "Add a scenario where they open their chore list and arrive at App Home",
+    "Make App Home list only their assigned chores, each naming its assignee",
+    "Link Check Chores to the outcome"
   ],
-  "serves": "gherkin/outcome:O-0003@f54217de9d5b",
+  "serves": "gherkin/outcome:O-0001@f5ebc0ef2fe2",
   "id": "B-01",
   "status": "backlog",
   "events": [

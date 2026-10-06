@@ -1,97 +1,99 @@
 diff --git a/src/chores.ts b/src/chores.ts
-index 8e78d42..601e861 100644
+index 8e78d42..89007c0 100644
 --- a/src/chores.ts
 +++ b/src/chores.ts
-@@ -1 +1,53 @@
- export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
+@@ -1 +1,46 @@
+-export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
++/** A chore: its text and the child it belongs to (the assignee). */
++export type Chore = {
++  readonly text: string
++  readonly child: string
++}
 +
++/** The family's chore list: entries are chores, or bare chore texts. */
++export type FamilyChores = ReadonlyArray<Chore | string>
++
++// @scenario S-0001
++/** The parent assigns a chore, naming a child it belongs to; without a child the entry is the bare text. */
++export const assign = (
++  chores: FamilyChores,
++  chore: string,
++  child?: string,
++): FamilyChores =>
++  child === undefined ? [...chores, chore] : [...chores, { text: chore, child }]
++
++// @scenario S-0001
++/** The parent/family view: the whole family list (ST-0001). */
++export const familyView = (chores: FamilyChores): FamilyChores => chores
++
++// @scenario S-0001
++/** The child view: only the entries whose assignee is this child's id (ST-0002). */
++export const visibleTo = (chores: FamilyChores, child: string): FamilyChores =>
++  chores.filter((entry) => typeof entry !== "string" && entry.child === child)
++
++// @scenario S-0001
 +// @scenario S-0002
-+export const remove = (chores: ReadonlyArray<string>, chore: string) =>
-+  chores.filter((c) => c !== chore)
-+
-+export type ChoreStore = {
-+  readonly family: ReadonlyArray<string>;
-+  readonly children: Record<string, ReadonlyArray<string>>;
-+}
-+
-+const store: { family: string[]; children: Record<string, string[]> } = {
-+  family: [],
-+  children: {},
-+}
-+
-+// @scenario S-0001
-+// the model: the family's chores list plus each child's own list, one operation to add, one to remove
-+export const makeChoreStore = (): ChoreStore => ({
-+  family: [...store.family],
-+  children: { ...store.children },
-+})
-+
-+// @scenario S-0001
-+export const resetChoreStore = () => {
-+  store.family = []
-+  store.children = {}
-+}
-+
-+// @scenario S-0001
-+// ST-0001 parent view: every chore assigned to any child
-+export const familyChores = () => store.family
-+
-+// @scenario S-0001
-+// ST-0002 child view: the target child's own list
-+export const childChores = (childId: string) => store.children[childId] ?? []
-+
-+// @scenario S-0001
-+// When: assign a chore to a child — appended to the child's list and to the family list, so the child sees it and the parent's family view contains it
-+export const assignToChild = (childId: string, chore: string) => {
-+  store.children[childId] = assign(store.children[childId] ?? [], chore)
-+  store.family = assign(store.family, chore)
-+  return childChores(childId)
-+}
-+
-+// @scenario S-0001
-+// companion S-0002 sharing ST-0001: purge the chore from every list
-+export const removeChore = (chore: string) => {
-+  store.family = remove(store.family, chore)
-+  for (const childId of Object.keys(store.children)) {
-+    store.children[childId] = remove(store.children[childId], chore)
-+  }
-+}
++/** The parent takes a chore back; matched by its text (a string) or a selector on text/assignee, it leaves every family list (ST-0003). */
++export const remove = (
++  chores: FamilyChores,
++  /** a chore's text, or { text?, child? } to match the assignee as well */
++  match: string | { readonly text?: string; readonly child?: string },
++): FamilyChores =>
++  chores.filter((entry) => {
++    if (typeof entry === "string") {
++      if (typeof match === "string") return entry !== match
++      if (match.text !== undefined) return entry !== match.text
++      return true
++    }
++    if (typeof match === "string") return entry.text !== match
++    if (match.text !== undefined && entry.text === match.text) return false
++    if (match.child !== undefined && entry.child === match.child) return false
++    return true
++  })
 diff --git a/test/chores.test.ts b/test/chores.test.ts
-index 1596ebe..090a5d3 100644
+index 1596ebe..b5acb9b 100644
 --- a/test/chores.test.ts
 +++ b/test/chores.test.ts
-@@ -1,6 +1,32 @@
--import { expect, test } from "bun:test"
+@@ -1,6 +1,40 @@
+ import { expect, test } from "bun:test"
 -import { assign } from "../src/chores"
-+import { expect, test, beforeEach } from "bun:test"
-+import { assign, remove, assignToChild, childChores, familyChores, resetChoreStore } from "../src/chores"
-+
-+beforeEach(() => {
-+  resetChoreStore()
-+})
++import { assign, familyView, visibleTo, remove } from "../src/chores"
  
++// @scenario S-0001
  test("a chore is assigned", () => {
-   expect(assign([], "dishes")).toEqual(["dishes"])
- })
+-  expect(assign([], "dishes")).toEqual(["dishes"])
++  expect(assign([], "dishes", "kid-1")).toEqual([{ text: "dishes", child: "kid-1" }])
++})
 +
 +// @scenario S-0001
-+test("the parent sees the family's chores", () => {
-+  expect(familyChores()).toEqual([])
-+  assignToChild("child-1", "dishes")
-+  assignToChild("child-2", "laundry")
-+  expect(familyChores()).toEqual(["dishes", "laundry"])
++test("the parent sees the new chore", () => {
++  const family = assign([], "dishes", "kid-1")
++  expect(familyView(family)).toEqual([{ text: "dishes", child: "kid-1" }])
 +})
 +
 +// @scenario S-0001
 +test("the child sees the new chore", () => {
-+  expect(childChores("child-1")).toEqual([])
-+  assignToChild("child-1", "dishes")
-+  expect(childChores("child-1")).toEqual(["dishes"])
-+  // child-2 never receives it
-+  expect(childChores("child-2")).toEqual([])
++  const family = assign([], "dishes", "kid-1")
++  expect(visibleTo(family, "kid-1")).toEqual([{ text: "dishes", child: "kid-1" }])
 +})
 +
-+// @scenario S-0002
-+test("a chore is removed from every list", () => {
-+  expect(remove(["dishes", "trash", "laundry"], "dishes")).toEqual(["trash", "laundry"])
++// @scenario S-0001
++test("a chore assigned to another child stays unseen", () => {
++  const family = assign([], "dishes", "kid-1")
++  expect(visibleTo(family, "kid-2")).toEqual([])
 +})
++
++// @scenario S-0002 — a chore is removed; it leaves the list it showed in
++test("a chore is removed", () => {
++  expect(remove(["dishes"], "dishes")).toEqual([])
++})
++
++// @scenario S-0002 — removing a chore keeps the others
++test("removing a chore keeps the others", () => {
++  expect(remove(["dishes", "trash"], "dishes")).toEqual(["trash"])
++})
++
++// @scenario S-0002 — removing an unnamed chore changes nothing
++test("removing an unnamed chore changes nothing", () => {
++  expect(remove(["dishes"], "trash")).toEqual(["dishes"])
+ })

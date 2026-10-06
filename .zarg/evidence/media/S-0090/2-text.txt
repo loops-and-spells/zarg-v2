@@ -1,4 +1,4 @@
 {
   "error": "CoreStartError",
-  "message": "a zarg session is running here (pid 4149705); zarg --attach to join it, or quit it first"
+  "message": "a zarg session is running here (pid 881710); zarg --attach to join it, or quit it first"
 }

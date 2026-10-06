@@ -1,3 +1,4 @@
 Add this to the requirements?
 
-Intent I-0001 "A todo app for families": add outcome "Parents reward finished chores with points." (from the developer's words in the conversation: "The app also lets parents reward finished chores with points. Keep that as an outcome.").
+I-0001 A todo app for families:
+  Add Outcome    Parents award points to their children for finishing chores.

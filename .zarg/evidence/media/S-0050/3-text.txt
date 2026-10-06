@@ -1,9 +1,9 @@
-                       │  inbox   2 open                                                                                
+                       │  inbox   4 open                                                                                
  ◆ zarg                │                                                                                                
-   project · main      │  ▍◆ zarg          What can the user do when "the chil…  question · waiting · 4 options  7m     
-                       │   · zarg          Landing waits on your uncommitted edits in .zarg/plans/S-0…  report  now     
- VIEWS               3 │                                                                                                
-▍ ◇ Inbox            2 │                                                                                                
+   project · main      │  ▍◆ zarg          When a child sees the new chore ("…  question · waiting · 3 options  12m     
+                       │   · zarg          Built: Parent assigns a chore; Parent removes a chore (59f5…  report  7m     
+ VIEWS               3 │   · zarg          Built: Parent removes a chore (96e89ad)  report  1m                          
+▍ ◇ Inbox            4 │   · zarg          Landing waits on your uncommitted edits in .zarg/plans/S-0…  report  now     
   ▤ Journeys           │                                                                                                
   ▤ Intents            │                                                                                                
                        │                                                                                                
@@ -12,9 +12,9 @@
                        │                                                                                                
   ▸ archived         1 │                                                                                                
                        │                                                                                                
-                       │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
-                       │     zarg   esc closes                                                                          
-                       │     ·  Reconcile is on; nothing to reconcile.                                                  
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
@@ -37,4 +37,4 @@
                        │                                                                                                
                        │                                                                                                
                        │ › type a message, Enter to send                                                                
-                       │ core child · ◆ 1 blocking · 2 open · idle · thread main · zarg-router:dee…   ⏎ send   esc leave
+                       │ core child · ◆ 1 blocking · 4 open · idle · thread main · zarg-router:dee…   ⏎ send   esc leave

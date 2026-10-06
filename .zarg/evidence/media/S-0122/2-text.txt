@@ -1,13 +1,13 @@
-                       │  inbox   3 open                                                                                
+                       │  inbox   8 open                                                                                
  ◆ zarg                │                                                                                                
    project · main      │   ◆ zarg          S-0002 cannot be planned: reword i…  question · waiting · 2 options  now     
                        │  ▍◇ backlog       B-90 is a code change: Change the code: S-0003 s…  plan · 3 options  now     
  VIEWS               5 │   · zarg          S-0002 cannot be implemented as written  finding  now                        
-▍ ◆ Inbox            3 │                                                                                                
-  ▤ Journeys           │                                                                                                
-  ▤ Intents            │                                                                                                
-  ▤ Feedback           │                                                                                                
-  ▤ Backlog            │                                                                                                
+▍ ◇ Inbox            8 │   · zarg          Built: Parent assigns a chore (bd155ee)  report  now                         
+  ▤ Journeys           │   · zarg          Built: Parent sorts chores 3; Parent sorts chores 4 (d3f29…  report  now     
+  ▤ Intents            │   · zarg          Built: Parent sorts chores 5 (90c2b97)  report  now                          
+  ▤ Feedback           │   · zarg          Built: Parent sorts chores 6 (8ed8d47)  report  now                          
+  ▤ Backlog            │   · zarg          Built: Parent sorts chores 7 (d1dd20d)  report  now                          
                        │                                                                                                
  AGENTS              1 │                                                                                                
   ● zarg           0/0 │                                                                                                
@@ -36,5 +36,5 @@
                        │                                                                                                
                        │ · YOLO is on: plugins use every scope they declare, and agents read outside the repository,    
                        │ without asking. Kept for this project until /yolo off.                                         
-                       │ › message zarg… (alt+m or /)                                                                   
-                       │ core child · YOLO · ◆ 1 blocking · 3 open · i…   ↑↓ move   ⏎ open   1-9 answer   ␣ mark   a all
+                       │ zarg Noted.                                                                                    
+                       │ core child · YOLO · ◆ 1 blocking · 8 open · i…   ↑↓ move   ⏎ open   1-9 answer   ␣ mark   a all

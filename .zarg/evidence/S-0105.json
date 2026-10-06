@@ -1,13 +1,13 @@
 {
   "scenario": "S-0105",
   "version": "a42d272c91a9",
-  "commit": "405120b2",
-  "run": "e2e-2026-10-06T11-47-44.895Z",
+  "commit": "0852b69f",
+  "run": "e2e-2026-10-06T14-51-30.427Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T11:48:05.914Z",
-  "ms": 7768,
+  "at": "2026-10-06T14:51:53.595Z",
+  "ms": 7971,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,15 +32,15 @@
       "caption": "the step as it played",
       "path": "media/S-0105/4-step.cast",
       "meta": {
-        "startAt": 11.8
+        "startAt": 13.5
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/agent-rehearse/src/index.ts": "ce900225b0c2df5df20d9a959fdcd184954077b8",
-    "packages/agent-rehearse/src/run.ts": "13e15808e82c0dfce9d0a0535ec9b95a5141b246",
-    "packages/agent-rehearse/test/plugin.test.ts": "9b58eff34ef7bf4255d1d1dd9d4233e353a00b83",
+    "packages/agent-rehearse/src/index.ts": "2efef7ee4b5be16346b472fc37608830e45b6b91",
+    "packages/agent-rehearse/src/run.ts": "15046963371366d01f09a9b6ad0234e65f88c66d",
+    "packages/agent-rehearse/test/plugin.test.ts": "367bdbee7a7743c09cb044647e3a7fa32486db62",
     "packages/agent-rehearse/test/run.test.ts": "efd8329b20fb9048b7e6367f58d172087f5dbeb4"
   }
 }

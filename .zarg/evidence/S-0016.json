@@ -1,13 +1,13 @@
 {
   "scenario": "S-0016",
   "version": "0c7b8a7c6544",
-  "commit": "771c8023",
-  "run": "e2e-2026-10-06T02-52-45.331Z",
+  "commit": "0852b69f",
+  "run": "e2e-2026-10-06T13-02-06.558Z",
   "journey": "J-0001",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T02:53:04.632Z",
-  "ms": 287,
+  "at": "2026-10-06T13:02:25.848Z",
+  "ms": 277,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,7 +32,7 @@
       "caption": "the step as it played",
       "path": "media/S-0016/4-step.cast",
       "meta": {
-        "startAt": 18.2
+        "startAt": 18.3
       }
     }
   ],
