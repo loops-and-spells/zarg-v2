@@ -72,6 +72,15 @@ export const PassResult = Schema.Struct({
 export type PassResult = typeof PassResult.Type
 
 /** One reconcile pass over one graph state, onto one branch at one base commit. Durable: it resumes after a restart. */
+/** A phase that failed for a scenario, as its finding: one that ran out of turns says so in words (the scenario is fine). */
+// @scenario S-0055
+export const phaseFailure = (phase: string, item: string, cause: string): ItemOutcome => {
+  const turns = /did not finish within its budget \((\d+) turns\)/.exec(cause)?.[1]
+  return turns !== undefined
+    ? { ok: false, kind: "pass-error", title: `${item}: the ${phase} ran out of turns`, detail: `Nothing is wrong with the scenario: the ${phase} used its ${turns} turns before it finished. Retry builds it again.` }
+    : { ok: false, kind: "pass-error", title: `${phase} failed for ${item}`, detail: cause.slice(0, 4000) }
+}
+
 export const Pass = Workflow.make("zarg/ReconcilePass", {
   /** `attempt` changes the key: a pass that failed for the same graph and base can be tried again. */
   /** `redo`: the queue of scenarios to build again, as a key (`redoKey`): another queue is another pass. */
@@ -194,9 +203,7 @@ const body = (
               const stopped = { ok: false, kind: "pass-error", title: "stopped", detail: "stopped by the developer" } as ItemOutcome
               const out = yield* phase.run(item, wt).pipe(
                 Effect.raceFirst(spec.stop ? Effect.as(spec.stop.wait, stopped) : Effect.never),
-                Effect.catchCause((cause) =>
-                  Effect.succeed({ ok: false, kind: "pass-error", title: `${phase.name} failed for ${item}`, detail: String(cause).slice(0, 4000) } as ItemOutcome),
-                ),
+                Effect.catchCause((cause) => Effect.succeed(phaseFailure(phase.name, item, String(cause)))),
               )
               for (const p of phase.protect ?? []) yield* restorePath(wt, passHead, p)
               if (out.ok) yield* commitAll(wt, `${phase.name}: ${item}`)

@@ -23,7 +23,7 @@ import { notLoaded } from "./not-loaded"
 import { outsideReads } from "./outside"
 import { makePrompts } from "./prompts"
 import { makeInbox, type TopicInput } from "./inbox"
-import { syncFindingTopics, syncPluginTopics } from "./plugin-topics"
+import { findingAnswered, syncFindingTopics, syncPluginTopics } from "./plugin-topics"
 import { grantAsk, threadOfTopic } from "./grant"
 import { makeSurfaces, NAV, navItems } from "./surfaces"
 import { makeActions } from "./actions"
@@ -96,8 +96,12 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     const inbox = yield* makeInbox({
       log,
       dir: join(root, ".zarg", "inbox"),
-      answered: (t, r) =>
-        t.from.plugin !== "zarg" ? Effect.ignore(host.invoke(t.from.plugin, "answered", { id: t.id, ...(t.key !== undefined ? { key: t.key } : {}), ...r })) : t.from.agent === "zarg" ? toZarg(t.key, (th) => th.answered(t, r)) : Effect.void,
+      answered: (t, r): Effect.Effect<void> =>
+        t.from.plugin !== "zarg"
+          ? Effect.ignore(host.invoke(t.from.plugin, "answered", { id: t.id, ...(t.key !== undefined ? { key: t.key } : {}), ...r }))
+          : t.from.agent === "zarg"
+            ? toZarg(t.key, (th) => th.answered(t, r))
+            : findingAnswered(t, r, (about) => Effect.sync(() => (reconcile?.findings.clearFor(about), reconcile?.notify()))).pipe(Effect.andThen(Effect.suspend(() => syncFindings))),
       replied: (t, text) => (t.from.plugin === "zarg" && t.from.agent === "zarg" ? toZarg(t.key, (th) => th.replied(t, text)) : Effect.void),
     })
     // Panels, tiles and sheets plugins open; a new core starts with none (the last core's agents are over).

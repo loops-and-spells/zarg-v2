@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { Effect } from "effect"
-import { syncFindingTopics, syncPluginTopics } from "../src/plugin-topics"
+import { findingAnswered, syncFindingTopics, syncPluginTopics } from "../src/plugin-topics"
 import { setup } from "./inbox-helper"
 
 test("a disabled plugin becomes a plugin topic; syncing again with it gone settles it", async () => {
@@ -27,7 +27,7 @@ test("a reconcile finding is a finding topic (zarg takes it up: no answers); it 
   const f = { id: "finding-1", kind: "verify-failing" as const, title: "verify still fails after the fix attempts", detail: "2 tests failed", about: ["S-0023"], pass: "p1", at: "2026-09-30" }
   await Effect.runPromise(syncFindingTopics(inbox, [f]))
   await Effect.runPromise(syncFindingTopics(inbox, [f]))
-  expect(inbox.list().map((t) => [t.kind, t.key, t.title, t.about, t.answers, t.state])).toEqual([["finding", "finding:finding-1", "verify still fails after the fix attempts", ["S-0023"], undefined, "open"]])
+  expect(inbox.list().map((t) => [t.kind, t.key, t.title, t.about, t.answers?.map((a) => a.id), t.state])).toEqual([["finding", "finding:finding-1", "verify still fails after the fix attempts", ["S-0023"], ["retry"], "open"]])
   await Effect.runPromise(syncFindingTopics(inbox, []))
   expect(inbox.list()[0]).toMatchObject({ state: "moot", moot: "the finding cleared" })
 })
@@ -42,4 +42,17 @@ test("a finding topic the operator read is not raised again while the finding st
   await Effect.runPromise(syncFindingTopics(inbox, [{ ...f, id: "finding-3" }]))
   await Effect.runPromise(syncFindingTopics(inbox, [], "reconcile is off"))
   expect(inbox.list().find((t) => t.key === "finding:finding-3")).toMatchObject({ state: "moot", moot: "reconcile is off" })
+})
+
+// @scenario S-0055
+test("a pass that failed on its own (verify, a phase error) offers Retry: the answer clears the finding and wakes reconcile; a scenario zarg must settle does not", async () => {
+  const { inbox } = await setup()
+  const blocked = { id: "finding-4", kind: "blocked-scenario" as const, title: "S-0024 cannot be implemented", detail: "contradicts S-0023", about: ["S-0024"], pass: "p1", at: "2026-09-30" }
+  const broke = { id: "finding-5", kind: "pass-error" as const, title: "implement failed for S-0003", detail: "budget", about: ["S-0003"], pass: "p2", at: "2026-09-30" }
+  await Effect.runPromise(syncFindingTopics(inbox, [blocked, broke]))
+  expect(inbox.list().map((t) => [t.key, t.answers?.map((a) => a.id)])).toEqual([["finding:finding-4", undefined], ["finding:finding-5", ["retry"]]])
+  const retried: Array<ReadonlyArray<string>> = []
+  await Effect.runPromise(findingAnswered(inbox.list()[1]!, { answer: "retry" }, (about) => Effect.sync(() => void retried.push(about))))
+  await Effect.runPromise(findingAnswered(inbox.list()[0]!, { answer: "other" }, (about) => Effect.sync(() => void retried.push(about))))
+  expect(retried).toEqual([["S-0003"]])
 })
