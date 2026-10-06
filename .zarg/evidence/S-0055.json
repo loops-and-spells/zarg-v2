@@ -1,13 +1,13 @@
 {
   "scenario": "S-0055",
   "version": "322663a39930",
-  "commit": "0852b69f",
-  "run": "e2e-2026-10-06T14-52-53.754Z",
+  "commit": "712c62aa",
+  "run": "e2e-2026-10-06T15-18-59.582Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T15:13:37.946Z",
-  "ms": 4224,
+  "at": "2026-10-06T15:37:36.218Z",
+  "ms": 4212,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,13 +32,16 @@
       "caption": "the step as it played",
       "path": "media/S-0055/4-step.cast",
       "meta": {
-        "startAt": 10.3
+        "startAt": 10.4
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/reconcile/src/pass.ts": "384fa2989ecb570715905b3b850f7aa7aa5464d7",
-    "packages/reconcile/test/pass.test.ts": "ca42c133fefb82f483f5e8a54f5a7e32300e709b"
+    "packages/core/src/plugin-topics.ts": "782a26ebf2248e54cc46941dd7c59004a7757359",
+    "packages/core/test/plugin-topics.test.ts": "745b74d35a7fbfc4b1aae7ce8f476c6aaf7fa81d",
+    "packages/reconcile/src/pass.ts": "f0bf4a7ee42ae9b074742b1cb2f6a43d708ade99",
+    "packages/reconcile/test/pass.test.ts": "ca42c133fefb82f483f5e8a54f5a7e32300e709b",
+    "packages/reconcile/test/phase-failure.test.ts": "71ce2e906c2de604678822587ad2a857411ea45f"
   }
 }

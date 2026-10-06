@@ -1,2 +1,2 @@
-left behind: 884133
-now: 887181
+left behind: 1060190
+now: 1060976
