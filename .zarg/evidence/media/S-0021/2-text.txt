@@ -1,102 +1,97 @@
 diff --git a/src/chores.ts b/src/chores.ts
-index 8e78d42..13728e0 100644
+index 8e78d42..601e861 100644
 --- a/src/chores.ts
 +++ b/src/chores.ts
-@@ -1 +1,38 @@
--export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
-+export type Child = string
-+export type ChildBucket = ReadonlyArray<string>
-+export type FamilyChores = Readonly<Record<Child, ChildBucket>>
-+
-+export const emptyFamily = (): FamilyChores => ({}) as FamilyChores
-+
-+// @scenario S-0001
-+export const assign = (
-+  child: Child,
-+  chore: string,
-+  family: FamilyChores = emptyFamily(),
-+): FamilyChores => {
-+  const bucket = family[child] ?? []
-+  const next: Record<Child, ChildBucket> = { ...family }
-+  next[child] = [...bucket, chore]
-+  return next as FamilyChores
-+}
-+
-+// @scenario S-0001
-+export const childChores = (child: Child, family: FamilyChores): ChildBucket =>
-+  [...(family[child] ?? [])]
-+
-+// @scenario S-0001
-+export const familyChores = (family: FamilyChores): ReadonlyArray<string> => {
-+  let all: ReadonlyArray<string> = []
-+  for (const bucket of Object.values(family)) {
-+    all = [...all, ...bucket]
-+  }
-+  return all
-+}
+@@ -1 +1,53 @@
+ export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
 +
 +// @scenario S-0002
-+export const removeChore = (
-+  lists: ReadonlyArray<ReadonlyArray<string>>,
-+  chore: string
-+) => lists.map((list) => list.filter((item) => item !== chore))
++export const remove = (chores: ReadonlyArray<string>, chore: string) =>
++  chores.filter((c) => c !== chore)
 +
-+export const remove = removeChore
++export type ChoreStore = {
++  readonly family: ReadonlyArray<string>;
++  readonly children: Record<string, ReadonlyArray<string>>;
++}
++
++const store: { family: string[]; children: Record<string, string[]> } = {
++  family: [],
++  children: {},
++}
++
++// @scenario S-0001
++// the model: the family's chores list plus each child's own list, one operation to add, one to remove
++export const makeChoreStore = (): ChoreStore => ({
++  family: [...store.family],
++  children: { ...store.children },
++})
++
++// @scenario S-0001
++export const resetChoreStore = () => {
++  store.family = []
++  store.children = {}
++}
++
++// @scenario S-0001
++// ST-0001 parent view: every chore assigned to any child
++export const familyChores = () => store.family
++
++// @scenario S-0001
++// ST-0002 child view: the target child's own list
++export const childChores = (childId: string) => store.children[childId] ?? []
++
++// @scenario S-0001
++// When: assign a chore to a child — appended to the child's list and to the family list, so the child sees it and the parent's family view contains it
++export const assignToChild = (childId: string, chore: string) => {
++  store.children[childId] = assign(store.children[childId] ?? [], chore)
++  store.family = assign(store.family, chore)
++  return childChores(childId)
++}
++
++// @scenario S-0001
++// companion S-0002 sharing ST-0001: purge the chore from every list
++export const removeChore = (chore: string) => {
++  store.family = remove(store.family, chore)
++  for (const childId of Object.keys(store.children)) {
++    store.children[childId] = remove(store.children[childId], chore)
++  }
++}
 diff --git a/test/chores.test.ts b/test/chores.test.ts
-index 1596ebe..465e1f5 100644
+index 1596ebe..090a5d3 100644
 --- a/test/chores.test.ts
 +++ b/test/chores.test.ts
-@@ -1,6 +1,50 @@
- import { expect, test } from "bun:test"
+@@ -1,6 +1,32 @@
+-import { expect, test } from "bun:test"
 -import { assign } from "../src/chores"
-+import { assign, childChores, familyChores, removeChore } from "../src/chores"
- 
--test("a chore is assigned", () => {
--  expect(assign([], "dishes")).toEqual(["dishes"])
-+// @scenario S-0001
-+test("a chore is assigned to a child", () => {
-+  const family = assign("alice", "dishes")
-+  expect(childChores("alice", family)).toEqual(["dishes"])
-+  expect(familyChores(family)).toEqual(["dishes"])
++import { expect, test, beforeEach } from "bun:test"
++import { assign, remove, assignToChild, childChores, familyChores, resetChoreStore } from "../src/chores"
++
++beforeEach(() => {
++  resetChoreStore()
 +})
+ 
+ test("a chore is assigned", () => {
+   expect(assign([], "dishes")).toEqual(["dishes"])
+ })
 +
 +// @scenario S-0001
 +test("the parent sees the family's chores", () => {
-+  const family = assign("bob", "trash", assign("alice", "dishes"))
-+  expect(familyChores(family)).toEqual(
-+    [...childChores("alice", family), ...childChores("bob", family)],
-+  )
++  expect(familyChores()).toEqual([])
++  assignToChild("child-1", "dishes")
++  assignToChild("child-2", "laundry")
++  expect(familyChores()).toEqual(["dishes", "laundry"])
 +})
 +
 +// @scenario S-0001
-+test("only the assigned child sees the new chore", () => {
-+  const before = assign("alice", "dishes")
-+  const after = assign("bob", "trash", before)
-+  expect(childChores("alice", after)).toEqual(childChores("alice", before))
-+  expect(childChores("bob", before)).toEqual([])
-+  expect(childChores("bob", after)).toEqual(["trash"])
-+  expect(familyChores(after)).toEqual(["dishes", "trash"])
++test("the child sees the new chore", () => {
++  expect(childChores("child-1")).toEqual([])
++  assignToChild("child-1", "dishes")
++  expect(childChores("child-1")).toEqual(["dishes"])
++  // child-2 never receives it
++  expect(childChores("child-2")).toEqual([])
 +})
 +
 +// @scenario S-0002
-+test("a chore is removed", () => {
-+  expect(removeChore([["dishes", "laundry"]], "dishes")).toEqual([["laundry"]])
++test("a chore is removed from every list", () => {
++  expect(remove(["dishes", "trash", "laundry"], "dishes")).toEqual(["trash", "laundry"])
 +})
-+
-+// @scenario S-0002
-+test("a chore leaves every list", () => {
-+  expect(
-+    removeChore(
-+      [["dishes", "laundry"], ["dishes", "trash"]],
-+      "dishes"
-+    )
-+  ).toEqual([["laundry"], ["trash"]])
-+})
-+
-+// @scenario S-0002
-+test("removing a chore not on a list", () => {
-+  expect(removeChore([["dishes"], ["trash"]], "laundry")).toEqual([
-+    ["dishes"],
-+    ["trash"],
-+  ])
- })

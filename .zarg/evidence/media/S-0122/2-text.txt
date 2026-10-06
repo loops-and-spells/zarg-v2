@@ -3,7 +3,7 @@
    project · main      │   ◆ zarg          S-0002 cannot be planned: reword i…  question · waiting · 2 options  now     
                        │  ▍◇ backlog       B-90 is a code change: Change the code: S-0003 s…  plan · 3 options  now     
  VIEWS               5 │   · zarg          S-0002 cannot be implemented as written  finding  now                        
-▍ ◇ Inbox            3 │                                                                                                
+▍ ◆ Inbox            3 │                                                                                                
   ▤ Journeys           │                                                                                                
   ▤ Intents            │                                                                                                
   ▤ Feedback           │                                                                                                

@@ -1,6 +1,6 @@
                        │  inbox   2 open                                                                                
  ◆ zarg                │                                                                                                
-   project · main      │  ▍◆ zarg          When "the child sees the new chore"…  question · waiting · 2 options  5m     
+   project · main      │  ▍◆ zarg          What can the user do when "the chil…  question · waiting · 4 options  7m     
                        │   · zarg          Landing waits on your uncommitted edits in .zarg/plans/S-0…  report  now     
  VIEWS               3 │                                                                                                
 ▍ ◇ Inbox            2 │                                                                                                
