@@ -50,6 +50,20 @@ describe("the backlog's topics in the inbox", () => {
     expect(out.on).toEqual([false, false])
     expect(out.after).toMatchObject({ state: "moot" })
   })
+  test("feedback to decide that is all low severity recommends turning it off; any higher keeps it on", async () => {
+    const out = await run((seen) =>
+      Effect.gen(function* () {
+        const { h } = yield* setUp("ask · real 0.62")
+        const t1 = { ...topic(seen, "ask:Set up")! }
+        yield* gherkin("add-scenario", { title: "Plugin loads", when: "the plugin starts", by: [{ id: "P-0001" }], arrives: { id: "ST-0001" }, then: [{ text: "the plugin is loaded" }] })
+        const two = yield* h.entities.get("gherkin/scenario:S-0002")
+        yield* h.invoke("backlog", "file", { entries: [{ ref: two.ref, journeys: ["Tidy"], persona: "Operator", kind: "friction", severity: "low", note: "Wordy.", from: { agent: "rehearse", run: "r-1" }, triage: { on: true, why: "ask · real 0.55" } }] })
+        return { high: t1.answers, low: topic(seen, "ask:Tidy")?.answers }
+      }),
+    )
+    expect(out.high?.find((a) => (a as { recommended?: boolean }).recommended === true)?.id).toBe("on")
+    expect(out.low?.find((a) => (a as { recommended?: boolean }).recommended === true)?.id).toBe("off")
+  })
   test("a scenario left out of a round is a plan topic; Draft again sends it back to triage; the round's plans are a report", async () => {
     const out = await run((seen) =>
       Effect.gen(function* () {

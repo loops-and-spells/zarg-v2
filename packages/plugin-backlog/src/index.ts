@@ -727,7 +727,8 @@ export default definePlugin({
           about: [...new Set(es.map((e) => target(e.ref).split(":")[1] ?? e.ref))],
           ...(worst !== undefined ? { severity: worst } : {}),
           evidence: [...lines, ...(es.length > 30 ? [`… and ${es.length - 30} more`] : []), "", "Go through them one by one in Feedback (o), or decide them all here."].join("\n"),
-          answers: [{ id: "on", label: "Keep them all on", recommended: true }, { id: "off", label: "Turn them all off" }],
+          // All low severity: nitpicks the operator rarely wants refined.
+          answers: worst === "low" ? [{ id: "on", label: "Keep them all on" }, { id: "off", label: "Turn them all off", recommended: true, why: "every one is low severity" }] : [{ id: "on", label: "Keep them all on", recommended: true }, { id: "off", label: "Turn them all off" }],
           origin: { view: "feedback" },
         })
       }
