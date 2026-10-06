@@ -64,6 +64,27 @@ describe("plugins waiting on a load grant", () => {
     expect(Effect.runSync(g.of("base", scopesDigest({ fs: { read: ["docs/**"] } }, {}))).loaded).toBe(true)
   })
 
+  // @scenario S-0061
+  test("several of zarg's own plugins waiting: one question offers Allow all of them; the rest load without asking, each grant saved", async () => {
+    const file = grantsFile()
+    const asked: Array<{ plugin: string; options: ReadonlyArray<string> }> = []
+    const out = await Effect.runPromise(
+      hostWith(
+        [await fixturePlugin(plugin("base")), await fixturePlugin(plugin("other"))],
+        (h) =>
+          Effect.gen(function* () {
+            yield* h.loadWaiting
+            return [yield* h.invoke("base", "hello", {}), yield* h.invoke("other", "hello", {})]
+          }),
+        { grants: Effect.runSync(makeGrants({ file, project: "/zt/project" })), firstParty: () => true, ask: (q) => Effect.sync(() => (asked.push({ plugin: q.plugin, options: q.options.map((o) => o.label) }), "all" as const)) },
+      ),
+    )
+    expect(out).toEqual(["hi from base", "hi from other"])
+    expect(asked).toEqual([{ plugin: "base", options: ["Allow", "Allow all 2 of zarg's own", "Not now"] }])
+    const g = Effect.runSync(makeGrants({ file, project: "/zt/project" }))
+    expect(Effect.runSync(g.of("other", scopesDigest({ fs: { read: ["docs/**"] } }, {}))).loaded).toBe(true)
+  })
+
   test("Not now leaves it waiting, not loaded, with its item for the developer", async () => {
     const out = await Effect.runPromise(
       hostWith(

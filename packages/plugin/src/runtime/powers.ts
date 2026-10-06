@@ -5,7 +5,8 @@ import { Effect, Redacted } from "effect"
 import type { Grant, Grants, ManifestScopes } from "./grants"
 import type { Powers } from "./process"
 
-export type Answer = "once" | "folder" | "always" | "deny"
+/** `all`: this load grant and every other first-party plugin waiting now (zarg's own, asked once). */
+export type Answer = "once" | "folder" | "always" | "all" | "deny"
 export type Ask = (q: { readonly plugin: string; readonly what: string; readonly options: ReadonlyArray<{ readonly id: Answer; readonly label: string }> }) => Effect.Effect<Answer>
 
 /** Files larger than this are refused: a plugin cannot make the core read a huge file into memory. */

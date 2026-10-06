@@ -713,6 +713,8 @@ export const layer = (plugins: ReadonlyArray<LoadedPlugin>, opts: HostOptions): 
       const loadingLock = yield* Semaphore.make(1)
       const loadWaiting = Effect.gen(function* () {
         const declined = new Set<string>()
+        // Answered "Allow all" once: zarg's own plugins waiting now load without another question.
+        let allOwn = false
         for (let progress = true; progress; ) {
           progress = false
           for (const p of [...waiting]) {
@@ -723,15 +725,18 @@ export const layer = (plugins: ReadonlyArray<LoadedPlugin>, opts: HostOptions): 
             const digest = scopesDigest(m.scopes, m.optional, depsOf(m))
             const granted = (yield* opts.grants.of(m.name, digest).pipe(Effect.orElseSucceed(() => ({ loaded: false })))).loaded
             // @scenario S-0061
-            if (!granted && !opts.yolo.on(m.name)) {
+            if (!granted && !opts.yolo.on(m.name) && !(allOwn && opts.firstParty(p))) {
               const what = [`load, to ${describeScopes(m)}`, ...warnings(m.scopes, m.optional, depsOf(m)).map((w) => `(it ${w})`)].join(" ")
-              const a = yield* opts.ask({ plugin: m.name, what, options: [{ id: "always", label: "Allow" }, { id: "deny", label: "Not now" }] })
-              if (a !== "always") {
+              // zarg's own plugins waiting together: one answer can let them all load (others are always asked one by one).
+              const own = opts.firstParty(p) ? waiting.filter((x) => opts.firstParty(x) && !declined.has(x.manifest.name) && x.manifest.archetype !== "graph").length : 0
+              const a = yield* opts.ask({ plugin: m.name, what, options: [{ id: "always", label: "Allow" }, ...(own >= 2 ? [{ id: "all" as const, label: `Allow all ${own} of zarg's own` }] : []), { id: "deny", label: "Not now" }] })
+              if (a === "all") allOwn = true
+              if (a !== "always" && a !== "all") {
                 declined.add(m.name)
                 continue
               }
               yield* opts.grants.approveLoad(m.name, digest).pipe(Effect.ignore)
-            }
+            } else if (!granted && !opts.yolo.on(m.name)) yield* opts.grants.approveLoad(m.name, digest).pipe(Effect.ignore)
             waiting.splice(waiting.indexOf(p), 1)
             if (yield* loadLate(p)) progress = true
           }
