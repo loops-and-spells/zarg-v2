@@ -1,71 +1,67 @@
 {
-  "title": "Parent schedules weekly chores",
+  "title": "Family member sees own chores",
   "journey": "",
   "scenarios": [],
   "changes": [
     {
-      "tool": "add-persona",
+      "tool": "add-journey",
       "params": {
-        "name": "Parent",
-        "kind": "human",
-        "text": "A parent managing the household's chores from a phone"
+        "name": "Chore Viewing"
       }
     },
     {
-      "tool": "add-journey",
+      "tool": "add-persona",
       "params": {
-        "name": "Weekly chore setup"
+        "name": "Family Member",
+        "kind": "human",
+        "text": "A person in the family who has chores assigned to them."
       }
     },
     {
       "tool": "add-scenario",
       "params": {
-        "title": "Parent schedules weekly chores",
-        "when": "Parent sets a chore to repeat every week",
+        "title": "Family member sees own chores",
+        "when": "Family Member opens the app",
         "by": [
           {
-            "name": "Parent"
+            "name": "Family Member"
           }
         ],
         "in": [
           {
-            "name": "Weekly chore setup"
+            "name": "Chore Viewing"
           }
         ],
         "arrives": {
-          "text": "Chore set up in the household's list"
+          "text": "the chores screen"
         },
         "then": [
           {
-            "text": "That chore appears for every week"
+            "text": "Family Member sees the chores assigned to them"
           }
         ],
-        "given": [
-          {
-            "text": "A chore has been set up once"
-          }
-        ]
+        "given": []
       }
     },
     {
       "tool": "link",
       "params": {
-        "scenario": "S-0001",
         "edge": "serves",
         "journey": {
-          "name": "Weekly chore setup"
+          "id": "J-0001"
         },
-        "outcome": "O-0002"
+        "outcome": "O-0001"
       }
     }
   ],
   "feedback": [],
   "steps": [
-    "Parent names a chore and marks it weekly",
-    "The app adds the chore to the week list",
-    "It shows again next week without retyping"
+    "Add journey Chore Viewing",
+    "Add persona Family Member",
+    "Add scenario Family member sees own chores",
+    "Link Chore Viewing to serve O-0001"
   ],
-  "serves": "gherkin/outcome:O-0002@bf62f6842034",
+  "serves": "gherkin/outcome:O-0001@f5ebc0ef2fe2",
   "id": "B-01",
   "status": "backlog",
   "events": [

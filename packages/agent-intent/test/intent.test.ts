@@ -363,3 +363,14 @@ test("a draft adding a scenario a waiting plan already adds goes back, naming th
   const asked = calls.filter(([k]) => k === "complete").map(([, t]) => String(t))
   expect(asked[1]).toContain("B-08 already adds")
 })
+
+// @scenario S-0103
+test("a constraint that bounds nothing is never settled by an empty answer: the round asks again for the link", async () => {
+  const rule: Statement = { id: "K-0002", kind: "constraint", text: "temperature units are celsius, fahrenheit", version: "k2", intent, journeys: [] }
+  const empty = JSON.stringify({ units: [], steps: [], ask: null })
+  const bounds = JSON.stringify({ units: [unit("J-0001", [{ tool: "link", params: { edge: "bounds", constraint: "K-0002", journey: { id: "J-0001" } } }])], steps: [], ask: null })
+  const { a, calls, cp } = setup({ statements: [rule], journeys: [checkout], answers: [empty, bounds] })
+  await Effect.runPromise(a.tick)
+  expect(String(calls.filter(([k]) => k === "complete")[1]?.[1])).toContain("K-0002 bounds nothing yet")
+  expect(cp().statements["K-0002"]?.state).toBe("planned")
+})

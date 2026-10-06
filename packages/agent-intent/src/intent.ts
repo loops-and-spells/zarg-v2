@@ -77,6 +77,17 @@ export const alreadyAdded = (draft: Draft, waiting: ReadonlyArray<{ readonly id:
   return undefined
 }
 
+/** What a draft for a loose statement (an outcome no journey serves, a rule that bounds nothing) lacks: its link. */
+const looseProblem = (s: Statement, journeys: ReadonlyArray<JourneyInfo>, draft: Draft) => {
+  const loose = s.journeys.length === 0 && (s.kind === "constraint" || !journeys.some((j) => j.serves.includes(s.id)))
+  const edge = s.kind === "outcome" ? "serves" : "bounds"
+  const links = draft.some((c) => c.tool === "link" && (c.params as { edge?: unknown })?.edge === edge && JSON.stringify(c.params).includes(`"${s.id}"`))
+  if (!loose || links) return undefined
+  return s.kind === "outcome"
+    ? `No journey serves ${s.id} yet: link a journey to serve ${s.id} (link {"edge":"serves","journey":{"name":"…"},"outcome":"${s.id}"}).`
+    : `${s.id} bounds nothing yet: link ${s.id} with bounds to the journey or scenario where it holds (link {"edge":"bounds","constraint":"${s.id}","journey":{"name":"…"}}); add scenarios only when no scenario there can keep it.`
+}
+
 export type RoundView = { readonly id: string; readonly title: string; readonly state: "drafting" | "planned" | "asked" | "left" | "nothing" | "waiting"; readonly detail: string; readonly plans: ReadonlyArray<string> }
 
 const TOOLS = [
@@ -269,6 +280,14 @@ export const makeIntent = (d: IntentDeps, reasoning = false) => {
           yield* setStatement(s.id, { version: s.version, state: "asked", topic, options, ...served(s) })
           return yield* show({ id: s.id, title: s.text, state: "asked", detail: r.ask.question, plans: [] })
         }
+        // Loose and nothing drafted: not delivered, only not answered; ask again for the link.
+        if (r.units.length === 0 && r.ask === undefined) {
+          const loose = looseProblem(s, journeys, [])
+          if (loose !== undefined) {
+            problems = [loose]
+            continue
+          }
+        }
         // A draft that puts only what is there (an edit to the same words) changes nothing: delivered already.
         const dry = r.units.length === 0 ? undefined : yield* d.dryRun(r.units.flatMap((u) => u.changes)).pipe(Effect.orElseSucceed(() => ({ ok: false, problems: ["the dry run could not run"] })))
         if (r.units.length === 0 || (dry?.ok === true && "touched" in dry && dry.touched?.length === 0)) {
@@ -287,15 +306,9 @@ export const makeIntent = (d: IntentDeps, reasoning = false) => {
           continue
         }
         // An outcome no journey serves, or a rule that bounds nothing, stays loose unless the draft links it.
-        const loose = s.journeys.length === 0 && (s.kind === "constraint" || !journeys.some((j) => j.serves.includes(s.id)))
-        const edge = s.kind === "outcome" ? "serves" : "bounds"
-        const links = r.units.some((u) => u.changes.some((c) => c.tool === "link" && (c.params as { edge?: unknown })?.edge === edge && JSON.stringify(c.params).includes(`"${s.id}"`)))
-        if (loose && !links) {
-          problems = [
-            s.kind === "outcome"
-              ? `No journey serves ${s.id} yet: link a journey to serve ${s.id} (link {"edge":"serves","journey":{"name":"…"},"outcome":"${s.id}"}).`
-              : `${s.id} bounds nothing yet: link ${s.id} with bounds to the journey or scenario where it holds (link {"edge":"bounds","constraint":"${s.id}","journey":{"name":"…"}}); add scenarios only when no scenario there can keep it.`,
-          ]
+        const loose = looseProblem(s, journeys, r.units.flatMap((u) => u.changes))
+        if (loose !== undefined) {
+          problems = [loose]
           continue
         }
         // The statement as it is now: changed meanwhile, nothing is filed and the next tick drafts it again.
