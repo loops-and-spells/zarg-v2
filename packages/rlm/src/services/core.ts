@@ -85,6 +85,12 @@ const FsRead = {
     params: Schema.Struct({ glob: Schema.String }),
     success: Schema.Array(Schema.String),
   },
+  // @scenario S-0056
+  grep: {
+    doc: "Search the project's files for a pattern (a regular expression; `glob` narrows which files): `path:line:text` lines, at most 200. Find code this way before reading files one by one.",
+    params: Schema.Struct({ pattern: Schema.String, glob: Schema.optionalKey(Schema.String) }),
+    success: Schema.String,
+  },
 } as const
 
 export const FsReadDef = defineService("Fs", "Files in your scope (read only).", FsRead)
@@ -104,6 +110,27 @@ export const FsDef = defineService("Fs", "Files in your scope.", {
 })
 
 const fsHandlers = (ctx: CoreContext, readOnly = false) => ({
+  grep: ({ pattern, glob }: { pattern: string; glob?: string }) =>
+    Effect.tryPromise({
+      try: async () => {
+        const p = Bun.spawn(["git", "grep", "-n", "-I", "--untracked", "-E", "-e", pattern, "--", ...(glob !== undefined ? [glob] : ["."])], { cwd: ctx.root, stdout: "pipe", stderr: "pipe" })
+        const text = await new Response(p.stdout).text()
+        await p.exited
+        const lines = text.split("\n").filter((l) => {
+          if (l === "") return false
+          try {
+            check(ctx, l.slice(0, l.indexOf(":")), readOnly)
+            return true
+          } catch {
+            // Outside the scope, or an env file: not shown.
+            return false
+          }
+        })
+        const shown = lines.slice(0, 200).map((l) => (l.length > 300 ? `${l.slice(0, 300)}…` : l))
+        return redact([...shown, ...(lines.length > 200 ? [`… and ${lines.length - 200} more: narrow the pattern or the glob`] : [])].join("\n"), ctx.sensitive) || "no match"
+      },
+      catch: (e) => fail("GrepFailed", `grep ${pattern}: ${e instanceof Error ? e.message : String(e)}`),
+    }),
   read: ({ path }: { path: string }) => {
     const outside = outsideOf(ctx, path)
     const file =

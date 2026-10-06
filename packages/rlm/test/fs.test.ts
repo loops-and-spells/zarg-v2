@@ -176,3 +176,15 @@ describe("command output", () => {
     expect(out.stdout).toBe("error: expected 2\n")
   })
 })
+
+describe("Fs.grep", () => {
+  // @scenario S-0056
+  test("searches the project's files for a pattern: path, line and text, capped; read-only presets have it", async () => {
+    writeFileSync(join(root, "src", "search.ts"), "export const fuse = (a: number) => a\nconst other = 1\n")
+    Bun.spawnSync(["git", "init", "-q"], { cwd: root })
+    const out = await Effect.runPromise(
+      Effect.scoped(Effect.flatMap(Kernel.make({ services: [fsRead({ root, scope: { paths: ["**"] }, sensitive: [] })] }), (k) => Effect.map(k.run('return yield* Fs.grep({ pattern: "fuse" })'), (r) => r.output))),
+    )
+    expect(JSON.stringify(out)).toContain("src/search.ts:1:export const fuse")
+  })
+})

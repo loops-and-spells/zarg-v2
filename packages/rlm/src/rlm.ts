@@ -114,7 +114,7 @@ const systemPrompt = (
 ) =>
   [
     preset.stance ?? `You are a zarg ${spec.preset} agent.`,
-    "You work only by calling the `exec` tool with TypeScript cells. Each cell is a generator body: `const x = yield* Service.method(params)`; `return` a value to see it in the tool result. Declarations persist across cells, and older tool outputs get shortened, so keep results you need in variables.",
+    "You work only by calling the `exec` tool with TypeScript cells. Each cell is a generator body: `const x = yield* Service.method(params)`; `return` a value to see it in the tool result. Declarations persist across cells, and older tool outputs get shortened, so keep results you need in variables. Each turn is spent from your budget: make several calls in one cell (read three files, run two searches) rather than one call a turn.",
     children.length > 0
       ? [
           "Stay inside your scope. Work that needs files or graph nodes outside it, or reading more than a few files, goes to a child with `yield* Rlm.exec({ task, preset, scope })`: you get back only its result, which keeps your context small. A child starts fresh: put everything it needs to know in its task.",
@@ -456,7 +456,9 @@ export const make = (deps: RlmDeps) =>
             emit({ type: "end", id, ok: true, turns: turnCount, tokens })
             return { id, value: last.value, turns: turnCount, tokens }
           }
-          return yield* new RlmError({ kind: "budget", message: `${spec.preset} did not finish within its budget (${limit} turns)` })
+          // Name the limit it hit: its tokens, its time, or its turns.
+          const hit = tokens >= budget.tokens ? `${budget.tokens} tokens` : Date.now() - started >= budget.wallMs ? `${Math.round(budget.wallMs / 60_000)} minutes` : `${limit} turns`
+          return yield* new RlmError({ kind: "budget", message: `${spec.preset} did not finish within its budget (${hit})` })
         }),
       )
 

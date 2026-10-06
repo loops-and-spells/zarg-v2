@@ -100,6 +100,10 @@ describe("Rlm.exec", () => {
     expect(saved.seen[2]!.messages.at(-1)?.content).toContain("budget is exhausted")
     const lost = await run({ research: [{ cell: "return 1" }] }, { task: "t", preset: "research", scope, budget: { turns: 2 } })
     expect(err(lost)).toMatchObject({ kind: "budget" })
+    expect(String((err(lost) as { message?: string }).message)).toContain("2 turns")
+    // Out of tokens, the error says so (not turns).
+    const spent = await run({ research: [{ cell: "return 1" }] }, { task: "t", preset: "research", scope, budget: { tokens: 1 } })
+    expect(String((err(spent) as { message?: string }).message)).toContain("tokens")
   })
 
   test("a service outside the preset's layer fails the typecheck and never runs", async () => {
@@ -283,6 +287,8 @@ describe("prompting for folding", () => {
     expect(system).toContain("Depth: 0 of 4")
     expect(system).toContain("A child starts fresh")
     expect(system).toContain("keep results you need in variables")
+    // Every turn is spent from the budget: a cell does several calls at once.
+    expect(system).toContain("several calls in one cell")
   })
 
   test("child results stay whole while old write arguments are trimmed", async () => {
