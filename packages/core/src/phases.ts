@@ -172,6 +172,17 @@ const keepRequirements = (cwd: string) =>
 
 export const planPath = (item: string) => `.zarg/plans/${item}.md`
 
+/** A large project's files as folders two levels deep, with how many files each holds. */
+const folders = (files: ReadonlyArray<string>) => {
+  const n = new Map<string, number>()
+  for (const f of files) {
+    const parts = f.split("/")
+    const key = parts.length > 2 ? `${parts.slice(0, 2).join("/")}/` : parts.length === 2 ? `${parts[0]}/` : f
+    n.set(key, (n.get(key) ?? 0) + 1)
+  }
+  return [...n.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(0, 60).map(([k, c]) => (k.endsWith("/") ? `${k} (${c})` : k)).join(", ")
+}
+
 // @scenario S-0122
 export const planTask = (item: string, scenario: string, around: string, files: ReadonlyArray<string>, finding?: string) =>
   [
@@ -182,15 +193,16 @@ export const planTask = (item: string, scenario: string, around: string, files: 
     // A code plan: the requirements stand; the code is what changes.
     ...(finding !== undefined ? ["The code does not do what this scenario says yet. Plan the change to the code that makes it, following this finding:", "", finding, ""] : []),
     ...(around.trim() !== "" ? ["The scenarios sharing a state with it:", "", around, ""] : []),
-    `The project's files: ${files.length > 0 ? files.join(", ") : "none yet"}.`,
+    files.length > 80 ? `The project's folders (files in each): ${folders(files)}. Find code with Fs.grep (a pattern) before reading files one by one.` : `The project's files: ${files.length > 0 ? files.join(", ") : "none yet"}.`,
     "",
-    "Plan from these: read the code you need (Fs.read); look further in the graph only when they leave something out, never the backlog or feedback.",
+    "Plan from these: find the code you need with Fs.grep, read it with Fs.read; look further in the graph only when they leave something out, never the backlog or feedback.",
     "Finish with `yield* Rlm.done({ value: { plan } })`, where `plan` is Markdown with exactly these sections:",
     "## Approach",
     "## Files   (one line each: - path — what changes)",
     "## Tests   (one line each: - test name — what it proves)",
     "## Depends on   (scenario ids, or none)",
     "The scenario is the requirement. Code, tests and docs that say otherwise describe what the project did before: they are what to change (the plan says how), never a reason to block.",
+    "When the code already does what the scenario says, plan no change: start the Approach with \"Already done:\" and the code that does it, and list in Files that code and the test that covers it (the implementer tags them).",
     "Block only when it contradicts another scenario: finish with `yield* Rlm.done({ value: { blocked: \"<why>\" } })` instead.",
   ].join("\n")
 
@@ -217,20 +229,76 @@ export const lostTags = (item: string, before: ReadonlyArray<{ readonly id: stri
   return [...new Set(before.map((t) => t.id))].filter((id) => id !== item && !still.has(id)).sort()
 }
 
-const implementTask = (item: string, scenario: string, plan: string) =>
-  [
+/** A phase that "blocked" only because its turns ran out (a model's own words): a pass error to retry. */
+// @scenario S-0024
+export const blockedByBudget = (phase: string, item: string, blocked: string) =>
+  /\b(budget|turns?)\b/i.test(blocked) && /exhaust|expire|ran out|run out|running out|out of turns|short/i.test(blocked)
+    ? ({ ok: false, kind: "pass-error", title: `${item}: the ${phase} ran out of turns`, detail: `Nothing is wrong with the scenario: the ${phase} used its turns before it finished. Retry builds it again.` } satisfies ItemOutcome)
+    : undefined
+
+/** A scenario built with no code tagged to it: nothing shows what does it (code that already did it gets its tag). */
+// @scenario S-0021
+export const untagged = (item: string, tags: ReadonlyArray<{ readonly id: string }>) =>
+  tags.some((t) => t.id === item)
+    ? undefined
+    : ({ ok: false, kind: "blocked-scenario", title: `${item} was built with no code tagged to it`, detail: `Tag the code that does ${item} (and its test) with a \`// @scenario ${item}\` comment, code that already did it included.` } satisfies ItemOutcome)
+
+/** The paths a plan's Files section names (one per line: "- path — what changes"). */
+// @scenario S-0021
+export const filesOfPlan = (plan: string): ReadonlyArray<string> => {
+  const section = /## Files\s*\n([\s\S]*?)(\n## |$)/.exec(plan)?.[1] ?? ""
+  return section
+    .split("\n")
+    .map((l) => /^\s*[-*]\s*`?([^\s`:—–]+)`?/.exec(l)?.[1])
+    .filter((p): p is string => p !== undefined && /[./]/.test(p))
+}
+/** The files a plan names, as they are now (cut short when large): the implementer starts from them, not from reading them. */
+const planFiles = (cwd: string, plan: string) => {
+  let room = 60_000
+  return filesOfPlan(plan).flatMap((f) => {
+    const path = join(cwd, f)
+    if (room <= 0 || !existsSync(path)) return []
+    const text = readFileSync(path, "utf8")
+    const shown = text.length > Math.min(room, 20_000) ? `${text.slice(0, Math.min(room, 20_000))}\n… (cut: read the rest with Fs.read)` : text
+    room -= shown.length
+    return [`--- ${f}\n${shown}`]
+  })
+}
+
+/** A plan that found the scenario already done: its Approach starts "Already done". */
+const alreadyDone = (plan: string) => /##\s*Approach\s*\n+\s*Already done/i.test(plan)
+
+const implementTask = (item: string, scenario: string, plan: string, files: ReadonlyArray<string> = []) =>
+  alreadyDone(plan)
+    ? [
+        `The code already does scenario ${item}; its plan names the code and the test:`,
+        "",
+        scenario,
+        "",
+        plan,
+        "",
+        ...(files.length > 0 ? ["Those files, as they are now:", "", ...files, ""] : []),
+        `Tag that code and its test with a \`// @scenario ${item}\` comment right above each (Fs.edit; change nothing else). When no test covers it, add one, tagged too. Run Verify.run until it passes; never edit anything under .zarg/.`,
+        "Finish with `yield* Rlm.done({ value: { files, summary } })`.",
+      ].join("\n")
+    : [
     `Implement scenario ${item} by following its plan.`,
     "",
     scenario,
     "",
     plan,
     "",
+    ...(files.length > 0 ? ["The files the plan names, as they are now (no need to read them again; read others as you need them):", "", ...files, ""] : []),
     `Write new files with Fs.write; change existing ones with Fs.edit (old: the exact text to replace, read first), never Fs.write a whole existing file again. Tag the implementation and its tests with a \`// @scenario ${item}\` comment, right above the code that does it (the function or test), never at the top of a file: a scenario's tag shows its own code.`,
     "A file other scenarios share (their tagged code or tests) keeps their code and tests: change it with Fs.edit.",
     "Run Verify.run until it passes. Never edit anything under .zarg/ (requirements and plans are read-only here).",
     "Finish with `yield* Rlm.done({ value: { files, summary } })`.",
-    `If the scenario cannot be implemented as written (it contradicts another scenario), finish with \`yield* Rlm.done({ value: { files: [], summary: "", blocked: "<why>" } })\`.`,
+    "Find code with Fs.grep (a pattern) before reading files one by one.",
+    `If the scenario cannot be implemented as written (it contradicts another scenario), finish with \`yield* Rlm.done({ value: { files: [], summary: "", blocked: "<why>" } })\`. Turns running short is never a reason to block: write what you can; a build that runs out is tried again.`,
   ].join("\n")
+
+// @scenario S-0021
+export const implementTaskOf = implementTask
 
 /** Plan and implement as reconcile phases, backed by RLMs working in each scenario's worktree. */
 export const reconcileSpec = (deps: PhaseDeps): ReconcileSpec => {
@@ -279,11 +347,12 @@ export const reconcileSpec = (deps: PhaseDeps): ReconcileSpec => {
         run: (item, cwd) =>
           Effect.gen(function* () {
             const c = yield* scenario(cwd, item)
-            // ponytail: the first 80 tracked files; a project map when projects are larger.
-            const files = (yield* gitRun(cwd, ["ls-files"])).stdout.split("\n").filter((f) => f !== "" && !f.startsWith(".zarg/")).slice(0, 80)
+            const files = (yield* gitRun(cwd, ["ls-files"])).stdout.split("\n").filter((f) => f !== "" && !f.startsWith(".zarg/"))
             const out = (yield* run("plan", "plan", item, planTask(item, c.text, c.around, files, redoOf(deps.repo)[item]), cwd)) as { plan?: string; blocked?: string }
             // @scenario S-0057
             const lacks = out.plan === undefined ? "the planner returned no plan" : planProblem(out.plan)
+            const outOfTurns = out.blocked === undefined ? undefined : blockedByBudget("plan", item, out.blocked)
+            if (outOfTurns !== undefined) return outOfTurns
             if (out.blocked !== undefined || lacks !== undefined) {
               return { ok: false, kind: "unplannable", title: `${item} cannot be planned`, detail: out.blocked ?? lacks! } satisfies ItemOutcome
             }
@@ -306,13 +375,16 @@ export const reconcileSpec = (deps: PhaseDeps): ReconcileSpec => {
             const planFile = join(cwd, planPath(item))
             const plan = existsSync(planFile) ? readFileSync(planFile, "utf8") : "(no plan)"
             const tagsBefore = yield* tags(cwd).pipe(Effect.orElseSucceed(() => []))
-            const out = (yield* run("implement", "implement-scenario", item, implementTask(item, c.text, plan), cwd).pipe(Effect.ensuring(Effect.orDie(keepRequirements(cwd))))) as { blocked?: string; files?: ReadonlyArray<string> }
-            const lost = lostTags(item, tagsBefore, yield* tags(cwd).pipe(Effect.orElseSucceed(() => tagsBefore)))
+            const out = (yield* run("implement", "implement-scenario", item, implementTask(item, c.text, plan, planFiles(cwd, plan)), cwd).pipe(Effect.ensuring(Effect.orDie(keepRequirements(cwd))))) as { blocked?: string; files?: ReadonlyArray<string> }
+            const tagsAfter = yield* tags(cwd).pipe(Effect.orElseSucceed(() => tagsBefore))
+            const lost = lostTags(item, tagsBefore, tagsAfter)
             if (lost.length > 0) return { ok: false, kind: "pass-error", title: `${item} removed other scenarios' code or tests`, detail: `Its implementation left ${lost.join(", ")} with no tagged code or tests (a file rewritten whole): build it again, editing those files instead.` } satisfies ItemOutcome
             // @scenario S-0024
-            if (out.blocked !== undefined) return { ok: false, kind: "blocked-scenario", title: `${item} cannot be implemented as written`, detail: out.blocked } satisfies ItemOutcome
+            if (out.blocked !== undefined) return blockedByBudget("implement", item, out.blocked) ?? ({ ok: false, kind: "blocked-scenario", title: `${item} cannot be implemented as written`, detail: out.blocked } satisfies ItemOutcome)
             const unchanged = unchangedRedo(item, out.files ?? [], redoOf(deps.repo)[item])
             if (unchanged !== undefined) return unchanged
+            const bare = untagged(item, tagsAfter)
+            if (bare !== undefined) return bare
             return { ok: true } satisfies ItemOutcome
           }),
       },

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { lostTags, planProblem, unchangedRedo } from "../src/phases"
+import { blockedByBudget, filesOfPlan, lostTags, planProblem, unchangedRedo, untagged } from "../src/phases"
 
 // @scenario S-0057
 test("a plan without its sections is no plan: the planner's answer is refused", () => {
@@ -24,4 +24,25 @@ test("an implementation that drops all of another scenario's tagged code and tes
   expect(lostTags("S-0004", before, [tag("S-0001"), tag("S-0004"), tag("S-0004"), tag("S-0006", "src/a.ts")])).toEqual([])
   // Its own tags may move or go.
   expect(lostTags("S-0004", before, [tag("S-0001"), tag("S-0006"), tag("S-0006", "src/a.ts")])).toEqual([])
+})
+
+// @scenario S-0021
+test("the files a plan names (its Files section) are what the implementer gets to start from", () => {
+  const plan = "## Approach\nx\n## Files\n- packages/core/src/a.ts — add the filter\n- `packages/core/test/a.test.ts` — its test\n- README.md: one line\n## Tests\n- t — u\n## Depends on\nnone"
+  expect(filesOfPlan(plan)).toEqual(["packages/core/src/a.ts", "packages/core/test/a.test.ts", "README.md"])
+})
+
+// @scenario S-0021
+test("a scenario built with no code tagged to it fails: the tag shows what does it (existing code that already does it gets tagged)", () => {
+  const tag = (id: string) => ({ id, file: "src/a.ts", line: 1, text: "" })
+  expect(untagged("S-0004", [tag("S-0001")])).toMatchObject({ ok: false, kind: "blocked-scenario", title: "S-0004 was built with no code tagged to it" })
+  expect(untagged("S-0004", [tag("S-0004")])).toBeUndefined()
+})
+
+// @scenario S-0024
+test("a phase that blocks only because its turns ran out is a pass error to retry, not a scenario that cannot be built", () => {
+  expect(blockedByBudget("implement", "S-0005", "budget exhausted before any edit; no files changed. Not a scenario contradiction")).toMatchObject({ ok: false, kind: "pass-error", title: "S-0005: the implement ran out of turns" })
+  expect(blockedByBudget("plan", "S-0002", "Turn budget exhausted after reconnaissance")).toMatchObject({ kind: "pass-error" })
+  expect(blockedByBudget("implement", "S-0005", "Tagging did not complete: my last cells were malformed and the budget expired")).toMatchObject({ kind: "pass-error" })
+  expect(blockedByBudget("implement", "S-0002", "S-0002 contradicts S-0001: a chore cannot leave every list")).toBeUndefined()
 })

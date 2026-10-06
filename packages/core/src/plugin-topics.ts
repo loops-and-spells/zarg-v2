@@ -15,7 +15,7 @@ export const syncPluginTopics = (inbox: InboxService, items: ReadonlyArray<{ rea
   })
 
 /** Findings a pass hit on its own (a phase that failed, verify that kept failing): building again may get past them. */
-const RETRYABLE = new Set(["pass-error", "verify-failing"])
+const RETRYABLE = new Set(["pass-error", "verify-failing", "merge-conflict"])
 const RETRY = { id: "retry", label: "Retry", recommended: true, why: "reconcile builds it again" }
 
 /** The operator answered a finding topic: Retry clears the finding and wakes reconcile for its scenarios. */

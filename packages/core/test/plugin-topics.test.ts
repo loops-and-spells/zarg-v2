@@ -56,3 +56,11 @@ test("a pass that failed on its own (verify, a phase error) offers Retry: the an
   await Effect.runPromise(findingAnswered(inbox.list()[0]!, { answer: "other" }, (about) => Effect.sync(() => void retried.push(about))))
   expect(retried).toEqual([["S-0003"]])
 })
+
+// @scenario S-0054
+test("a scenario that conflicted with others in its pass offers Retry: alone, the next pass builds it", async () => {
+  const { inbox } = await setup()
+  const f = { id: "finding-6", kind: "merge-conflict" as const, title: "S-0007 conflicts with other scenarios in this pass", detail: "branch could not be merged", about: ["S-0007"], pass: "p3", at: "2026-10-06" }
+  await Effect.runPromise(syncFindingTopics(inbox, [f]))
+  expect(inbox.list()[0]?.answers?.map((a) => a.id)).toEqual(["retry"])
+})

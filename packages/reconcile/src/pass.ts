@@ -75,9 +75,9 @@ export type PassResult = typeof PassResult.Type
 /** A phase that failed for a scenario, as its finding: one that ran out of turns says so in words (the scenario is fine). */
 // @scenario S-0055
 export const phaseFailure = (phase: string, item: string, cause: string): ItemOutcome => {
-  const turns = /did not finish within its budget \((\d+) turns\)/.exec(cause)?.[1]
-  return turns !== undefined
-    ? { ok: false, kind: "pass-error", title: `${item}: the ${phase} ran out of turns`, detail: `Nothing is wrong with the scenario: the ${phase} used its ${turns} turns before it finished. Retry builds it again.` }
+  const limit = /did not finish within its budget \((\d+) (turns|tokens|minutes)\)/.exec(cause)
+  return limit !== null
+    ? { ok: false, kind: "pass-error", title: `${item}: the ${phase} ran out of ${limit[2] === "minutes" ? "time" : limit[2]}`, detail: `Nothing is wrong with the scenario: the ${phase} used its ${limit[1]} ${limit[2]} before it finished. Retry builds it again.` }
     : { ok: false, kind: "pass-error", title: `${phase} failed for ${item}`, detail: cause.slice(0, 4000) }
 }
 
