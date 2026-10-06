@@ -308,7 +308,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     )
     // Plugins that lack only their load grant: asked about now that main can ask (YOLO loads them without asking).
     // Then the agents pick up where a restart left them: a Ready plan, a journey's stage halfway.
-    yield* Effect.forkDetach(Effect.andThen(loadPlugins, Effect.andThen(syncPlugins, Effect.andThen(planner.tick, Effect.andThen(triageTick, intentTick)))))
+    yield* Effect.forkDetach(Effect.andThen(loadPlugins, Effect.andThen(syncPlugins, Effect.andThen(planner.tick, Effect.andThen(planner.sweep, Effect.andThen(triageTick, intentTick))))))
     // First-run setup: providers, then the default model; it opens by itself while the driver has no working model.
     const ctx = yield* Effect.context<Env | import("effect").FileSystem.FileSystem | import("effect").Path.Path>()
     const secrets = yield* Effect.provide(Effect.gen(function* () { return yield* Secrets.Secrets }), Secrets.layer(USER_DIR).pipe(Layer.provide(Layer.succeedContext(ctx))))

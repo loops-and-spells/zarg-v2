@@ -127,12 +127,16 @@ export const makePlanner = (d: PlannerDeps) => {
             after: (_, touched) => (touched.length > 0 ? Effect.asVoid(Effect.ignore(d.commit(touched, `req: ${id} is built (landed)`))) : Effect.void),
           }),
         )
-      const done = new Set(scenarios)
+      yield* toReview(new Set(scenarios), false)
+    })
+  /** Plans whose scenarios no pass still has to build go to Review (`any`: none of them needs to be in `done`). */
+  const toReview = (done: ReadonlySet<string>, any: boolean) =>
+    Effect.gen(function* () {
       // Landed in an earlier pass counts too: a scenario of the plan no pass still has to build.
       const open = new Set(yield* d.unreconciled().pipe(Effect.orElseSucceed(() => [] as ReadonlyArray<string>)))
       for (const { id, plan } of yield* runningPlans) {
         const ids = scenarioIds(plan)
-        if (ids.length === 0 || !ids.some((c) => done.has(c))) continue
+        if (ids.length === 0 || (!any && !ids.some((c) => done.has(c)))) continue
         const all = yield* Effect.forEach(ids, (c) => (done.has(c) || !open.has(c) ? Effect.succeed(true) : Effect.map(d.exists(c).pipe(Effect.orElseSucceed(() => true)), (e) => !e)))
         if (all.every(Boolean)) yield* Effect.ignore(d.invoke("backlog", "moved", { id, to: "review", by: "reconcile", what: "landed" }))
       }
@@ -149,5 +153,8 @@ export const makePlanner = (d: PlannerDeps) => {
           )
       }
     })
-  return { tick, landed, failed }
+  // @scenario S-0111
+  /** On start, with reconcile on: a plan whose passes landed while no landing was heard goes to Review. */
+  const sweep = Effect.suspend(() => (d.reconcileOn() ? toReview(new Set(), true) : Effect.void))
+  return { tick, landed, failed, sweep }
 }

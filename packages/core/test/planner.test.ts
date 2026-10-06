@@ -155,6 +155,15 @@ describe("the Planner", () => {
     expect(later.log).toContainEqual(["backlog", "moved", { id: "B-01", to: "review", by: "reconcile", what: "landed" }])
   })
   // @scenario S-0111
+  test("on start, a plan with nothing left to build goes to Review (its passes landed while no landing was heard)", async () => {
+    const { p, log } = setup({ running: [{ id: "B-07", data: item({ id: "B-07", status: "ready", needs: "the reconcile pass failed on S-0001: see the driver's agenda, then move it to Ready" }) }], unreconciled: [] })
+    await Effect.runPromise(p.sweep)
+    expect(log).toContainEqual(["backlog", "moved", { id: "B-07", to: "review", by: "reconcile", what: "landed" }])
+    const busy = setup({ running: [{ id: "B-08", data: item({ id: "B-08", status: "running" }) }], unreconciled: ["S-0001"] })
+    await Effect.runPromise(busy.p.sweep)
+    expect(busy.log.filter((l) => (l as Array<unknown>)[1] === "moved")).toEqual([])
+  })
+  // @scenario S-0111
   test("a plan back in Ready only because a pass failed on its scenarios goes to Review once a later pass lands them", async () => {
     const back = item({ id: "B-07", status: "ready", needs: "the reconcile pass failed on S-0001: see the driver's agenda, then move it to Ready" })
     const { p, log } = setup({ running: [{ id: "B-07", data: back }, { id: "B-08", data: item({ id: "B-08", status: "ready", needs: "commit your uncommitted changes to ST-0002 first" }) }] })
