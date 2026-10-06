@@ -196,6 +196,14 @@ describe("gherkin rules", () => {
     expect(r.warnings.map((w) => w.code)).toContain("alternatives")
   })
 
+  // @scenario S-0003
+  test("a word that runs two scripts together (a model's slip, 'a摄氏') is refused; a clause wholly in another script is fine", async () => {
+    const err = await run(Effect.flip(Effect.andThen(pricing, call("add-scenario", { title: "Visitor converts", when: "they convert a摄氏 scaling value", by: [{ id: "P-0001" }], arrives: { id: "ST-0001" }, then: [{ text: "the value is shown" }] }))))
+    expect(err._tag === "LintFailed" && err.findings[0]?.code).toBe("mixed-script")
+    const ok = await run(Effect.andThen(pricing, call("add-scenario", { title: "Visitor converts", when: "访客 转换 温度", by: [{ id: "P-0001" }], arrives: { id: "ST-0001" }, then: [{ text: "the value is shown" }] })))
+    expect(ok.warnings.map((w) => w.code)).not.toContain("mixed-script")
+  })
+
   test("a Then that says the When again is refused: a Then states what the action brought about", async () => {
     const err = await run(Effect.flip(Effect.andThen(pricing, call("add-scenario", { title: "Visitor removes a plan", when: "the visitor removes a plan they no longer want", by: [{ id: "P-0001" }], arrives: { id: "ST-0001" }, then: [{ text: "the visitor removes a plan they no longer want from the list" }] }))))
     expect(err._tag === "LintFailed" && err.findings[0]?.code).toBe("then-echoes-when")

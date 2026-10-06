@@ -25,6 +25,11 @@ export const clauseShape: Lint = (ctx) =>
       if (count > max) {
         out.push({ severity: "error", code: "clause-too-long", message: isStatement(n) ? `${n.id}: "${c}" has ${count} words; keep it to ${max} or fewer` : `${n.id}: "${c}" has ${count} words; keep clauses to ${max} or fewer`, about: [n.id] })
       }
+      // A word that runs Latin into a CJK script (or back): a model's slip, never meant ("a摄氏").
+      const mixed = c.split(/\s+/).find((w) => /[A-Za-z][\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af][A-Za-z]/.test(w))
+      if (mixed !== undefined) {
+        out.push({ severity: "error", code: "mixed-script", message: `${n.id}: "${mixed}" runs two scripts into one word; write it in one language`, about: [n.id] })
+      }
       if (/\bif\b/i.test(c)) {
         out.push({ severity: "error", code: "conditional", message: `${n.id}: "${c}" contains "if"; make one scenario per case instead`, about: [n.id] })
       }
