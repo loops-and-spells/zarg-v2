@@ -197,6 +197,13 @@ describe("gherkin rules", () => {
   })
 
   // @scenario S-0003
+  test("a scenario that says what another already says (the same Given and When) is refused, naming it", async () => {
+    const err = await run(Effect.flip(Effect.andThen(pricing, call("add-scenario", { title: "Visitor opens the pricing page", when: "The visitor clicks  \"Pricing\"", by: [{ id: "P-0001" }], arrives: { id: "ST-0001" }, then: [{ text: "the pricing page is open" }] }))))
+    expect(err._tag === "LintFailed" && err.findings[0]?.code).toBe("duplicate-scenario")
+    expect(err._tag === "LintFailed" && err.findings[0]?.message).toContain("S-0001")
+  })
+
+  // @scenario S-0003
   test("a word that runs two scripts together (a model's slip, 'a摄氏') is refused; a clause wholly in another script is fine", async () => {
     const err = await run(Effect.flip(Effect.andThen(pricing, call("add-scenario", { title: "Visitor converts", when: "they convert a摄氏 scaling value", by: [{ id: "P-0001" }], arrives: { id: "ST-0001" }, then: [{ text: "the value is shown" }] }))))
     expect(err._tag === "LintFailed" && err.findings[0]?.code).toBe("mixed-script")

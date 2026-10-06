@@ -1,6 +1,6 @@
 import { type Node, Snapshot } from "@zarg/graph/pure"
 import type { Finding, Lint } from "./kit"
-import { HAS, INTENT, isStatement, JOURNEY, journeyName, journeys, normalize, PERSONA, personaName, personas, SCENARIO, similarity, STATE, states, text, THEN } from "./model"
+import { ARRIVES, HAS, INTENT, isStatement, JOURNEY, journeyName, journeys, normalize, PERSONA, personaName, personas, SCENARIO, similarity, STATE, states, text, THEN } from "./model"
 
 const MAX_WORDS = 15
 /** A statement (outcome, constraint, question) is one sentence of at most 20 words. */
@@ -137,4 +137,17 @@ export const thenEchoesWhen: Lint = (ctx) =>
         })
     })
 
-export const LINTS: ReadonlyArray<Lint> = [clauseShape, stateText, personaShape, journeyShape, intentShape, statementOwner, thenEchoesWhen]
+/** A new scenario that says what another already says: the same Given (arrives) and the same When. */
+// @scenario S-0003
+export const duplicateScenario: Lint = (ctx) =>
+  ctx.diff.added
+    .filter((n) => n.type === SCENARIO)
+    .flatMap((n) => {
+      const key = (x: Node) => `${x.edges.find((e) => e.type === ARRIVES)?.to ?? ""}|${normalize(String(x.props.when ?? ""))}`
+      const same = [...ctx.after.nodes.values()].find((o) => o.id !== n.id && o.type === SCENARIO && key(o) === key(n))
+      return same === undefined
+        ? []
+        : [{ severity: "error" as const, code: "duplicate-scenario", message: `${n.id}: ${same.id} "${String(same.props.title ?? same.id)}" already says this (the same Given and When); change ${same.id}, or say what is different`, about: [n.id, same.id] }]
+    })
+
+export const LINTS: ReadonlyArray<Lint> = [duplicateScenario, clauseShape, stateText, personaShape, journeyShape, intentShape, statementOwner, thenEchoesWhen]
