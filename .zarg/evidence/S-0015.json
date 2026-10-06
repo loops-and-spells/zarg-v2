@@ -1,12 +1,12 @@
 {
   "scenario": "S-0015",
   "version": "7eb0af901a94",
-  "commit": "794bd67d",
-  "run": "e2e-2026-10-06T02-22-40.546Z",
+  "commit": "771c8023",
+  "run": "e2e-2026-10-06T02-52-45.331Z",
   "journey": "J-0001",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T02:23:01.082Z",
+  "at": "2026-10-06T02:53:05.844Z",
   "ms": 55,
   "media": [
     {
@@ -30,7 +30,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/agent-zarg/src/thread.ts": "68edebbaf0cb28f8f13825ead696af6cb6e75877",
+    "packages/agent-zarg/src/thread.ts": "8adf05a9b2fe7181c511fa419e2a1906797754b8",
     "packages/agent-zarg/test/thread.test.ts": "b3e70a330c1d2ae877eeb56366a30d3f2471a7d2"
   }
 }

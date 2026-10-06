@@ -1,1 +1,7 @@
-This graph has no requirements yet. What is this product for, and who uses it?
+Who uses this product first, and what do they do with it?
+
+A human operator: gherkin > add-persona: name: "operator", kind: "human", text: "The human operator runs this product day to day. They reach it through its user interface and see the results it produces."
+
+A coding agent at the command line: gherkin > add-persona: name: "cli actor", kind: "cli", text: "The CLI actor is a coding agent at the command line. They reach the product through its command interface and see the outputs it returns."
+
+The product's own agent: gherkin > add-persona: name: "product agent", kind: "agent", text: "The product agent is this product's own agent. It reaches the product through its tools and sees what they answer."

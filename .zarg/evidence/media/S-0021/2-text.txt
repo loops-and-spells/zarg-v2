@@ -1,66 +1,132 @@
 diff --git a/src/chores.ts b/src/chores.ts
-index 8e78d42..7f6f738 100644
+index 8e78d42..c9f9309 100644
 --- a/src/chores.ts
 +++ b/src/chores.ts
-@@ -1 +1,13 @@
- export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
-+
-+// @scenario S-0001 — after an assignment, the child sees the new chore (ST-0002)
-+export const childView = (chores: ReadonlyArray<string>) => [...chores]
-+
-+// @scenario S-0001 — the parent sees the family's chores; this shared list is the entry state (ST-0001)
-+export const parentView = (chores: ReadonlyArray<string>) => [...chores]
-+
-+// @scenario S-0002 — Parent removes a chore
-+// the chore leaves every list, including the child view (ST-0003)
-+export function remove(chores: ReadonlyArray<string>, chore: string): ReadonlyArray<string> {
-+  return chores.filter((c) => c !== chore)
+@@ -1 +1,51 @@
+-export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
++export type Child = { readonly id: string; readonly chores: ReadonlyArray<string> }
++export type Family = { readonly chores: ReadonlyArray<string>; readonly children: ReadonlyArray<Child> }
++export type ChoreList = {
++  readonly family: ReadonlyArray<string>
++  readonly children: Readonly<Record<string, ReadonlyArray<string>>>
 +}
++
++export const createFamily = (childIds: ReadonlyArray<string>): Family => ({
++  chores: [],
++  children: childIds.map((id) => ({ id, chores: [] })),
++})
++export const familyChores = (family: Family): ReadonlyArray<string> => family.chores
++export const getChild = (family: Family, childId: string): Child | undefined =>
++  family.children.find((c) => c.id === childId)
++export const childChores = (child: Child): ReadonlyArray<string> => child.chores
++
++export const emptyChoreList = (children: ReadonlyArray<string>): ChoreList => ({
++  family: [],
++  children: Object.fromEntries(children.map((child) => [child, []])),
++})
++
++// @scenario S-0001
++export const assign = (family: Family, child: Child, chore: string): Family => ({
++  chores: [...family.chores, chore],
++  children: family.children.map((c) =>
++    c.id === child.id ? { ...c, chores: [...c.chores, chore] } : c,
++  ),
++})
++
++// @scenario S-0001
++export const assignChore = (list: ChoreList, child: string, chore: string): ChoreList => ({
++  family: [...list.family, chore],
++  children: { ...list.children, [child]: [...(list.children[child] ?? []), chore] },
++})
++
++// @scenario S-0002
++export const remove = (family: Family, chore: string): Family => ({
++  chores: family.chores.filter((c) => c !== chore),
++  children: family.children.map((c) => ({
++    ...c,
++    chores: c.chores.filter((x) => x !== chore),
++  })),
++})
++
++// @scenario S-0002
++export const removeChore = (list: ChoreList, chore: string): ChoreList => ({
++  family: list.family.filter((each) => each !== chore),
++  children: Object.fromEntries(
++    Object.entries(list.children).map(([child, chores]) => [child, chores.filter((each) => each !== chore)]),
++  ),
++})
 \ No newline at end of file
 diff --git a/test/chores.test.ts b/test/chores.test.ts
-index 1596ebe..7772e62 100644
+index 1596ebe..14d6242 100644
 --- a/test/chores.test.ts
 +++ b/test/chores.test.ts
-@@ -1,6 +1,40 @@
+@@ -1,6 +1,66 @@
  import { expect, test } from "bun:test"
 -import { assign } from "../src/chores"
-+import { assign, childView, parentView, remove } from "../src/chores"
++import { assign, assignChore, childChores, createFamily, emptyChoreList, familyChores, getChild, remove, removeChore } from "../src/chores"
++import { assign, assignChore, emptyChoreList, removeChore } from "../src/chores"
  
- test("a chore is assigned", () => {
-   expect(assign([], "dishes")).toEqual(["dishes"])
+-test("a chore is assigned", () => {
+-  expect(assign([], "dishes")).toEqual(["dishes"])
++// @scenario S-0001
++test("assign adds a chore to the family and to the assigned child's list", () => {
++  const family = createFamily(["ada", "bob"])
++  const child = getChild(family, "ada")!
++  const next = assign(family, child, "dishes")
++  expect(childChores(getChild(next, "ada")!)).toEqual(["dishes"])
++})
++
++// @scenario S-0001
++test("assign leaves the family list showing the chore", () => {
++  const family = createFamily(["ada"])
++  const child = getChild(family, "ada")!
++  const next = assign(family, child, "dishes")
++  expect(familyChores(next)).toEqual(["dishes"])
++})
++
++// @scenario S-0001
++test("assign only touches the assigned child", () => {
++  const family = createFamily(["ada", "bob"])
++  const next = assign(family, getChild(family, "ada")!, "dishes")
++  expect(childChores(getChild(next, "bob")!)).toEqual([])
++})
++
++// @scenario S-0002
++test("remove takes the chore out of the family list and every child list", () => {
++  const family = createFamily(["ada", "bob"])
++  const assigned = assign(family, getChild(family, "ada")!, "dishes")
++  const next = remove(assigned, "dishes")
++  expect(familyChores(next)).toEqual([])
++  expect(childChores(getChild(next, "ada")!)).toEqual([])
++  expect(childChores(getChild(next, "bob")!)).toEqual([])
++})
++
++// @scenario S-0001
++test("an assigned chore appears on the child's list", () => {
++  const list = emptyChoreList(["ada", "bo"])
++  const after = assignChore(list, "ada", "dishes")
++  expect(after.family).toEqual(["dishes"])
++  expect(after.children.ada).toEqual(["dishes"])
++  expect(after.children.bo).toEqual([])
++})
++
++// @scenario S-0002
++test("a removed chore leaves every list", () => {
++  const list = assignChore(emptyChoreList(["ada", "bo"]), "ada", "dishes")
++  const after = removeChore(list, "dishes")
++  expect(after.family).toEqual([])
++  expect(after.children.ada).toEqual([])
++  expect(after.children.bo).toEqual([])
++})
++
++// @scenario S-0002
++test("removing one chore keeps other chores on every list", () => {
++  let list = emptyChoreList(["ada", "bo"])
++  list = assignChore(list, "ada", "dishes")
++  list = assignChore(list, "ada", "bins")
++  list = assignChore(list, "bo", "dishes")
++  const after = removeChore(list, "dishes")
++  expect(after.family).toEqual(["bins"])
++  expect(after.children.ada).toEqual(["bins"])
++  expect(after.children.bo).toEqual([])
  })
-+
-+// @scenario S-0001 — the parent sees the family's chores (ST-0001)
-+test("the parent sees the family's chores", () => {
-+  expect(parentView(["dishes", "trash"])).toEqual(["dishes", "trash"])
-+})
-+
-+// @scenario S-0001 — the child sees the new chore (ST-0002)
-+test("the child sees the new chore", () => {
-+  const chores = assign([], "dishes")
-+  expect(childView(chores)).toEqual(["dishes"])
-+})
-+
-+// @scenario S-0001 / S-0002 — the chore leaves every list (ST-0003)
-+test("the chore leaves every list", () => {
-+  const chores = assign(["dishes", "trash"], "dishes")
-+  const after = remove(chores, "dishes")
-+  expect(parentView(after)).toEqual(["trash"])
-+  expect(childView(after)).toEqual(["trash"])
-+})
-+
-+// @scenario S-0002 — Then the chore leaves every list
-+test("a chore is removed from every list", () => {
-+  expect(remove(assign([], "dishes"), "dishes")).toEqual([])
-+})
-+
-+// @scenario S-0002 — Only the named chore departs
-+test("removing a chore keeps the others", () => {
-+  expect(remove(["dishes", "trash"], "dishes")).toEqual(["trash"])
-+})
-+
-+// @scenario S-0002 — Safe on lists that never held it
-+test("removing an absent chore changes nothing", () => {
-+  expect(remove(["trash"], "dishes")).toEqual(["trash"])
-+})
-\ No newline at end of file

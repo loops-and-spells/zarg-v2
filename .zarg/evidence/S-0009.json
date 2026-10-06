@@ -1,13 +1,13 @@
 {
   "scenario": "S-0009",
   "version": "246c8cf2e6d2",
-  "commit": "794bd67d",
-  "run": "e2e-2026-10-06T02-22-40.546Z",
+  "commit": "771c8023",
+  "run": "e2e-2026-10-06T02-52-45.331Z",
   "journey": "J-0001",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T02:22:47.281Z",
-  "ms": 111,
+  "at": "2026-10-06T02:52:52.089Z",
+  "ms": 113,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,9 +38,9 @@
   ],
   "failure": null,
   "code": {
-    "packages/agent-zarg/src/driver.ts": "a2649e5060724925f7d21474cddf241808aef6f3",
-    "packages/agent-zarg/src/thread.ts": "68edebbaf0cb28f8f13825ead696af6cb6e75877",
+    "packages/agent-zarg/src/driver.ts": "85db6a5d1cb3875b3e7b6ca05bd196b9a4da927d",
+    "packages/agent-zarg/src/thread.ts": "8adf05a9b2fe7181c511fa419e2a1906797754b8",
     "packages/agent-zarg/src/zarg.ts": "d38b0d4c99998249606366779b92722efd74c8ae",
-    "packages/agent-zarg/test/driver.test.ts": "b7096005d484180c9eeb8da73897db2e907a4c2d"
+    "packages/agent-zarg/test/driver.test.ts": "34ed51f948202e919790d9b7c9eb350e8895c388"
   }
 }

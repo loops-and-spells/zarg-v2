@@ -1,13 +1,13 @@
 {
   "scenario": "S-0106",
   "version": "b8d418ed8532",
-  "commit": "794bd67d",
-  "run": "e2e-2026-10-06T02-28-00.795Z",
+  "commit": "771c8023",
+  "run": "e2e-2026-10-06T11-29-52.808Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T02:29:07.580Z",
-  "ms": 44015,
+  "at": "2026-10-06T11:30:55.551Z",
+  "ms": 40011,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -39,11 +39,11 @@
   "failure": null,
   "code": {
     "packages/agent-rehearse/src/findings.ts": "bed20598e297fde6ca543ba5677663467aabe9dd",
-    "packages/agent-rehearse/src/run.ts": "911c1078acd40896773f1bb22a171ace6dc5f867",
+    "packages/agent-rehearse/src/run.ts": "13e15808e82c0dfce9d0a0535ec9b95a5141b246",
     "packages/agent-rehearse/test/findings.test.ts": "80cf883c200423b1ab0dbd9959457cc9d226c068",
     "packages/agent-rehearse/test/plugin.test.ts": "9b58eff34ef7bf4255d1d1dd9d4233e353a00b83",
-    "packages/agent-rehearse/test/run.test.ts": "bfcc36507f2ef95c71cd35b5f32d6e3f9a1acd82",
-    "packages/plugin-backlog/src/index.ts": "9ffa3de01fb0753ddedadb0cd1617bdaaef679b0",
+    "packages/agent-rehearse/test/run.test.ts": "efd8329b20fb9048b7e6367f58d172087f5dbeb4",
+    "packages/plugin-backlog/src/index.ts": "c2fca8d2679bbe7774dedbf82a192c383d375525",
     "packages/plugin-backlog/test/plugin.test.ts": "4dd05cd9834ded975d756d128b20cf58efa1efd3"
   }
 }

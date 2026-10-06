@@ -6,33 +6,33 @@
     ],
     "persona": "Parent",
     "kind": "drift",
-    "severity": "high",
-    "note": "The step says \"Then the chore leaves every list\", but the shown code remove just returns the same chores array unchanged; every list keeps showing it. Only the code comment hints a parent-only hiding, matching neither the step.",
+    "severity": "medium",
+    "note": "The step says the chore leaves every list, but `remove` returns `chores` unchanged and its comment says it is only hidden for the parent. Opportunity: change the op to \"Then the parent alone no longer sees the chore\" unless remove is fixed to clear it from every list.",
     "from": {
       "agent": "rehearse",
-      "run": "r-d81c990b"
+      "run": "r-187416db"
     },
     "triage": {
       "on": true,
       "why": "ask · real 1.00",
       "by": "agent"
     },
-    "id": "F-9b1335c2",
+    "id": "F-e41183e5",
     "count": 1,
     "runs": [
-      "rehearse:r-d81c990b"
+      "rehearse:r-187416db"
     ]
   },
   "topic": {
     "kind": "drift",
     "title": "S-0002: the scenario and the code differ",
-    "why": "rehearse (high)",
-    "evidence": "The step says \"Then the chore leaves every list\", but the shown code remove just returns the same chores array unchanged; every list keeps showing it. Only the code comment hints a parent-only hiding, matching neither the step.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
-    "key": "drift:F-9b1335c2",
+    "why": "rehearse (medium)",
+    "evidence": "The step says the chore leaves every list, but `remove` returns `chores` unchanged and its comment says it is only hidden for the parent. Opportunity: change the op to \"Then the parent alone no longer sees the chore\" unless remove is fixed to clear it from every list.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
+    "key": "drift:F-e41183e5",
     "about": [
       "S-0002"
     ],
-    "severity": "high",
+    "severity": "medium",
     "answers": [
       {
         "id": "scenario",
@@ -49,14 +49,14 @@
     "origin": {
       "view": "feedback"
     },
-    "id": "T-d6d43a0d",
+    "id": "T-690c9451",
     "from": {
       "plugin": "backlog"
     },
     "blocking": false,
     "messages": [],
     "state": "open",
-    "created": 1791253747543,
-    "updated": 1791253747543
+    "created": 1791286254058,
+    "updated": 1791286254058
   }
 }
