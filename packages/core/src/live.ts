@@ -35,7 +35,7 @@ import { STUB_MODEL, stubLayer } from "./stub"
 import { reasonOf, reconcileGate, type ReconcileSettings, rememberReconcile } from "./phases"
 import { checkoutProblem, commitGraph, gitRun, graphFiles, requestRedo } from "@zarg/reconcile"
 import { makePlanner } from "./planner"
-import { makeReconcile } from "./reconcile"
+import { landedTopic, makeReconcile } from "./reconcile"
 import type { ReconcileAnswer } from "./server"
 import { makeThreads } from "./threads"
 import * as E from "./events"
@@ -134,6 +134,16 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
         affected: (before, after) => host.affected(before, after),
         onLanded: (scenarios) => void Effect.runFork(planner.landed(scenarios)),
         onFailed: (scenarios) => void Effect.runFork(planner.failed(scenarios)),
+        // What a pass built, in the operator's inbox.
+        onResult: (result) =>
+          void Effect.runFork(
+            Effect.ignore(
+              Effect.flatMap(store.snapshot, (snap) => {
+                const t = landedTopic(result, (id) => (snap.nodes.get(id)?.props.title as string | undefined))
+                return t === undefined ? Effect.void : inbox.post({ plugin: "zarg" }, t)
+              }),
+            ),
+          ),
         // Findings in the operator's inbox: raised when a pass finds them, settled once they clear.
         onPassEnd: () =>
           void Effect.runFork(
@@ -157,8 +167,15 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
       commit: (ids, message) => commitGraph(root, ids, message),
       notify: () => reconcile?.notify(),
       reconcileOn: () => reconcile !== undefined,
-      running: () => Effect.map(host.entities.query({ type: "backlog/item", where: { status: "running" } }), (es) => es.map((e) => ({ id: e.id, data: e.data }))),
+      // Running plans, and Ready ones (the Planner keeps those a failed pass sent back).
+      running: () =>
+        Effect.map(
+          Effect.all([host.entities.query({ type: "backlog/item", where: { status: "running" } }), host.entities.query({ type: "backlog/item", where: { status: "ready" } })]),
+          ([a, b]) => [...a, ...b].map((e) => ({ id: e.id, data: e.data })),
+        ),
       redo: (items) => Effect.sync(() => requestRedo(root, items)),
+      // Not built yet: what the next pass would take up (reconcile off: nothing is building, so nothing counts as built).
+      unreconciled: () => (reconcile === undefined ? Effect.succeed([] as ReadonlyArray<string>) : reconcile.pendingIds),
     })
     const gate = yield* reconcileGate(root, config.extra, roles)
     // stderr: stdout carries the `ready` handshake a starting client waits for.

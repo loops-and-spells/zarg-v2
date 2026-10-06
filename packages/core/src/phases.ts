@@ -190,7 +190,8 @@ export const planTask = (item: string, scenario: string, around: string, files: 
     "## Files   (one line each: - path — what changes)",
     "## Tests   (one line each: - test name — what it proves)",
     "## Depends on   (scenario ids, or none)",
-    "If the scenario contradicts another scenario or cannot be implemented as written, finish with `yield* Rlm.done({ value: { blocked: \"<why>\" } })` instead.",
+    "The scenario is the requirement. Code, tests and docs that say otherwise describe what the project did before: they are what to change (the plan says how), never a reason to block.",
+    "Block only when it contradicts another scenario: finish with `yield* Rlm.done({ value: { blocked: \"<why>\" } })` instead.",
   ].join("\n")
 
 const SECTIONS = ["## Approach", "## Files", "## Tests", "## Depends on"]
@@ -206,12 +207,14 @@ export const planProblem = (plan: string) => {
 export const unchangedRedo = (item: string, files: ReadonlyArray<string>, finding: string | undefined) =>
   finding === undefined || files.length > 0 ? undefined : ({ ok: false, kind: "blocked-scenario", title: `${item} was built again but nothing changed`, detail: `The finding still stands: ${finding}` } satisfies ItemOutcome)
 
-/** Other scenarios whose tags (their code or tests) an implementation removed: a rewrite of a shared file that dropped them. */
+/**
+ * Other scenarios an implementation left with no tags at all (their code and tests gone): a rewrite of a shared file
+ * that dropped them. A tag moved off a scenario that keeps others (a test tagged to the wrong one) is not counted.
+ */
 // @scenario S-0021
 export const lostTags = (item: string, before: ReadonlyArray<{ readonly id: string }>, after: ReadonlyArray<{ readonly id: string }>) => {
-  const count = (ts: ReadonlyArray<{ readonly id: string }>) => ts.reduce((m, t) => m.set(t.id, (m.get(t.id) ?? 0) + 1), new Map<string, number>())
-  const [b, a] = [count(before), count(after)]
-  return [...b.entries()].filter(([id, n]) => id !== item && (a.get(id) ?? 0) < n).map(([id]) => id).sort()
+  const still = new Set(after.map((t) => t.id))
+  return [...new Set(before.map((t) => t.id))].filter((id) => id !== item && !still.has(id)).sort()
 }
 
 const implementTask = (item: string, scenario: string, plan: string) =>
@@ -222,8 +225,8 @@ const implementTask = (item: string, scenario: string, plan: string) =>
     "",
     plan,
     "",
-    `Write the code and its tests with Fs.write; tag the implementation and its tests with a \`// @scenario ${item}\` comment, right above the code that does it (the function or test), never at the top of a file: a scenario's tag shows its own code.`,
-    "A file other scenarios share (their tagged code or tests): add to it or edit it, never write it whole again; their code and tests stay.",
+    `Write new files with Fs.write; change existing ones with Fs.edit (old: the exact text to replace, read first), never Fs.write a whole existing file again. Tag the implementation and its tests with a \`// @scenario ${item}\` comment, right above the code that does it (the function or test), never at the top of a file: a scenario's tag shows its own code.`,
+    "A file other scenarios share (their tagged code or tests) keeps their code and tests: change it with Fs.edit.",
     "Run Verify.run until it passes. Never edit anything under .zarg/ (requirements and plans are read-only here).",
     "Finish with `yield* Rlm.done({ value: { files, summary } })`.",
     `If the scenario cannot be implemented as written (it contradicts another scenario), finish with \`yield* Rlm.done({ value: { files: [], summary: "", blocked: "<why>" } })\`.`,
@@ -305,7 +308,7 @@ export const reconcileSpec = (deps: PhaseDeps): ReconcileSpec => {
             const tagsBefore = yield* tags(cwd).pipe(Effect.orElseSucceed(() => []))
             const out = (yield* run("implement", "implement-scenario", item, implementTask(item, c.text, plan), cwd).pipe(Effect.ensuring(Effect.orDie(keepRequirements(cwd))))) as { blocked?: string; files?: ReadonlyArray<string> }
             const lost = lostTags(item, tagsBefore, yield* tags(cwd).pipe(Effect.orElseSucceed(() => tagsBefore)))
-            if (lost.length > 0) return { ok: false, kind: "pass-error", title: `${item} removed other scenarios' code or tests`, detail: `Its implementation dropped the tagged code or tests of ${lost.join(", ")} (a file rewritten whole): build it again, editing those files instead.` } satisfies ItemOutcome
+            if (lost.length > 0) return { ok: false, kind: "pass-error", title: `${item} removed other scenarios' code or tests`, detail: `Its implementation left ${lost.join(", ")} with no tagged code or tests (a file rewritten whole): build it again, editing those files instead.` } satisfies ItemOutcome
             // @scenario S-0024
             if (out.blocked !== undefined) return { ok: false, kind: "blocked-scenario", title: `${item} cannot be implemented as written`, detail: out.blocked } satisfies ItemOutcome
             const unchanged = unchangedRedo(item, out.files ?? [], redoOf(deps.repo)[item])

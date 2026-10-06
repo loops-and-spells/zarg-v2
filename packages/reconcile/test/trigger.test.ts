@@ -88,6 +88,23 @@ describe("reconciler", () => {
     expect(seen).toEqual([0, 1])
   })
 
+  // @scenario S-0020
+  test("a pass that left scenarios failing (the rest landed, or nothing did) is tried again under a new attempt: the engine would replay it", async () => {
+    const r = repo()
+    writeNode(r, state("ST-0001", "home"))
+    const seen: Array<number> = []
+    const run = async () => {
+      const done: Array<string> = []
+      const rec = startReconciler({ repo: r, quietMs: 20, findings: stubSpec(r).findings, execute: (p) => Effect.sync(() => (seen.push(p.attempt), { status: "landed", landed: [], failed: ["S-0001"] }) as never), onResult: (x) => done.push(x.status) })
+      rec.notify()
+      await until(() => done.length > 0)
+      rec.close()
+    }
+    await run()
+    await run()
+    expect(seen).toEqual([0, 1])
+  })
+
   test("a checkout it cannot land on (detached HEAD) raises a finding instead of running", async () => {
     const r = repo()
     sh(r, "git checkout -q --detach")

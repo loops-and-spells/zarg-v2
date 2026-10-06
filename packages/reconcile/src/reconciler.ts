@@ -52,7 +52,8 @@ export const startReconciler = (opts: ReconcilerOptions) => {
     const attempt = attempts.get(key) ?? 0
     const redo = redoKey(opts.repo)
     const result = yield* opts.execute({ graph, branch, base, attempt, ...(redo !== "" ? { redo } : {}) })
-    if (result.status === "failed") {
+    // Failed, or landed with scenarios still failing: the same key would replay this result, so the next try is a new attempt.
+    if (result.status === "failed" || result.failed.length > 0) {
       attempts.set(key, attempt + 1)
       ensureIgnored(opts.repo)
       writeFileSync(file, JSON.stringify(Object.fromEntries(attempts)))

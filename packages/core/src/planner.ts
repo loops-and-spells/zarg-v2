@@ -38,7 +38,10 @@ export interface PlannerDeps {
   readonly running: () => Effect.Effect<ReadonlyArray<{ readonly id: string; readonly data: unknown }>, unknown>
   /** Scenarios for reconcile to build again with no requirements change (a code plan), each with the finding to follow. */
   readonly redo: (items: Readonly<Record<string, string>>) => Effect.Effect<void, unknown>
+  /** Scenarios the next reconcile pass would take up (changed since the checkpoint, or failed): not built yet. */
+  readonly unreconciled: () => Effect.Effect<ReadonlyArray<string>, unknown>
 }
+const PASS_FAILED = "the reconcile pass failed on"
 const why = (e: Failure) => (e.findings !== undefined && e.findings.length > 0 ? e.findings.map((f) => f.message).join("; ") : (e.message ?? e._tag))
 const scenarioIds = (p: Plan) => p.scenarios.map((c) => parseRef(c.ref)?.id ?? "")
 
@@ -107,7 +110,10 @@ export const makePlanner = (d: PlannerDeps) => {
     d.notify()
   }).pipe(lock.withPermits(1))
 
-  const runningPlans = Effect.map(d.running().pipe(Effect.orElseSucceed(() => [])), (rs) => rs.map((r) => ({ id: r.id, plan: r.data as Plan })))
+  // Running plans, and plans back in Ready only because a pass failed on them (applied already: a later pass may land them).
+  const runningPlans = Effect.map(d.running().pipe(Effect.orElseSucceed(() => [])), (rs) =>
+    rs.map((r) => ({ id: r.id, plan: r.data as Plan & { readonly status?: string; readonly needs?: string } })).filter(({ plan }) => plan.status !== "ready" || plan.needs?.startsWith(PASS_FAILED) === true),
+  )
   /** A pass landed these scenarios: a Running plan whose scenarios all landed (or were removed by it) is ready for review. */
   const landed = (scenarios: ReadonlyArray<string>) =>
     Effect.gen(function* () {
@@ -122,10 +128,12 @@ export const makePlanner = (d: PlannerDeps) => {
           }),
         )
       const done = new Set(scenarios)
+      // Landed in an earlier pass counts too: a scenario of the plan no pass still has to build.
+      const open = new Set(yield* d.unreconciled().pipe(Effect.orElseSucceed(() => [] as ReadonlyArray<string>)))
       for (const { id, plan } of yield* runningPlans) {
         const ids = scenarioIds(plan)
         if (ids.length === 0 || !ids.some((c) => done.has(c))) continue
-        const all = yield* Effect.forEach(ids, (c) => (done.has(c) ? Effect.succeed(true) : Effect.map(d.exists(c).pipe(Effect.orElseSucceed(() => true)), (e) => !e)))
+        const all = yield* Effect.forEach(ids, (c) => (done.has(c) || !open.has(c) ? Effect.succeed(true) : Effect.map(d.exists(c).pipe(Effect.orElseSucceed(() => true)), (e) => !e)))
         if (all.every(Boolean)) yield* Effect.ignore(d.invoke("backlog", "moved", { id, to: "review", by: "reconcile", what: "landed" }))
       }
     })
@@ -137,7 +145,7 @@ export const makePlanner = (d: PlannerDeps) => {
         const hit = scenarioIds(plan).filter((c) => bad.has(c))
         if (hit.length > 0)
           yield* Effect.ignore(
-            d.invoke("backlog", "moved", { id, to: "ready", by: "reconcile", what: `the pass failed on ${hit.join(", ")}`, needs: `the reconcile pass failed on ${hit.join(", ")}: see the driver's agenda, then move it to Ready` }),
+            d.invoke("backlog", "moved", { id, to: "ready", by: "reconcile", what: `the pass failed on ${hit.join(", ")}`, needs: `${PASS_FAILED} ${hit.join(", ")}: see the driver's agenda, then move it to Ready` }),
           )
       }
     })

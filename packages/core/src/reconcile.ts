@@ -26,6 +26,8 @@ export interface ReconcileDeps {
   readonly onLanded?: (scenarios: ReadonlyArray<string>) => void
   /** A pass failed on these scenarios (their plans go back to Ready, for the operator). */
   readonly onFailed?: (scenarios: ReadonlyArray<string>) => void
+  /** A pass ended with this result (the inbox reports what landed). */
+  readonly onResult?: (result: PassResult) => void
   /** A pass's outcome is known (landed, failed, skipped, errored): the findings may have changed. */
   readonly onPassEnd?: () => void
   /** Landing waits on the operator's uncommitted edits: what to tell them (the implement thread says it too). */
@@ -39,6 +41,12 @@ export const passSummary = (r: PassResult) => {
   if (r.status === "landed" && r.landed.length === 0) return `Nothing built:${failed} ${r.failed.length === 1 ? "Its plan is" : "Their plans are"} in ${r.commit?.slice(0, 7)}.`
   return r.status === "landed" ? `Landed ${r.landed.join(", ")} in ${r.commit?.slice(0, 7)}.${failed}` : `Nothing landed.${failed}`
 }
+/** A landed pass in the operator's inbox: what it built, by the scenarios' titles (a report, nothing to answer). */
+// @scenario S-0022
+export const landedTopic = (r: PassResult, titleOf: (id: string) => string | undefined) =>
+  r.status !== "landed" || r.landed.length === 0 || r.commit === undefined
+    ? undefined
+    : { kind: "report" as const, key: `landed:${r.commit}`, title: `Built: ${r.landed.map((id) => titleOf(id) ?? id).join("; ")} (${r.commit.slice(0, 7)})`, why: "reconcile", about: [...r.landed] }
 const summary = passSummary
 
 /**
@@ -112,6 +120,7 @@ export const makeReconcile = (deps: ReconcileDeps) =>
                     : "The pass failed; see the driver's agenda."
               if (text !== undefined) for (const d of E.textMessage(`implement-${crypto.randomUUID()}`, "assistant", text)) emit("implement", d)
               if (exit._tag === "Success" && exit.value.status === "landed" && exit.value.landed.length > 0) deps.onLanded?.(exit.value.landed)
+              if (exit._tag === "Success") deps.onResult?.(exit.value)
               if (exit._tag === "Success" && exit.value.failed.length > 0 && !stopRequested) deps.onFailed?.(exit.value.failed)
               for (const t of ["plan", "implement"] as const) emit(t, E.runFinished(t, runId))
             }),
@@ -156,8 +165,8 @@ export const makeReconcile = (deps: ReconcileDeps) =>
         .filter((f) => focus === undefined || f.about.length === 0 || f.about.some((c) => focus.has(c)))
         .map((f) => ({ id: f.id, title: f.title, detail: `${f.kind}: ${f.detail}`, about: f.about, priority: 0 }))
 
-    /** Scenarios the next pass would take up (the working graph against the last checkpoint). */
-    const pending = Effect.gen(function* () {
+    /** Scenarios the next pass would take up (the working graph against the last checkpoint): their ids. */
+    const pendingIds = Effect.gen(function* () {
       const [before, after] = yield* Effect.all([
         Effect.flatMap(baseTree(deps.repo), (t) => snapshotAtTree(deps.repo, t)),
         Effect.flatMap(workingGraphTree(deps.repo), (t) => snapshotAtTree(deps.repo, t)),
@@ -165,8 +174,9 @@ export const makeReconcile = (deps: ReconcileDeps) =>
       const a = yield* deps.affected(before, after)
       // Scenarios the last pass could not reconcile are taken up again too.
       const failed = (yield* pendingAt(deps.repo)).filter((id) => after.nodes.has(id) && !a.scenarios.includes(id) && !a.removed.includes(id))
-      return a.scenarios.length + a.removed.length + failed.length
-    }).pipe(Effect.orElseSucceed(() => 0))
+      return [...a.scenarios, ...a.removed, ...failed]
+    })
+    const pending = Effect.map(pendingIds, (ids) => ids.length).pipe(Effect.orElseSucceed(() => 0))
 
-    return { threads: [view("plan"), view("implement")], agenda, notify: reconciler.notify, findings, pending }
+    return { threads: [view("plan"), view("implement")], agenda, notify: reconciler.notify, findings, pending, pendingIds }
   })

@@ -7,7 +7,7 @@ const item = (over: Record<string, unknown> = {}) => ({
   changes: [{ tool: "edit-state", params: { id: "ST-0002", text: "x" } }, { tool: "add-scenario", params: { title: "y" } }],
   feedback: [], steps: [], status: "ready", events: [], ...over,
 })
-const setup = (o: { planned?: ReadonlyArray<string>; next?: unknown; fail?: string; reconcile?: boolean; running?: ReadonlyArray<unknown>; movedFails?: boolean; dirty?: ReadonlyArray<string>; gone?: ReadonlyArray<string> } = {}) => {
+const setup = (o: { unreconciled?: ReadonlyArray<string>; planned?: ReadonlyArray<string>; next?: unknown; fail?: string; reconcile?: boolean; running?: ReadonlyArray<unknown>; movedFails?: boolean; dirty?: ReadonlyArray<string>; gone?: ReadonlyArray<string> } = {}) => {
   const log: Array<unknown> = []
   let nexts = [o.next === undefined ? item() : o.next]
   const p = makePlanner({
@@ -47,6 +47,7 @@ const setup = (o: { planned?: ReadonlyArray<string>; next?: unknown; fail?: stri
     reconcileOn: () => o.reconcile !== false,
     running: () => Effect.succeed((o.running ?? []) as never),
     redo: (items) => Effect.sync(() => void log.push(["redo", items])),
+    unreconciled: () => Effect.succeed(o.unreconciled ?? []),
   })
   return { p, log }
 }
@@ -55,7 +56,7 @@ describe("the Planner and a code plan", () => {
   // @scenario S-0122
   test("a Ready code plan: its scenario goes to reconcile to build again, following the finding; Running until the pass lands, then Review", async () => {
     const code = item({ kind: "code", changes: [], steps: ["Change the code so S-0001 does what it says: remove keeps the chore"] })
-    const { p, log } = setup({ next: code, running: [{ id: "B-01", data: code }] })
+    const { p, log } = setup({ next: code, running: [{ id: "B-01", data: { ...code, status: "running" } }] })
     await Effect.runPromise(p.tick)
     expect(log).toEqual([
       ["backlog", "next", {}],
@@ -108,7 +109,7 @@ describe("the Planner", () => {
     expect(log).toEqual([["backlog", "next", {}]])
   })
   test("a landed pass moves Running plans whose scenarios all landed to Review", async () => {
-    const { p, log } = setup({ running: [{ id: "B-01", data: item({ status: "running", scenarios: [{ ref: "gherkin/scenario:S-0001@abc" }, { ref: "gherkin/scenario:S-0002@def" }] }) }, { id: "B-02", data: item({ id: "B-02", status: "running" }) }] })
+    const { p, log } = setup({ unreconciled: ["S-0002"], running: [{ id: "B-01", data: item({ status: "running", scenarios: [{ ref: "gherkin/scenario:S-0001@abc" }, { ref: "gherkin/scenario:S-0002@def" }] }) }, { id: "B-02", data: item({ id: "B-02", status: "running" }) }] })
     await Effect.runPromise(p.landed(["S-0001"]))
     expect(log).toEqual([["call", "gherkin/edit-scenario", { id: "S-0001", planned: false }], ["backlog", "moved", { id: "B-02", to: "review", by: "reconcile", what: "landed" }]])
   })
@@ -142,6 +143,24 @@ describe("the Planner", () => {
       ["commit", ["S-0026"], "req: S-0026 is built (landed)"],
       ["call", "gherkin/edit-scenario", { id: "S-0031", planned: false }],
     ])
+  })
+  // @scenario S-0111
+  test("a plan whose scenarios landed over several passes goes to Review once none is left to build", async () => {
+    const two = { scenarios: [{ ref: "gherkin/scenario:S-0001@abc" }, { ref: "gherkin/scenario:S-0002@def" }] }
+    const first = setup({ running: [{ id: "B-01", data: item({ status: "running", ...two }) }], unreconciled: ["S-0001"] })
+    await Effect.runPromise(first.p.landed(["S-0002"]))
+    expect(first.log.filter((l) => (l as Array<unknown>)[1] === "moved")).toEqual([])
+    const later = setup({ running: [{ id: "B-01", data: item({ status: "running", ...two }) }], unreconciled: [] })
+    await Effect.runPromise(later.p.landed(["S-0002"]))
+    expect(later.log).toContainEqual(["backlog", "moved", { id: "B-01", to: "review", by: "reconcile", what: "landed" }])
+  })
+  // @scenario S-0111
+  test("a plan back in Ready only because a pass failed on its scenarios goes to Review once a later pass lands them", async () => {
+    const back = item({ id: "B-07", status: "ready", needs: "the reconcile pass failed on S-0001: see the driver's agenda, then move it to Ready" })
+    const { p, log } = setup({ running: [{ id: "B-07", data: back }, { id: "B-08", data: item({ id: "B-08", status: "ready", needs: "commit your uncommitted changes to ST-0002 first" }) }] })
+    await Effect.runPromise(p.landed(["S-0001"]))
+    const moves = log.filter((l) => (l as Array<unknown>)[1] === "moved")
+    expect(moves).toEqual([["backlog", "moved", { id: "B-07", to: "review", by: "reconcile", what: "landed" }]])
   })
   // @scenario S-0122
   test("a code plan reconcile builds goes back to Ready when its pass fails, like any plan", async () => {

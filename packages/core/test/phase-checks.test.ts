@@ -15,10 +15,13 @@ test("a scenario built again for a code plan that changed no file fails: the cod
 })
 
 // @scenario S-0021
-test("an implementation that drops another scenario's tagged code or tests fails, naming what it dropped", () => {
+test("an implementation that drops all of another scenario's tagged code and tests fails, naming it", () => {
   const tag = (id: string, file = "test/t.test.ts") => ({ id, file, line: 1, text: "" })
   const before = [tag("S-0001"), tag("S-0004"), tag("S-0006"), tag("S-0006", "src/a.ts")]
-  expect(lostTags("S-0004", before, [tag("S-0001"), tag("S-0004"), tag("S-0004"), tag("S-0006", "src/a.ts")])).toEqual(["S-0006"])
-  // Its own tags may move or go; another scenario's tags all kept is fine.
+  // S-0006 and S-0001 gone entirely: a rewrite dropped them.
+  expect(lostTags("S-0004", before, [tag("S-0004"), tag("S-0004")])).toEqual(["S-0001", "S-0006"])
+  // A tag moved off another scenario that keeps others (a test wrongly tagged, now its own): fine.
+  expect(lostTags("S-0004", before, [tag("S-0001"), tag("S-0004"), tag("S-0004"), tag("S-0006", "src/a.ts")])).toEqual([])
+  // Its own tags may move or go.
   expect(lostTags("S-0004", before, [tag("S-0001"), tag("S-0006"), tag("S-0006", "src/a.ts")])).toEqual([])
 })
