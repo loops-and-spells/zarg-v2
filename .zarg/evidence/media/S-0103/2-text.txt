@@ -1,64 +1,14 @@
 {
-  "title": "Parent assigns each chore to a family member",
+  "title": "Family member See my chores",
   "journey": "",
   "scenarios": [],
   "changes": [
     {
       "tool": "add-persona",
       "params": {
-        "name": "Parent",
-        "kind": "human",
-        "text": "the adult who sets up and runs the family's chore list"
-      }
-    },
-    {
-      "tool": "add-journey",
-      "params": {
-        "name": "Assign chores to members"
-      }
-    },
-    {
-      "tool": "add-scenario",
-      "params": {
-        "title": "Parent assigns each chore to a family member",
-        "when": "Parent assigns that chore",
-        "by": [
-          {
-            "name": "Parent"
-          }
-        ],
-        "in": [
-          {
-            "name": "Assign chores to members"
-          }
-        ],
-        "arrives": {
-          "text": "Chores ready to assign to a member"
-        },
-        "given": [
-          {
-            "text": "the family's chore list"
-          },
-          {
-            "text": "family members recorded"
-          }
-        ],
-        "then": [
-          {
-            "text": "the chore is theirs"
-          },
-          {
-            "text": "the member sees it on their view"
-          }
-        ]
-      }
-    },
-    {
-      "tool": "add-persona",
-      "params": {
         "name": "Family member",
         "kind": "human",
-        "text": "a person in the family who does chores"
+        "text": "A parent or child who wants to know their chores."
       }
     },
     {
@@ -68,20 +18,10 @@
       }
     },
     {
-      "tool": "link",
-      "params": {
-        "edge": "serves",
-        "journey": {
-          "id": "J-0001"
-        },
-        "outcome": "O-0001"
-      }
-    },
-    {
       "tool": "add-scenario",
       "params": {
-        "title": "Family member opens their chores",
-        "when": "Family member opens their chores",
+        "title": "Family member See my chores",
+        "when": "open the chore list",
         "by": [
           {
             "name": "Family member"
@@ -93,34 +33,33 @@
           }
         ],
         "arrives": {
-          "id": "ST-0001"
+          "text": "Chore list"
         },
-        "given": [
-          {
-            "text": "chores assigned to them"
-          }
-        ],
         "then": [
           {
-            "text": "they see the chores assigned to them"
-          },
-          {
-            "text": "they do not see others' chores"
+            "text": "Chores assigned to them are listed"
           }
-        ]
+        ],
+        "given": []
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "edge": "serves",
+        "journey": {
+          "id": "J-0001"
+        },
+        "outcome": "O-0001"
       }
     }
   ],
   "feedback": [],
   "steps": [
-    "add Parent persona",
-    "create journey Assign chores to members",
-    "add Parent assign scenario",
-    "add Family member persona",
-    "create journey See my chores",
-    "link that journey to O-0001",
-    "add Family member open scenario",
-    "link inbox from the assigned-chores state"
+    "create the Family member persona",
+    "create the See my chores journey",
+    "add the scenario in that journey",
+    "link the journey to O-0001"
   ],
   "serves": "gherkin/outcome:O-0001@f5ebc0ef2fe2",
   "id": "B-01",

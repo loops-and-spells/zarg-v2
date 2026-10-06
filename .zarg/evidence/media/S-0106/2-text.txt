@@ -4,21 +4,21 @@
     "Assign chores"
   ],
   "persona": "Parent",
-  "kind": "feature",
+  "kind": "transition",
   "severity": "low",
-  "note": "You would want removal to propagate to every list; change the remove op so it drops the chore from all lists instead of just the parent's view.",
+  "note": "When parent removes a chore transitions to then chore leaves every list, though code stops at parent hiding. Add the missing fan-out after remove so the then follows.",
   "from": {
     "agent": "rehearse",
-    "run": "r-7f855c32"
+    "run": "r-5721094f"
   },
   "triage": {
     "on": true,
-    "why": "ask · real 1.00",
+    "why": "ask · real 0.53",
     "by": "agent"
   },
-  "id": "F-c9623325",
+  "id": "F-5eae58bc",
   "count": 1,
   "runs": [
-    "rehearse:r-7f855c32"
+    "rehearse:r-5721094f"
   ]
 }

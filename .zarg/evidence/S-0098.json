@@ -1,13 +1,13 @@
 {
   "scenario": "S-0098",
   "version": "69ca15af7c0e",
-  "commit": "95216a3d",
-  "run": "e2e-2026-10-06T15-42-43.108Z",
+  "commit": "82eedf24",
+  "run": "e2e-2026-10-06T16-23-45.720Z",
   "journey": "J-0006",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T15:43:12.217Z",
-  "ms": 15760,
+  "at": "2026-10-06T16:24:15.848Z",
+  "ms": 16750,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -41,7 +41,7 @@
     "packages/agent-zarg/src/thread.ts": "a326a49d837fc82282645f6417f7439fed999834",
     "packages/agent-zarg/test/thread.test.ts": "b3e70a330c1d2ae877eeb56366a30d3f2471a7d2",
     "packages/core/src/inbox.ts": "54ae1741107fe2bed0358ce51addf3a256a48a25",
-    "packages/core/src/live.ts": "5f487d853d9ee74240cfd398de8b38bf5a5a75bb",
+    "packages/core/src/live.ts": "75a4bdc0d89052df569b9b6447f14b379d5600de",
     "packages/core/test/inbox.test.ts": "c34bbdbcef749fbcff0599e96a00e60983766ca7"
   }
 }

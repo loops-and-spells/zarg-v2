@@ -2,19 +2,19 @@
   "kind": "finding",
   "title": "S-0006 conflicts with other scenarios in this pass",
   "why": "merge-conflict",
-  "evidence": "branch zarg/e0c46f2f8003/implement-S-0006 could not be merged\n\nzarg takes this up first on its agenda.",
-  "key": "finding:F-039e5ad6",
+  "evidence": "branch zarg/45b5a5b58e0d/implement-S-0006 could not be merged\n\nzarg takes this up first on its agenda.",
+  "key": "finding:F-6f21ffb6",
   "about": [
     "S-0006"
   ],
   "severity": "high",
-  "id": "T-85a42f61",
+  "id": "T-96d37a8b",
   "from": {
     "plugin": "zarg"
   },
   "blocking": false,
   "messages": [],
   "state": "open",
-  "created": 1791302570402,
-  "updated": 1791302570402
+  "created": 1791305038994,
+  "updated": 1791305038994
 }

@@ -6,33 +6,33 @@
     ],
     "persona": "Parent",
     "kind": "drift",
-    "severity": "medium",
-    "note": "The step says the chore leaves every list, but remove only hides it for the parent and returns chores unchanged, so other lists still show it.",
+    "severity": "high",
+    "note": "Step says chore leaves every list, but code shows it as hidden only for the parent. Other lists still display it, so the stated outcome never happens.",
     "from": {
       "agent": "rehearse",
-      "run": "r-7f855c32"
+      "run": "r-5721094f"
     },
     "triage": {
       "on": true,
       "why": "ask · real 1.00",
       "by": "agent"
     },
-    "id": "F-775a47e8",
+    "id": "F-c676a0af",
     "count": 1,
     "runs": [
-      "rehearse:r-7f855c32"
+      "rehearse:r-5721094f"
     ]
   },
   "topic": {
     "kind": "drift",
     "title": "S-0002: the scenario and the code differ",
-    "why": "rehearse (medium)",
-    "evidence": "The step says the chore leaves every list, but remove only hides it for the parent and returns chores unchanged, so other lists still show it.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
-    "key": "drift:F-775a47e8",
+    "why": "rehearse (high)",
+    "evidence": "Step says chore leaves every list, but code shows it as hidden only for the parent. Other lists still display it, so the stated outcome never happens.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
+    "key": "drift:F-c676a0af",
     "about": [
       "S-0002"
     ],
-    "severity": "medium",
+    "severity": "high",
     "answers": [
       {
         "id": "scenario",
@@ -49,14 +49,14 @@
     "origin": {
       "view": "feedback"
     },
-    "id": "T-93f13098",
+    "id": "T-87dbff14",
     "from": {
       "plugin": "backlog"
     },
     "blocking": false,
     "messages": [],
     "state": "open",
-    "created": 1791301522356,
-    "updated": 1791301522356
+    "created": 1791304092447,
+    "updated": 1791304092447
   }
 }
