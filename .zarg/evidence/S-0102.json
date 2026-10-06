@@ -1,13 +1,13 @@
 {
   "scenario": "S-0102",
   "version": "abf18b33d67e",
-  "commit": "bcce58d6",
-  "run": "e2e-2026-10-06T16-48-45.584Z",
+  "commit": "049e6b0d",
+  "run": "e2e-2026-10-06T17-44-06.520Z",
   "journey": "J-0007",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T16:49:58.772Z",
-  "ms": 64832,
+  "at": "2026-10-06T17:44:53.031Z",
+  "ms": 38176,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -46,12 +46,12 @@
   ],
   "failure": null,
   "code": {
-    "packages/agent-zarg/src/thread.ts": "a326a49d837fc82282645f6417f7439fed999834",
+    "packages/agent-zarg/src/thread.ts": "1aa0f6554d4212244252ac106595dfe26ea44415",
     "packages/agent-zarg/src/zarg.ts": "d38b0d4c99998249606366779b92722efd74c8ae",
     "packages/agent-zarg/test/thread.test.ts": "b3e70a330c1d2ae877eeb56366a30d3f2471a7d2",
     "packages/plugin-gherkin/src/intent-tools.ts": "d92952d86ec2e39d4e7733abc70eab60c1d87887",
     "packages/plugin-gherkin/test/intents.test.ts": "73570ce4568acbce8a1b116ddcd865e405af6f11",
-    "packages/rlm/src/presets.ts": "7d2e3cf90a9eed9c242f8e4cb7147c4472176274",
+    "packages/rlm/src/presets.ts": "74c8c6e7a795edf6caacadd58d06f0e315d008a1",
     "packages/rlm/src/services/io.ts": "82d35858e045bff332150b17664df64214788eb6",
     "packages/rlm/test/graph.test.ts": "a6d03549c7fd706b1bdc0faa1561b9b66fb613fd"
   }

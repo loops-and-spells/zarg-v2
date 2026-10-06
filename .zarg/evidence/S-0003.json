@@ -1,13 +1,13 @@
 {
   "scenario": "S-0003",
   "version": "9c08f72be1c9",
-  "commit": "82eedf24",
-  "run": "e2e-2026-10-06T16-23-41.877Z",
+  "commit": "049e6b0d",
+  "run": "e2e-2026-10-06T17-43-13.035Z",
   "journey": "J-0005",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T16:23:43.057Z",
-  "ms": 230,
+  "at": "2026-10-06T17:43:14.201Z",
+  "ms": 225,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -21,7 +21,7 @@
   "failure": null,
   "code": {
     "packages/cli/test/cli.test.ts": "33681500bdb42de851e9e8a737c7fcd2a56148e1",
-    "packages/plugin-gherkin/src/lints.ts": "3929466a010bff5ad81d99de232ebdc0f25b6363",
-    "packages/plugin-gherkin/test/gherkin.test.ts": "61c4363aee867061a4f572b812096b362a58bbc8"
+    "packages/plugin-gherkin/src/lints.ts": "c26662f166c040eff3a8ab5b10b64c23ed62f4d1",
+    "packages/plugin-gherkin/test/gherkin.test.ts": "b30aa0decc3e7628f4a8409b27be108e170b73de"
   }
 }

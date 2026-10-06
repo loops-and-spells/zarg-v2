@@ -1,51 +1,48 @@
 {
-  "title": "Parent Schedulers schedule chores to repeat weekly",
+  "title": "Parent schedules weekly chores",
   "journey": "",
   "scenarios": [],
   "changes": [
     {
       "tool": "add-persona",
       "params": {
-        "name": "Parent Schedulers",
+        "name": "Parent",
         "kind": "human",
-        "text": "Parents who set up and assign the family's chores in the app"
+        "text": "A parent managing the household's chores from a phone"
       }
     },
     {
       "tool": "add-journey",
       "params": {
-        "name": "Weekly chore recurrence"
+        "name": "Weekly chore setup"
       }
     },
     {
       "tool": "add-scenario",
       "params": {
-        "title": "Parent Schedulers schedule chores to repeat weekly",
-        "when": "Parent Schedulers sets a chore to repeat weekly",
+        "title": "Parent schedules weekly chores",
+        "when": "Parent sets a chore to repeat every week",
         "by": [
           {
-            "name": "Parent Schedulers"
+            "name": "Parent"
           }
         ],
         "in": [
           {
-            "name": "Weekly chore recurrence"
+            "name": "Weekly chore setup"
           }
         ],
         "arrives": {
-          "text": "Chore list for the family"
+          "text": "Chore set up in the household's list"
         },
-        "given": [
-          {
-            "text": "Chores already assigned to family members"
-          }
-        ],
         "then": [
           {
-            "text": "The app recreates the chore each week"
-          },
+            "text": "That chore appears for every week"
+          }
+        ],
+        "given": [
           {
-            "text": "No chore entry must be typed again"
+            "text": "A chore has been set up once"
           }
         ]
       }
@@ -53,9 +50,10 @@
     {
       "tool": "link",
       "params": {
+        "scenario": "S-0001",
         "edge": "serves",
         "journey": {
-          "id": "J-0001"
+          "name": "Weekly chore setup"
         },
         "outcome": "O-0002"
       }
@@ -63,10 +61,9 @@
   ],
   "feedback": [],
   "steps": [
-    "Adding Parent Schedulers as the actor",
-    "Creating the Weekly chore recurrence journey",
-    "Adding the scenario where a parent sets a chore to repeat weekly",
-    "Linking the journey to outcome O-0002"
+    "Parent names a chore and marks it weekly",
+    "The app adds the chore to the week list",
+    "It shows again next week without retyping"
   ],
   "serves": "gherkin/outcome:O-0002@bf62f6842034",
   "id": "B-01",

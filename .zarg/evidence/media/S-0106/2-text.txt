@@ -4,21 +4,21 @@
     "Assign chores"
   ],
   "persona": "Parent",
-  "kind": "transition",
-  "severity": "low",
-  "note": "When parent removes a chore transitions to then chore leaves every list, though code stops at parent hiding. Add the missing fan-out after remove so the then follows.",
+  "kind": "drift",
+  "severity": "medium",
+  "note": "The step says the chore leaves every list, but the code only hides it for the parent and every other list still shows it. So this step and zarg's actual removal behavior disagree.",
   "from": {
     "agent": "rehearse",
-    "run": "r-5721094f"
+    "run": "r-63f352b2"
   },
   "triage": {
     "on": true,
-    "why": "ask · real 0.53",
+    "why": "ask · real 1.00",
     "by": "agent"
   },
-  "id": "F-5eae58bc",
+  "id": "F-28a8917c",
   "count": 1,
   "runs": [
-    "rehearse:r-5721094f"
+    "rehearse:r-63f352b2"
   ]
 }
