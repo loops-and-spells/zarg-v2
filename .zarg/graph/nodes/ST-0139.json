@@ -2,6 +2,7 @@
   "edges": [],
   "id": "ST-0139",
   "props": {
+    "terminal": true,
     "text": "zarg builds its scenario again, following the finding"
   },
   "type": "gherkin/state"

@@ -2,6 +2,7 @@
   "edges": [],
   "id": "ST-0140",
   "props": {
+    "terminal": true,
     "text": "the plan moves to Review once the build lands"
   },
   "type": "gherkin/state"
