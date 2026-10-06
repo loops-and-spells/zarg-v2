@@ -74,9 +74,10 @@ export type PassResult = typeof PassResult.Type
 /** One reconcile pass over one graph state, onto one branch at one base commit. Durable: it resumes after a restart. */
 export const Pass = Workflow.make("zarg/ReconcilePass", {
   /** `attempt` changes the key: a pass that failed for the same graph and base can be tried again. */
-  payload: { graph: Schema.String, branch: Schema.String, base: Schema.String, attempt: Schema.Number },
+  /** `redo`: the queue of scenarios to build again, as a key (`redoKey`): another queue is another pass. */
+  payload: { graph: Schema.String, branch: Schema.String, base: Schema.String, attempt: Schema.Number, redo: Schema.optionalKey(Schema.String) },
   success: PassResult,
-  idempotencyKey: (p) => `${p.graph}:${p.branch}@${p.base}#${p.attempt}`,
+  idempotencyKey: (p) => `${p.graph}:${p.branch}@${p.base}#${p.attempt}${p.redo !== undefined && p.redo !== "" ? `~${p.redo}` : ""}`,
 })
 
 const Outcome = Schema.Union([

@@ -188,13 +188,15 @@ describe("reconcile pass", () => {
   test("a scenario asked to be built again (a code plan) is taken up with no graph change, then leaves the queue", async () => {
     const r = repo()
     graph(r, ["S-0001", "S-0002"])
-    expect(await runPass(stubSpec(r), db())).toMatchObject({ status: "landed" })
-    expect(await runPass(stubSpec(r), db())).toMatchObject({ status: "nothing" })
+    // One engine, as the core keeps it: a pass for the same graph and base is not replayed when the queue changed.
+    const file = db()
+    expect(await runPass(stubSpec(r), file)).toMatchObject({ status: "landed" })
+    expect(await runPass(stubSpec(r), file)).toMatchObject({ status: "nothing" })
     requestRedo(r, { "S-0002": "remove keeps the chore: it must go from every list" })
     expect(redoOf(r)).toEqual({ "S-0002": "remove keeps the chore: it must go from every list" })
-    expect(await runPass(stubSpec(r), db())).toMatchObject({ status: "landed", landed: ["S-0002"] })
+    expect(await runPass(stubSpec(r), file)).toMatchObject({ status: "landed", landed: ["S-0002"] })
     expect(redoOf(r)).toEqual({})
-    expect(await runPass(stubSpec(r), db())).toMatchObject({ status: "nothing" })
+    expect(await runPass(stubSpec(r), file)).toMatchObject({ status: "nothing" })
   })
 
   test("a scenario that failed while others landed stays pending: the next pass takes it up with no graph change", async () => {

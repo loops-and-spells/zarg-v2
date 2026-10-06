@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } 
 import { join } from "node:path"
 import { Effect, Layer } from "effect"
 import { canonical } from "@zarg/graph"
-import { engineLayer, makeFindings, Pass, passLayer, type ReconcileSpec, workingGraphTree } from "../src"
+import { engineLayer, makeFindings, Pass, passLayer, type ReconcileSpec, redoKey, workingGraphTree } from "../src"
 import { sh, write } from "./repo"
 
 /** Stub phases: plan writes .zarg/plans/<scenario>.md; implement writes src/<scenario>.ts (or what `code` says). */
@@ -100,7 +100,8 @@ export const runPass = (spec: ReconcileSpec, db: string, attempt = 0) =>
     Effect.gen(function* () {
       const graph = yield* workingGraphTree(spec.repo)
       const base = sh(spec.repo, "git rev-parse HEAD")
-      return yield* Pass.execute({ graph, branch: "main", base, attempt })
+      const redo = redoKey(spec.repo)
+      return yield* Pass.execute({ graph, branch: "main", base, attempt, ...(redo !== "" ? { redo } : {}) })
     }).pipe(Effect.provide(passLayer(spec).pipe(Layer.provideMerge(engineLayer(db))))) as Effect.Effect<typeof Pass.successSchema.Type>,
   )
 

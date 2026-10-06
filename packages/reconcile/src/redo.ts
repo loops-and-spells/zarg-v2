@@ -28,3 +28,9 @@ export const clearRedo = (repo: string, ids: ReadonlyArray<string>) => {
   const left = Object.fromEntries(Object.entries(redoOf(repo)).filter(([id]) => !ids.includes(id)))
   if (Object.keys(left).length !== Object.keys(redoOf(repo)).length) save(repo, left)
 }
+
+/** The queue as a key: a pass for the same graph and base runs again once it changes (the engine replays a key it has seen). */
+export const redoKey = (repo: string) => {
+  const items = Object.entries(redoOf(repo)).sort(([a], [b]) => a.localeCompare(b))
+  return items.length === 0 ? "" : Bun.hash(JSON.stringify(items)).toString(16)
+}

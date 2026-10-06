@@ -5,7 +5,7 @@ import { baseTree, GRAPH, pendingAt, workingGraphTree } from "./checkpoint"
 import type { Findings } from "./findings"
 import { git } from "./git"
 import { checkoutProblem } from "./land"
-import { redoOf } from "./redo"
+import { redoKey, redoOf } from "./redo"
 import type { PassResult } from "./pass"
 import { makeTrigger } from "./trigger"
 import { ensureIgnored } from "./worktree"
@@ -15,7 +15,7 @@ export interface ReconcilerOptions {
   readonly quietMs: number
   readonly findings: Findings
   /** Run one pass (Pass.execute with the engine provided). */
-  readonly execute: (payload: { graph: string; branch: string; base: string; attempt: number }) => Effect.Effect<PassResult, unknown>
+  readonly execute: (payload: { graph: string; branch: string; base: string; attempt: number; redo?: string }) => Effect.Effect<PassResult, unknown>
   /** Called after each pass (for threads and logs). */
   readonly onResult?: (result: PassResult | { readonly status: "skipped"; readonly reason: string }) => void
 }
@@ -50,7 +50,8 @@ export const startReconciler = (opts: ReconcilerOptions) => {
     const branch = yield* git(opts.repo, ["symbolic-ref", "--short", "HEAD"])
     const key = `${graph}:${branch}@${base}`
     const attempt = attempts.get(key) ?? 0
-    const result = yield* opts.execute({ graph, branch, base, attempt })
+    const redo = redoKey(opts.repo)
+    const result = yield* opts.execute({ graph, branch, base, attempt, ...(redo !== "" ? { redo } : {}) })
     if (result.status === "failed") {
       attempts.set(key, attempt + 1)
       ensureIgnored(opts.repo)
