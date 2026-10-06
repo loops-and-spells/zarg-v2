@@ -1,0 +1,8 @@
+{
+  "edges": [],
+  "id": "ST-0139",
+  "props": {
+    "text": "zarg builds its scenario again, following the finding"
+  },
+  "type": "gherkin/state"
+}

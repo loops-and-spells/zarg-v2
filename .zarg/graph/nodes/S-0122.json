@@ -1,0 +1,31 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "J-0008",
+      "type": "gherkin/in"
+    },
+    {
+      "to": "ST-0120",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0139",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0140",
+      "type": "gherkin/then"
+    }
+  ],
+  "id": "S-0122",
+  "props": {
+    "planned": true,
+    "title": "Operator moves a code plan to Ready",
+    "when": "the operator moves a code plan to Ready"
+  },
+  "type": "gherkin/scenario"
+}
