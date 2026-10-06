@@ -33,7 +33,7 @@ import { pluginAgents } from "./plugin-agents"
 import { forDriver, makeYolo, PluginControl, pluginHostLayer, trustedAgents, USER_DIR, vaultFrom, ZARG_ROOT } from "./plugins"
 import { STUB_MODEL, stubLayer } from "./stub"
 import { reasonOf, reconcileGate, type ReconcileSettings, rememberReconcile } from "./phases"
-import { checkoutProblem, commitGraph, gitRun, graphFiles } from "@zarg/reconcile"
+import { checkoutProblem, commitGraph, gitRun, graphFiles, requestRedo } from "@zarg/reconcile"
 import { makePlanner } from "./planner"
 import { makeReconcile } from "./reconcile"
 import type { ReconcileAnswer } from "./server"
@@ -158,6 +158,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
       notify: () => reconcile?.notify(),
       reconcileOn: () => reconcile !== undefined,
       running: () => Effect.map(host.entities.query({ type: "backlog/item", where: { status: "running" } }), (es) => es.map((e) => ({ id: e.id, data: e.data }))),
+      redo: (items) => Effect.sync(() => requestRedo(root, items)),
     })
     const gate = yield* reconcileGate(root, config.extra, roles)
     // stderr: stdout carries the `ready` handshake a starting client waits for.

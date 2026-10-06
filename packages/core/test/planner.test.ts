@@ -46,9 +46,34 @@ const setup = (o: { planned?: ReadonlyArray<string>; next?: unknown; fail?: stri
     notify: () => void log.push(["notify"]),
     reconcileOn: () => o.reconcile !== false,
     running: () => Effect.succeed((o.running ?? []) as never),
+    redo: (items) => Effect.sync(() => void log.push(["redo", items])),
   })
   return { p, log }
 }
+
+describe("the Planner and a code plan", () => {
+  // @scenario S-0122
+  test("a Ready code plan: its scenario goes to reconcile to build again, following the finding; Running until the pass lands, then Review", async () => {
+    const code = item({ kind: "code", changes: [], steps: ["Change the code so S-0001 does what it says: remove keeps the chore"] })
+    const { p, log } = setup({ next: code, running: [{ id: "B-01", data: code }] })
+    await Effect.runPromise(p.tick)
+    expect(log).toEqual([
+      ["backlog", "next", {}],
+      ["backlog", "moved", { id: "B-01", to: "running", by: "Planner", what: "building S-0001 again" }],
+      ["redo", { "S-0001": "Change the code so S-0001 does what it says: remove keeps the chore" }],
+      ["notify"],
+    ])
+    log.length = 0
+    await Effect.runPromise(p.landed(["S-0001"]))
+    expect(log).toContainEqual(["backlog", "moved", { id: "B-01", to: "review", by: "reconcile", what: "landed" }])
+  })
+  test("reconcile off: a code plan waits in Review for the operator, saying how", async () => {
+    const { p, log } = setup({ next: item({ kind: "code", changes: [] }), reconcile: false })
+    await Effect.runPromise(p.tick)
+    expect(log.at(-1)).toMatchObject(["backlog", "moved", { id: "B-01", to: "review", by: "Planner" }])
+    expect(log.some((l) => (l as Array<unknown>)[0] === "redo")).toBe(false)
+  })
+})
 
 describe("the Planner", () => {
   // @scenario S-0111
@@ -118,10 +143,10 @@ describe("the Planner", () => {
       ["call", "gherkin/edit-scenario", { id: "S-0031", planned: false }],
     ])
   })
-  test("a code plan the operator moved to Running is theirs: a landed or failed pass leaves it", async () => {
+  // @scenario S-0122
+  test("a code plan reconcile builds goes back to Ready when its pass fails, like any plan", async () => {
     const { p, log } = setup({ running: [{ id: "B-05", data: item({ id: "B-05", status: "running", kind: "code" }) }] })
-    await Effect.runPromise(p.landed(["S-0001"]))
     await Effect.runPromise(p.failed(["S-0001"]))
-    expect(log.filter((l) => (l as Array<unknown>)[1] === "moved")).toEqual([])
+    expect(log).toContainEqual(["backlog", "moved", expect.objectContaining({ id: "B-05", to: "ready", by: "reconcile" })])
   })
 })

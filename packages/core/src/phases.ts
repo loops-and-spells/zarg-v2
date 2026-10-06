@@ -7,7 +7,7 @@ import { GraphStore, hash, layer as graphLayer, type Snapshot } from "@zarg/grap
 import type { Bound } from "@zarg/kernel"
 import { ConfigError, redact, type SensitiveValue } from "@zarg/model"
 import { PluginHost } from "@zarg/plugin/server"
-import { type Findings, GRAPH, gitRun, type ItemOutcome, type ReconcileSpec } from "@zarg/reconcile"
+import { type Findings, GRAPH, gitRun, type ItemOutcome, type ReconcileSpec, redoOf } from "@zarg/reconcile"
 import { entitiesService, fs, fsRead, graph, type Rlm, runCommand, type Scope, sh, verify } from "@zarg/rlm"
 
 /** `[reconcile]` in `.zarg/config.toml`. */
@@ -171,12 +171,15 @@ const keepRequirements = (cwd: string) =>
 
 export const planPath = (item: string) => `.zarg/plans/${item}.md`
 
-const planTask = (item: string, scenario: string, around: string, files: ReadonlyArray<string>) =>
+// @scenario S-0122
+export const planTask = (item: string, scenario: string, around: string, files: ReadonlyArray<string>, finding?: string) =>
   [
     `Write the implementation plan for scenario ${item}:`,
     "",
     scenario,
     "",
+    // A code plan: the requirements stand; the code is what changes.
+    ...(finding !== undefined ? ["The code does not do what this scenario says yet. Plan the change to the code that makes it, following this finding:", "", finding, ""] : []),
     ...(around.trim() !== "" ? ["The scenarios sharing a state with it:", "", around, ""] : []),
     `The project's files: ${files.length > 0 ? files.join(", ") : "none yet"}.`,
     "",
@@ -252,7 +255,7 @@ export const reconcileSpec = (deps: PhaseDeps): ReconcileSpec => {
             const c = yield* scenario(cwd, item)
             // ponytail: the first 80 tracked files; a project map when projects are larger.
             const files = (yield* gitRun(cwd, ["ls-files"])).stdout.split("\n").filter((f) => f !== "" && !f.startsWith(".zarg/")).slice(0, 80)
-            const out = (yield* run("plan", "plan", item, planTask(item, c.text, c.around, files), cwd)) as { plan?: string; blocked?: string }
+            const out = (yield* run("plan", "plan", item, planTask(item, c.text, c.around, files, redoOf(deps.repo)[item]), cwd)) as { plan?: string; blocked?: string }
             // @scenario S-0057
             if (out.blocked !== undefined || out.plan === undefined) {
               return { ok: false, kind: "unplannable", title: `${item} cannot be planned`, detail: out.blocked ?? "the planner returned no plan" } satisfies ItemOutcome

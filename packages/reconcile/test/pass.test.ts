@@ -6,6 +6,7 @@ import { tmpdir } from "node:os"
 import { Effect } from "effect"
 import { scenario, cleanup, repo, sh, state, write, writeNode } from "./repo"
 import { runPass, runPasses, stubSpec } from "./stub-spec"
+import { redoOf, requestRedo } from "../src/redo"
 
 afterAll(cleanup)
 const db = () => join(mkdtempSync(join(tmpdir(), "zarg-db-")), "cluster.db")
@@ -181,6 +182,19 @@ describe("reconcile pass", () => {
     const spec = stubSpec(r, { implementDies: ["S-0002"] })
     expect(await runPass(spec, db())).toMatchObject({ status: "landed", landed: ["S-0001"], failed: ["S-0002"] })
     expect(spec.findings.list().map((f) => [f.kind, f.about])).toEqual([["pass-error", ["S-0002"]]])
+  })
+
+  // @scenario S-0122
+  test("a scenario asked to be built again (a code plan) is taken up with no graph change, then leaves the queue", async () => {
+    const r = repo()
+    graph(r, ["S-0001", "S-0002"])
+    expect(await runPass(stubSpec(r), db())).toMatchObject({ status: "landed" })
+    expect(await runPass(stubSpec(r), db())).toMatchObject({ status: "nothing" })
+    requestRedo(r, { "S-0002": "remove keeps the chore: it must go from every list" })
+    expect(redoOf(r)).toEqual({ "S-0002": "remove keeps the chore: it must go from every list" })
+    expect(await runPass(stubSpec(r), db())).toMatchObject({ status: "landed", landed: ["S-0002"] })
+    expect(redoOf(r)).toEqual({})
+    expect(await runPass(stubSpec(r), db())).toMatchObject({ status: "nothing" })
   })
 
   test("a scenario that failed while others landed stays pending: the next pass takes it up with no graph change", async () => {

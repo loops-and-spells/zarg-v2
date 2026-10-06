@@ -63,7 +63,7 @@ export const stale = (item: Item, all: ReadonlyArray<Item>, changed: ReadonlySet
 /** The Planner's next: the oldest Ready item whose after items are done and whose scenarios have not changed since it was drafted. */
 export const pickNext = (items: ReadonlyArray<Item>, changed: (ref: string) => boolean) =>
   [...items]
-    .filter((i) => i.status === "ready" && i.kind !== "code" && i.dropped !== true && i.needs === undefined && waitingOn(i, items).length === 0 && stale(i, items, new Set(i.scenarios.map((c) => c.ref).filter(changed))).size === 0)
+    .filter((i) => i.status === "ready" && i.dropped !== true && i.needs === undefined && waitingOn(i, items).length === 0 && stale(i, items, new Set(i.scenarios.map((c) => c.ref).filter(changed))).size === 0)
     .sort((a, b) => order(a) - order(b))[0]
 
 /** How an item shows on the board: its stripe, top line, badge, then who it is for, who works it, why it waits. */

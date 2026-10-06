@@ -736,7 +736,7 @@ export default definePlugin({
         for (const p of st.proposals.filter((x) => x.status === "skipped" && x.leftOut !== true))
           want.set(`left:${st.journey}:${p.scenario}`, { kind: "plan", key: `left:${st.journey}:${p.scenario}`, title: `${p.scenario} left out of ${st.journey}'s round`, why: "triage", about: [p.scenario], ...((p.problems ?? []).length > 0 ? { evidence: p.problems!.map((x) => `- ${x}`).join("\n") } : {}), answers: [{ id: "draft", label: "Draft again", recommended: true }, { id: "leave", label: "Leave it out" }], origin: { view: "feedback" } })
       for (const i of (yield* loadItems).filter((x) => x.kind === "code" && x.dropped !== true && x.status !== "done"))
-        want.set(`code:${i.id}`, { kind: "plan", key: `code:${i.id}`, title: `${i.id} is a code change: ${i.title}`, why: "plan", about: i.scenarios.map((c) => target(c.ref).split(":")[1] ?? c.ref), evidence: i.steps.join("\n"), answers: [{ id: "done", label: "Done: the code does it", recommended: true }, { id: "drop", label: "Drop" }], origin: { view: "backlog" } })
+        want.set(`code:${i.id}`, { kind: "plan", key: `code:${i.id}`, title: `${i.id} is a code change: ${i.title}`, why: "plan", about: i.scenarios.map((c) => target(c.ref).split(":")[1] ?? c.ref), evidence: i.steps.join("\n"), answers: [...(i.status === "backlog" ? [{ id: "ready", label: "Let zarg build it", recommended: true, why: "reconcile builds the scenario again, following the finding" }] : []), { id: "done", label: "Done: the code does it", ...(i.status === "backlog" ? {} : { recommended: true }) }, { id: "drop", label: "Drop" }], origin: { view: "backlog" } })
       for (const t of want.values()) yield* inbox.post(t)
       const isMine = (key: string | undefined) => key !== undefined && /^(needs|ask|left|drift|code):/.test(key)
       for (const t of yield* inbox.list()) if (isMine(t.key) && !want.has(t.key!) && !keepOpen.has(t.key!)) yield* inbox.settle(t.id, "it no longer waits on you")
@@ -797,7 +797,8 @@ export default definePlugin({
         if (kind === "code" && rest[0] !== undefined) {
           const i = (yield* loadItems).find((x) => x.id === rest[0])
           if (i === undefined || i.dropped === true || i.status === "done") return { notice: `${rest[0]} moved on` }
-          const notice = answer === "drop" ? yield* drop(rest[0]) : yield* move(rest[0], "done", "operator")
+          // @scenario S-0122
+          const notice = answer === "drop" ? yield* drop(rest[0]) : answer === "ready" ? yield* move(rest[0], "ready", "operator") : yield* move(rest[0], "done", "operator")
           yield* refreshBoard
           return { notice }
         }

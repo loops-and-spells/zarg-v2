@@ -7,6 +7,7 @@ import { baseTree, CHECKPOINT, GRAPH, LEGACY_CHECKPOINT, pendingAt, snapshotAtTr
 import type { FindingKind, Findings } from "./findings"
 import { git, gitRun, zPaths } from "./git"
 import { land, rebaseOnto } from "./land"
+import { clearRedo, redoOf } from "./redo"
 import { mergeBranches } from "./merge"
 import { ensureWorktree, removeWorktree, worktreeRoot } from "./worktree"
 
@@ -146,12 +147,13 @@ const body = (
         Effect.gen(function* () {
           // A pass that waited for another (or resumed after a restart) may find its graph already reconciled.
           const tip = yield* gitRun(spec.repo, ["rev-parse", "-q", "--verify", `refs/heads/${payload.branch}`])
-          if (tip.code === 0 && (yield* baseTree(spec.repo, tip.stdout.trim())) === payload.graph && (yield* pendingAt(spec.repo, tip.stdout.trim())).length === 0) return { items: [], removed: [] }
+          if (tip.code === 0 && (yield* baseTree(spec.repo, tip.stdout.trim())) === payload.graph && (yield* pendingAt(spec.repo, tip.stdout.trim())).length === 0 && Object.keys(redoOf(spec.repo)).length === 0) return { items: [], removed: [] }
           const baseGraph = yield* baseTree(spec.repo, payload.base)
           const [before, after] = yield* Effect.all([snapshotAtTree(spec.repo, baseGraph), snapshotAtTree(spec.repo, payload.graph)])
           const changed = yield* spec.affected(before, after).pipe(Effect.orDie)
           // Scenarios the last pass could not reconcile are still pending: taken up again, while they exist.
-          const pending = (yield* pendingAt(spec.repo, payload.base)).filter((id) => after.nodes.has(id) && !changed.removed.includes(id))
+          // Scenarios to build again (a code plan) are pending too.
+          const pending = [...(yield* pendingAt(spec.repo, payload.base)), ...Object.keys(redoOf(spec.repo))].filter((id) => after.nodes.has(id) && !changed.removed.includes(id))
           const affected = { items: [...new Set([...changed.items, ...pending])], removed: changed.removed }
           // Findings about scenarios that changed are stale: this pass takes them up again.
           spec.findings.clearFor([...affected.items, ...affected.removed])
@@ -330,6 +332,7 @@ const body = (
         Schema.Void,
         Effect.gen(function* () {
           spec.findings.clearFor(live)
+          clearRedo(spec.repo, live)
           for (const [item, f] of failures) spec.findings.raise({ kind: f.kind, title: f.title, detail: f.detail, about: [item], pass: id })
           for (const phase of spec.phases) for (const item of scope.items) yield* removeWorktree(spec.repo, join(root, `${phase.name}-${item}`), branchOf(`${phase.name}-${item}`))
           yield* removeWorktree(spec.repo, main, branchOf("main"))

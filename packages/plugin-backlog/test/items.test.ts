@@ -33,6 +33,10 @@ describe("backlog items", () => {
     expect(pickNext(items.filter((i) => i.id !== "B-03"), (ref) => ref.includes("S-0001"))).toBeUndefined()
     expect(pickNext([item("B-01", { status: "done" }), item("B-04"), item("B-02", { after: ["B-01"] })], () => false)?.id).toBe("B-02")
   })
+  // @scenario S-0122
+  test("next takes a Ready code plan too: reconcile builds its scenario again", () => {
+    expect(pickNext([item("B-01", { kind: "code", changes: [] })], () => false)?.id).toBe("B-01")
+  })
   test("a scenario on the board: stripe by severity, id and first scenario on top, feedback count, persona, and why it waits", () => {
     const all = [item("B-01", { status: "running", scenarios: [{ ref: "gherkin/scenario:S-0001@000000000000" }] })]
     expect(boardCard(item("B-02", { after: ["B-01"] }), all, new Set(["gherkin/scenario:S-0062@3f9a1c20b7e4"]))).toEqual({

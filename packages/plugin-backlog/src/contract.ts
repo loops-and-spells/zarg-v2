@@ -28,7 +28,7 @@ export const PlanParams = Schema.Struct({
   after: Schema.optionalKey(Schema.Array(Schema.String)),
   persona: Schema.optionalKey(Schema.String),
   severity: Schema.optionalKey(Severity),
-  /** A code plan changes the code, not the graph (a drift the operator settled for the scenario): the Planner never takes it. */
+  /** A code plan changes the code, not the graph (a drift the operator settled for the scenario): Ready, reconcile builds its scenarios again, following its steps. */
   kind: Schema.optionalKey(Schema.Literals(["graph", "code"])),
   /** The intent statement this plan serves (the Intent Agent's plans): its ref with the version drafted on. */
   serves: Schema.optionalKey(Schema.String),

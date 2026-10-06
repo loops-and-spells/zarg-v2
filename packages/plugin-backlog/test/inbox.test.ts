@@ -192,8 +192,8 @@ describe("the backlog's topics in the inbox", () => {
     )
     expect(out).toBe(0)
   })
-  // @scenario S-0107
-  test("a drift is the operator's decision: Change the code files a code plan the Planner never takes; its topic's Done moves it to Done and closes the feedback", async () => {
+  // @scenario S-0107 S-0122
+  test("a drift is the operator's decision: Change the code files a code plan; its topic offers Let zarg build it (Ready, the Planner takes it), and Done closes the feedback", async () => {
     const out = await run((seen) =>
       Effect.gen(function* () {
         const { scenario, h } = yield* setUp()
@@ -202,19 +202,23 @@ describe("the backlog's topics in the inbox", () => {
         const noAsk = topic(seen, "ask:Set up")
         yield* h.invoke("backlog", "answered", { id: d.id, key: `drift:${ids[0]}`, answer: "code" })
         const item = (yield* h.entities.get("backlog/item:B-01")).data as { kind?: string; status: string; changes: unknown[] }
-        yield* h.invoke("backlog", "moved", { id: "B-01", to: "ready", by: "operator" })
+        const c0 = { ...topic(seen, "code:B-01")! }
+        yield* h.invoke("backlog", "answered", { id: c0.id, key: "code:B-01", answer: "ready" })
+        const ready = ((yield* h.entities.get("backlog/item:B-01")).data as { status: string }).status
         const next = yield* h.invoke("backlog", "next", {})
         const c = { ...topic(seen, "code:B-01")! }
         yield* h.invoke("backlog", "answered", { id: c.id, key: "code:B-01", answer: "done" })
         const done = (yield* h.entities.get("backlog/item:B-01")).data as { status: string }
         const fb = (yield* h.invoke("backlog", "status", { ids })) as Array<{ state: string }>
-        return { d, noAsk, item, next, c, done: done.status, fb: fb[0]!.state }
+        return { d, noAsk, item, c0, ready, next, c, done: done.status, fb: fb[0]!.state }
       }),
     )
     expect(out.d).toMatchObject({ kind: "drift", answers: [{ id: "scenario" }, { id: "code" }] })
     expect(out.noAsk).toBeUndefined()
     expect([out.item.kind, out.item.status, out.item.changes]).toEqual(["code", "backlog", []])
-    expect(out.next).toBeNull()
+    expect(out.c0).toMatchObject({ kind: "plan", answers: [{ id: "ready", recommended: true }, { id: "done" }, { id: "drop" }] })
+    expect(out.ready).toBe("ready")
+    expect(out.next).toMatchObject({ id: "B-01" })
     expect(out.c).toMatchObject({ kind: "plan", answers: [{ id: "done" }, { id: "drop" }] })
     expect([out.done, out.fb]).toEqual(["done", "closed"])
   })

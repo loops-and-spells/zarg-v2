@@ -7,6 +7,8 @@ interface Plan {
   readonly title: string
   readonly scenarios: ReadonlyArray<{ readonly ref: string }>
   readonly changes: ReadonlyArray<{ readonly tool: string; readonly params: unknown }>
+  readonly kind?: string
+  readonly steps?: ReadonlyArray<string>
 }
 export interface PlannerDeps {
   /** The backlog's methods (`next`, `moved`). */
@@ -34,6 +36,8 @@ export interface PlannerDeps {
   readonly reconcileOn: () => boolean
   /** Running plans (backlog/item entities). */
   readonly running: () => Effect.Effect<ReadonlyArray<{ readonly id: string; readonly data: unknown }>, unknown>
+  /** Scenarios for reconcile to build again with no requirements change (a code plan), each with the finding to follow. */
+  readonly redo: (items: Readonly<Record<string, string>>) => Effect.Effect<void, unknown>
 }
 const why = (e: Failure) => (e.findings !== undefined && e.findings.length > 0 ? e.findings.map((f) => f.message).join("; ") : (e.message ?? e._tag))
 const scenarioIds = (p: Plan) => p.scenarios.map((c) => parseRef(c.ref)?.id ?? "")
@@ -50,6 +54,17 @@ export const makePlanner = (d: PlannerDeps) => {
   const tick = Effect.gen(function* () {
     const plan = (yield* d.invoke("backlog", "next", {}).pipe(Effect.orElseSucceed(() => null))) as Plan | null
     if (plan === null) return
+    // @scenario S-0122
+    // A code plan: no requirements change; its scenarios are built again, following the finding (the plan's steps).
+    if (plan.kind === "code" && d.reconcileOn()) {
+      const ids = scenarioIds(plan).filter((c) => c !== "")
+      const marked = yield* Effect.exit(moved(plan.id, "running", "Planner", `building ${ids.join(", ")} again`))
+      if (marked._tag === "Failure") return
+      const note = (plan.steps ?? []).join("\n") || plan.title
+      yield* Effect.ignore(d.redo(Object.fromEntries(ids.map((c) => [c, note]))))
+      d.notify()
+      return
+    }
     // Running before anything changes (a restart halfway never applies it twice); a plan that cannot be marked is not applied.
     const marked = yield* Effect.exit(moved(plan.id, "running", "Planner", `applying ${plan.changes.length} change${plan.changes.length === 1 ? "" : "s"}`))
     if (marked._tag === "Failure") return
@@ -92,8 +107,7 @@ export const makePlanner = (d: PlannerDeps) => {
     d.notify()
   }).pipe(lock.withPermits(1))
 
-  // A code plan is the operator's (no graph changes to apply, no pass of its own): a pass's result never moves it.
-  const runningPlans = Effect.map(d.running().pipe(Effect.orElseSucceed(() => [])), (rs) => rs.map((r) => ({ id: r.id, plan: r.data as Plan })).filter((r) => (r.plan as { kind?: string }).kind !== "code"))
+  const runningPlans = Effect.map(d.running().pipe(Effect.orElseSucceed(() => [])), (rs) => rs.map((r) => ({ id: r.id, plan: r.data as Plan })))
   /** A pass landed these scenarios: a Running plan whose scenarios all landed (or were removed by it) is ready for review. */
   const landed = (scenarios: ReadonlyArray<string>) =>
     Effect.gen(function* () {
