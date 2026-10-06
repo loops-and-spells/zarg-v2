@@ -181,6 +181,9 @@ export const askFirst = (
         Effect.andThen(
           flush,
           Effect.suspend(() => {
+            // An option that sets a state's flag is a change: without its wording, picking it would be confirmed again.
+            const bare = question.options.filter((o) => (o.change ?? "").trim() === "" && /\b(terminal|entry)\b/i.test(o.label))
+            if (bare.length > 0) return Effect.succeed({ problems: bare.map((o) => `Option "${o.label}" is a change: give it its change (the exact change, as Inquire.confirm would show it), so picking it adds it.`) } as Answer)
             open = false
             scope = undefined
             shown = {}

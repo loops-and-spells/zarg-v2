@@ -49,7 +49,7 @@ const Answer = Schema.Struct({
   question: Schema.optionalKey(Schema.String).annotate({ description: "With interjected: the id of the question still open for Inquire.choose." }),
   hint: Schema.optionalKey(Schema.String).annotate({ description: "With interjected: what to do with what they wrote." }),
   goal: Schema.optionalKey(Schema.Boolean).annotate({ description: "With interjected: zarg judged that what they wrote states a goal or a rule for the product." }),
-  problems: Schema.optionalKey(Schema.Array(Schema.String)).annotate({ description: "Inquire.confirm with a draft: what the checks refused; the developer was not asked. Fix them, then confirm again." }),
+  problems: Schema.optionalKey(Schema.Array(Schema.String)).annotate({ description: "What the checks refused (Inquire.confirm with a draft, or a question whose options break a rule); the developer was not asked. Fix them, then ask or confirm again." }),
 })
 export type Answer = typeof Answer.Type
 /** Said when zarg judged the interjection to state a goal for the product: the next call, not a condition to weigh. */

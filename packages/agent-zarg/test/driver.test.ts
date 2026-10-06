@@ -64,6 +64,17 @@ describe("ask before writing", () => {
     expect(await Effect.runPromise(guard.asker.confirm!({ change: "Edit J-0001: rename it Counting" }))).toMatchObject({ choice: "add" })
   })
 
+  test("an option that marks a state terminal or entry without its change goes back: picking it must add it", async () => {
+    let asked = 0
+    const guard = askFirst({ ask: () => Effect.sync(() => (asked++, { choice: "close" })) })
+    const back = await Effect.runPromise(guard.asker.ask({ question: "What follows the count?", options: [{ id: "close", label: "Nothing: mark the count terminal" }, { id: "more", label: "Add a scenario after it" }] }))
+    expect(asked).toBe(0)
+    expect(back.problems?.[0]).toContain("Nothing: mark the count terminal")
+    const ok = await Effect.runPromise(guard.asker.ask({ question: "What follows the count?", options: [{ id: "close", label: "Nothing: mark the count terminal", change: "Mark ST-0010 terminal" }, { id: "more", label: "Add a scenario after it" }] }))
+    expect(asked).toBe(1)
+    expect(ok).toMatchObject({ choice: "close" })
+  })
+
   test("a change added before a restart, shown again reworded, is not asked twice: the driver is told to write it", async () => {
     let asked = 0
     const guard = askFirst({ ask: () => Effect.sync(() => (asked++, { choice: "add" })), approved: () => 'Mark ST-0005 terminal: "The habit keeps its marked days" (ST-0005)' })
