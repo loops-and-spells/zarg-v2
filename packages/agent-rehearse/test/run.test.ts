@@ -252,6 +252,8 @@ describe("rehearse runs in the plugin", () => {
     expect(Object.values(t.r.record(t.run)!.screened).every((v) => v === null)).toBe(true)
     expect(t.r.record(t.run)!.findings).toEqual([])
     expect(t.llm.n).toBe(1)
+    // Why, for whoever reads the run: each unscreened scene's note carries the model's error.
+    expect(t.r.record(t.run)!.infra.some((n) => /did not answer: .+/.test(n))).toBe(true)
   })
 
   test("a run left running resumes from its record without screening finished scenes again", async () => {

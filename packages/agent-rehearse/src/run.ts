@@ -283,7 +283,10 @@ export const makeRehearse = (deps: RunDeps) =>
                           )
                         // The scene's code goes to screening too: a step whose code does not do what it says is flagged drift.
                         const code = yield* codeText(scene.scenario)
-                        const screened = yield* inSlot("screening", screenScene(deps.decide, persona, prior, scene, deps.settings, code))
+                        // Why the decision model did not answer, for the run's notes (screening itself only says it did not).
+                        let why: string | undefined
+                        const decide: typeof deps.decide = (req) => deps.decide(req).pipe(Effect.tapError((e) => Effect.sync(() => void (why = String((e as { message?: unknown })?.message ?? e)))))
+                        const screened = yield* inSlot("screening", screenScene(decide, persona, prior, scene, deps.settings, code))
                         if (screened !== undefined && screened.flags.length > 0) {
                           walking.set(n, { path: pathAt(i), state: "waiting", detail: "queued" })
                           yield* showWorkers
@@ -293,6 +296,7 @@ export const makeRehearse = (deps: RunDeps) =>
                         yield* update((r) => ({
                           ...r,
                           screened: { ...r.screened, [key]: screened ?? null },
+                          ...(screened === undefined ? { infra: [...r.infra, `${key}: the decision model did not answer: ${why ?? "no reason given"}`] } : {}),
                           ...(d === undefined ? {} : "infra" in d ? { infra: [...r.infra, d.infra] } : { raw: [...r.raw, ...d.findings.map((f) => ({ persona: persona.name, ...f }))] }),
                         }))
                         // The tester's history: what it made of this scene.
