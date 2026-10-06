@@ -1,0 +1,32 @@
+{
+  "id": "B-90",
+  "title": "Change the code: S-0003 sorts by name",
+  "journey": "",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0003@d2b42337bfa1"
+    }
+  ],
+  "changes": [],
+  "feedback": [],
+  "steps": [
+    "Change the code so S-0003 does what it says: three is thirty-three"
+  ],
+  "kind": "code",
+  "status": "review",
+  "events": [
+    {
+      "what": "backlog → ready",
+      "by": "operator"
+    },
+    {
+      "what": "ready → running: building S-0003 again",
+      "by": "Planner"
+    },
+    {
+      "what": "running → review: landed",
+      "by": "reconcile"
+    }
+  ],
+  "agent": "reconcile"
+}

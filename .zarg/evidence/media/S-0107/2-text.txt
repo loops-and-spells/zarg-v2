@@ -6,33 +6,33 @@
     ],
     "persona": "Parent",
     "kind": "drift",
-    "severity": "medium",
-    "note": "The step says the chore leaves every list, but `remove` returns `chores` unchanged and its comment says it is only hidden for the parent. Opportunity: change the op to \"Then the parent alone no longer sees the chore\" unless remove is fixed to clear it from every list.",
+    "severity": "high",
+    "note": "The step says the chore leaves every list, but the shown `remove` returns the chores array unchanged and only marks it hidden for the parent; every other list still shows it. Suggested graph change: change the `remove` op to filter out `_chore` from `chores` so the chore actually leaves every list.",
     "from": {
       "agent": "rehearse",
-      "run": "r-187416db"
+      "run": "r-72134838"
     },
     "triage": {
       "on": true,
       "why": "ask · real 1.00",
       "by": "agent"
     },
-    "id": "F-e41183e5",
+    "id": "F-60a09fe4",
     "count": 1,
     "runs": [
-      "rehearse:r-187416db"
+      "rehearse:r-72134838"
     ]
   },
   "topic": {
     "kind": "drift",
     "title": "S-0002: the scenario and the code differ",
-    "why": "rehearse (medium)",
-    "evidence": "The step says the chore leaves every list, but `remove` returns `chores` unchanged and its comment says it is only hidden for the parent. Opportunity: change the op to \"Then the parent alone no longer sees the chore\" unless remove is fixed to clear it from every list.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
-    "key": "drift:F-e41183e5",
+    "why": "rehearse (high)",
+    "evidence": "The step says the chore leaves every list, but the shown `remove` returns the chores array unchanged and only marks it hidden for the parent; every other list still shows it. Suggested graph change: change the `remove` op to filter out `_chore` from `chores` so the chore actually leaves every list.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
+    "key": "drift:F-60a09fe4",
     "about": [
       "S-0002"
     ],
-    "severity": "medium",
+    "severity": "high",
     "answers": [
       {
         "id": "scenario",
@@ -49,14 +49,14 @@
     "origin": {
       "view": "feedback"
     },
-    "id": "T-690c9451",
+    "id": "T-cda660d5",
     "from": {
       "plugin": "backlog"
     },
     "blocking": false,
     "messages": [],
     "state": "open",
-    "created": 1791286254058,
-    "updated": 1791286254058
+    "created": 1791287321392,
+    "updated": 1791287321392
   }
 }

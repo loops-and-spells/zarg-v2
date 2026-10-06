@@ -1,15 +1,14 @@
 bun test v1.4.2 (744846f84)
 
 test/chores.test.ts:
-(pass) assign adds a chore to the family and to the assigned child's list [0.42ms]
-(pass) assign leaves the family list showing the chore [0.03ms]
-(pass) assign only touches the assigned child [0.01ms]
-(pass) remove takes the chore out of the family list and every child list [0.05ms]
-(pass) an assigned chore appears on the child's list [0.06ms]
-(pass) a removed chore leaves every list [0.06ms]
-(pass) removing one chore keeps other chores on every list [0.02ms]
+(pass) a chore is assigned to a child [0.16ms]
+(pass) the parent sees the family's chores [0.02ms]
+(pass) only the assigned child sees the new chore [0.02ms]
+(pass) a chore is removed [0.09ms]
+(pass) a chore leaves every list [0.01ms]
+(pass) removing a chore not on a list
 
- 7 pass
+ 6 pass
  0 fail
- 15 expect() calls
-Ran 7 tests across 1 file. [17.00ms]
+ 10 expect() calls
+Ran 6 tests across 1 file. [9.00ms]

@@ -1,0 +1,40 @@
+                       │  inbox   3 open                                                                                
+ ◆ zarg                │                                                                                                
+   project · main      │   ◆ zarg          S-0002 cannot be planned: reword i…  question · waiting · 2 options  now     
+                       │  ▍◇ backlog       B-90 is a code change: Change the code: S-0003 s…  plan · 3 options  now     
+ VIEWS               5 │   · zarg          S-0002 cannot be implemented as written  finding  now                        
+▍ ◇ Inbox            3 │                                                                                                
+  ▤ Journeys           │                                                                                                
+  ▤ Intents            │                                                                                                
+  ▤ Feedback           │                                                                                                
+  ▤ Backlog            │                                                                                                
+                       │                                                                                                
+ AGENTS              1 │                                                                                                
+  ● zarg           0/0 │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │ · YOLO is on: plugins use every scope they declare, and agents read outside the repository,    
+                       │ without asking. Kept for this project until /yolo off.                                         
+                       │ › message zarg… (alt+m or /)                                                                   
+                       │ core child · YOLO · ◆ 1 blocking · 3 open · i…   ↑↓ move   ⏎ open   1-9 answer   ␣ mark   a all

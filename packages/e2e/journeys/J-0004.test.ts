@@ -1,5 +1,7 @@
 import { expect } from "bun:test"
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { scenarioVersion } from "@zarg/audit/version"
+import { Snapshot } from "@zarg/graph/pure"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { answerLoads, choresGraph, command, journey, liveModel, quit, type Step, type World } from "../src"
@@ -195,6 +197,9 @@ writeFileSync(
     // zarg itself (findings on its agenda): it notes them and waits.
     cells: ['return yield* Rlm.done({ value: "Noted." })'],
     routes: [
+      // S-0003 built again for a code plan: its plan follows the finding, its implementation changes the code.
+      { when: "following this finding", cells: ['return yield* Rlm.done({ value: { plan: "## Approach\\nREDO-S0003: three is thirty-three.\\n## Files\\n- src/three.ts — it\\n## Tests\\n- the project test — it\\n## Depends on\\nnone" } })'] },
+      { when: "REDO-S0003", cells: [`${write("src/three.ts", "export const three = 33\n")}\n${done(["src/three.ts"])}`] },
       // zarg takes up the finding S-0002 left: it asks the operator what to do.
       { when: "S-0002 cannot be planned", cells: ['const a = yield* Inquire.ask({ question: "S-0002 cannot be planned: reword it, or drop it?", options: [{ id: "reword", label: "Reword S-0002", recommended: true }, { id: "drop", label: "Drop S-0002" }] })\nyield* Rlm.done({ value: String(a.choice) })'] },
       { when: "implementation plan for scenario S-0001:", cells: [PLAN] },
@@ -314,6 +319,41 @@ journey(
       expect(git(s.w, "rev-parse", "HEAD~1")).toBe(mine)
       expect(lines(s.w, ".zarg/threads/implement.jsonl").length).toBeGreaterThan(0)
     }, { timeoutMs: 400_000 })
+
+    // @scenario S-0122
+    proves("S-0122", async (s) => {
+      // A code plan for S-0003 (the code falls short of it), waiting in Backlog; the operator lets zarg build it.
+      const nodes = join(s.w.project, ".zarg", "graph", "nodes")
+      const version = scenarioVersion(Snapshot.make(readdirSync(nodes).map((f) => JSON.parse(readFileSync(join(nodes, f), "utf8")))), "S-0003")!
+      mkdirSync(join(s.w.project, ".zarg", "backlog"), { recursive: true })
+      const file = join(s.w.project, ".zarg", "backlog", "B-90.json")
+      writeFileSync(file, JSON.stringify({ id: "B-90", title: "Change the code: S-0003 sorts by name", journey: "", scenarios: [{ ref: `gherkin/scenario:S-0003@${version}` }], changes: [], feedback: [], steps: ["Change the code so S-0003 does what it says: three is thirty-three"], kind: "code", status: "backlog", events: [] }))
+      const t = await turnOn(s)
+      // The backlog was never approved in this project: YOLO loads it.
+      t.press("esc")
+      await Bun.sleep(300)
+      await command(t, "/yolo on")
+      t.press("esc")
+      await t.waitFor("B-90 is a code change", 60_000)
+      // zarg's sheet over the inbox (it noted the findings): closed, the keys go to the inbox.
+      for (let i = 0; i < 3 && t.screen().includes("esc closes"); i++) {
+        t.press("esc")
+        await Bun.sleep(400)
+      }
+      for (let i = 0; i < 10 && !/▍.*B-90 is a code change/.test(t.screen()); i++) {
+        t.press("down")
+        await Bun.sleep(200)
+      }
+      s.note("buffer", "the inbox", t.screen())
+      t.press("1")
+      const status = () => (JSON.parse(readFileSync(file, "utf8")) as { status: string }).status
+      expect(await until(180_000, () => status() === "review")).toBe(true)
+      s.note("buffer", "git log", git(s.w, "log", "-2", "--format=%h %s"))
+      s.note("buffer", ".zarg/backlog/B-90.json", readFileSync(file, "utf8"))
+      expect(git(s.w, "log", "-1", "--format=%s")).toContain("S-0003")
+      expect(readFileSync(join(s.w.project, "src/three.ts"), "utf8")).toBe("export const three = 33\n")
+      expect(tasksOf(s.w, "plan").some((x) => x.includes("three is thirty-three"))).toBe(true)
+    }, { timeoutMs: 300_000 })
 
     proves("S-0055", async (s) => {
       // S-0008's test fails; the fix attempts change nothing: verify still fails, and the operator hears it.

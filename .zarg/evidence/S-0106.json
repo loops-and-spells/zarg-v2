@@ -1,13 +1,13 @@
 {
   "scenario": "S-0106",
   "version": "b8d418ed8532",
-  "commit": "771c8023",
-  "run": "e2e-2026-10-06T11-29-52.808Z",
+  "commit": "405120b2",
+  "run": "e2e-2026-10-06T11-47-44.895Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T11:30:55.551Z",
-  "ms": 40011,
+  "at": "2026-10-06T11:48:41.935Z",
+  "ms": 36019,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -43,7 +43,7 @@
     "packages/agent-rehearse/test/findings.test.ts": "80cf883c200423b1ab0dbd9959457cc9d226c068",
     "packages/agent-rehearse/test/plugin.test.ts": "9b58eff34ef7bf4255d1d1dd9d4233e353a00b83",
     "packages/agent-rehearse/test/run.test.ts": "efd8329b20fb9048b7e6367f58d172087f5dbeb4",
-    "packages/plugin-backlog/src/index.ts": "c2fca8d2679bbe7774dedbf82a192c383d375525",
+    "packages/plugin-backlog/src/index.ts": "f843349a1b6d8ffb3e04b8ae9b9e6f23772af22e",
     "packages/plugin-backlog/test/plugin.test.ts": "4dd05cd9834ded975d756d128b20cf58efa1efd3"
   }
 }

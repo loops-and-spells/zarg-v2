@@ -1,7 +1,5 @@
-Who uses this product first, and what do they do with it?
+This graph has nothing that says what the product is for yet. What does it do for the people using it — which result or rule matters most to them?
 
-A human operator: gherkin > add-persona: name: "operator", kind: "human", text: "The human operator runs this product day to day. They reach it through its user interface and see the results it produces."
+One result it must reach: Add intent I-0001 titled from your words, then add-outcome to it one sentence, at most 20 words, one idea, no "if".
 
-A coding agent at the command line: gherkin > add-persona: name: "cli actor", kind: "cli", text: "The CLI actor is a coding agent at the command line. They reach the product through its command interface and see the outputs it returns."
-
-The product's own agent: gherkin > add-persona: name: "product agent", kind: "agent", text: "The product agent is this product's own agent. It reaches the product through its tools and sees what they answer."
+One rule it must keep: Add intent I-0001 titled from your words, then add-constraint to it one sentence, at most 20 words, one idea, no "if".

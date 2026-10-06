@@ -1,0 +1,13 @@
+import { answerLoads, world, zarg } from "../src"
+const w = world()
+const t = await zarg(w)
+await t.waitFor("not set up", 30000)
+await answerLoads(t)
+t.press("esc"); await Bun.sleep(800)
+t.press("ctrl+k"); await Bun.sleep(800)
+console.log(t.screen().includes("the conversation") ? "PALETTE OPEN" : "NO PALETTE")
+t.press("esc"); await Bun.sleep(300)
+t.press("alt+m"); await Bun.sleep(500)
+t.press("ctrl+k"); await Bun.sleep(800)
+console.log("from bar:", t.screen().includes("the conversation") ? "PALETTE OPEN" : "NO PALETTE")
+await t.exit(); w.dispose(false)
