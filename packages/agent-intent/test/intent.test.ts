@@ -19,7 +19,7 @@ const setup = (o: { delivered?: boolean; conflicts?: ReadonlyArray<string>; pers
     statements: () => Effect.sync(() => (reads++, (o.statements ?? [outcome]).map((s) => (o.versionAfter !== undefined && reads > 1 ? { ...s, version: o.versionAfter } : s)))),
     journeys: () => Effect.succeed(o.journeys ?? []),
     personas: () => Effect.succeed(o.personas ?? []),
-    waitingPlans: () => Effect.succeed([{ id: "B-08", title: "Operator converts a temperature", steps: ["Add the temperature scenario"] }]),
+    waitingPlans: () => Effect.succeed([{ id: "B-08", title: "Operator converts a temperature", steps: ["Add the temperature scenario"], changes: [{ tool: "add-scenario", params: { title: "Operator converts a temperature", when: "the operator converts a temperature between units" } }] }]),
     ...(o.delivered !== undefined ? { delivers: () => Effect.sync(() => (calls.push(["delivers", null]), o.delivered!)) } : {}),
     contradicts: (statement, rules) => Effect.sync(() => (calls.push(["contradicts", [statement.id, rules.map((r) => r.id)]]), rules.find((r) => (o.conflicts ?? []).includes(r.id))?.id)),
     scene: (scenario) => Effect.succeed(`${scenario} title\nGiven a\nWhen b\nThen c`),
@@ -352,4 +352,14 @@ test("a round sees the plans already waiting in the Backlog: it drafts nothing t
   const asked = String(calls.find(([k]) => k === "complete")![1])
   expect(asked).toContain("Plans already waiting")
   expect(asked).toContain("B-08 Operator converts a temperature")
+})
+
+// @scenario S-0103
+test("a draft adding a scenario a waiting plan already adds goes back, naming that plan", async () => {
+  const dup = JSON.stringify({ units: [unit("new", [{ tool: "add-scenario", params: { title: "Operator converts a temperature at the command line", when: "the operator converts a temperature between units" } }, { tool: "edit-scenario", params: { id: "S-0001", title: "x" } }])], steps: [], ask: null })
+  const fine = JSON.stringify({ units: [unit("S-0001", [{ tool: "edit-scenario", params: { id: "S-0001", title: "Visitor picks a plan" } }])], steps: [], ask: null })
+  const { a, calls } = setup({ journeys: [checkout], answers: [dup, fine] })
+  await Effect.runPromise(a.tick)
+  const asked = calls.filter(([k]) => k === "complete").map(([, t]) => String(t))
+  expect(asked[1]).toContain("B-08 already adds")
 })

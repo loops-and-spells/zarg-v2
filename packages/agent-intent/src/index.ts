@@ -129,8 +129,8 @@ export default definePlugin({
         waitingPlans: () =>
           Effect.map(entities.query({ type: "backlog/item" }), (es) =>
             es.flatMap((e) => {
-              const p = e.data as { title?: string; steps?: ReadonlyArray<string>; dropped?: boolean; status?: string }
-              return p.dropped === true || p.status === "done" ? [] : [{ id: e.id, title: String(p.title ?? e.id), steps: p.steps ?? [] }]
+              const p = e.data as { title?: string; steps?: ReadonlyArray<string>; changes?: ReadonlyArray<{ tool: string; params: unknown }>; dropped?: boolean; status?: string }
+              return p.dropped === true || p.status === "done" ? [] : [{ id: e.id, title: String(p.title ?? e.id), steps: p.steps ?? [], changes: p.changes ?? [] }]
             }),
           ),
         post: (t) => inbox.post(t as never),

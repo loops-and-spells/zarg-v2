@@ -1,46 +1,53 @@
 {
-  "title": "Family member See my chores",
+  "title": "Parent Schedulers schedule chores to repeat weekly",
   "journey": "",
   "scenarios": [],
   "changes": [
     {
       "tool": "add-persona",
       "params": {
-        "name": "Family member",
+        "name": "Parent Schedulers",
         "kind": "human",
-        "text": "A parent or child who wants to know their chores."
+        "text": "Parents who set up and assign the family's chores in the app"
       }
     },
     {
       "tool": "add-journey",
       "params": {
-        "name": "See my chores"
+        "name": "Weekly chore recurrence"
       }
     },
     {
       "tool": "add-scenario",
       "params": {
-        "title": "Family member See my chores",
-        "when": "open the chore list",
+        "title": "Parent Schedulers schedule chores to repeat weekly",
+        "when": "Parent Schedulers sets a chore to repeat weekly",
         "by": [
           {
-            "name": "Family member"
+            "name": "Parent Schedulers"
           }
         ],
         "in": [
           {
-            "name": "See my chores"
+            "name": "Weekly chore recurrence"
           }
         ],
         "arrives": {
-          "text": "Chore list"
+          "text": "Chore list for the family"
         },
-        "then": [
+        "given": [
           {
-            "text": "Chores assigned to them are listed"
+            "text": "Chores already assigned to family members"
           }
         ],
-        "given": []
+        "then": [
+          {
+            "text": "The app recreates the chore each week"
+          },
+          {
+            "text": "No chore entry must be typed again"
+          }
+        ]
       }
     },
     {
@@ -50,18 +57,18 @@
         "journey": {
           "id": "J-0001"
         },
-        "outcome": "O-0001"
+        "outcome": "O-0002"
       }
     }
   ],
   "feedback": [],
   "steps": [
-    "create the Family member persona",
-    "create the See my chores journey",
-    "add the scenario in that journey",
-    "link the journey to O-0001"
+    "Adding Parent Schedulers as the actor",
+    "Creating the Weekly chore recurrence journey",
+    "Adding the scenario where a parent sets a chore to repeat weekly",
+    "Linking the journey to outcome O-0002"
   ],
-  "serves": "gherkin/outcome:O-0001@f5ebc0ef2fe2",
+  "serves": "gherkin/outcome:O-0002@bf62f6842034",
   "id": "B-01",
   "status": "backlog",
   "events": [

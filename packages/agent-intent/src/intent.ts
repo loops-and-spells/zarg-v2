@@ -33,7 +33,7 @@ export interface IntentDeps {
   /** Whether the journeys serving an outcome already deliver it (their scenarios, as text): the decision model judges. */
   readonly delivers?: (outcome: Statement, journeys: string) => Effect.Effect<boolean, unknown>
   /** Plans waiting in the Backlog (not dropped, not done): a round drafts nothing they already hold. */
-  readonly waitingPlans?: () => Effect.Effect<ReadonlyArray<{ readonly id: string; readonly title: string; readonly steps: ReadonlyArray<string> }>, unknown>
+  readonly waitingPlans?: () => Effect.Effect<ReadonlyArray<{ readonly id: string; readonly title: string; readonly steps: ReadonlyArray<string>; readonly changes?: Draft }>, unknown>
   /** Who can act in scenarios now (a scenario's `by` must name one). */
   readonly personas: () => Effect.Effect<ReadonlyArray<{ readonly name: string; readonly kind: string }>, unknown>
 }
@@ -62,6 +62,20 @@ export const deliversBy =
       }),
       (r) => (jsonIn(r.text) as { delivered?: unknown } | undefined)?.delivered === true,
     )
+
+const words = (t: string) => new Set(t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2))
+/** The waiting plan that already adds a scenario like one of these (its When shares most of its words), if any. */
+// @scenario S-0103
+export const alreadyAdded = (draft: Draft, waiting: ReadonlyArray<{ readonly id: string; readonly changes?: Draft }>) => {
+  const whens = (d: Draft) => d.filter((c) => c.tool === "add-scenario").map((c) => words(String((c.params as { when?: unknown }).when ?? "")))
+  for (const mine of whens(draft))
+    for (const p of waiting)
+      for (const theirs of whens(p.changes ?? [])) {
+        const shared = [...mine].filter((w) => theirs.has(w)).length
+        if (mine.size > 0 && shared / Math.max(mine.size, theirs.size) >= 0.6) return p.id
+      }
+  return undefined
+}
 
 export type RoundView = { readonly id: string; readonly title: string; readonly state: "drafting" | "planned" | "asked" | "left" | "nothing" | "waiting"; readonly detail: string; readonly plans: ReadonlyArray<string> }
 
@@ -229,6 +243,7 @@ export const makeIntent = (d: IntentDeps, reasoning = false) => {
         }
       }
       const context = yield* contextOf(s, journeys, all)
+      const waiting = d.waitingPlans === undefined ? [] : yield* d.waitingPlans().pipe(Effect.orElseSucceed(() => []))
       // Served already, and its journeys do what it says: nothing to draft (a drafting model always finds something to change).
       // A rule its journeys already keep: nothing to draft either.
       if (decision === undefined && s.journeys.length > 0 && d.delivers !== undefined && (yield* d.delivers(s, context).pipe(Effect.orElseSucceed(() => false)))) {
@@ -263,6 +278,12 @@ export const makeIntent = (d: IntentDeps, reasoning = false) => {
         }
         if (dry !== undefined && !dry.ok) {
           problems = dry.problems
+          continue
+        }
+        // A scenario a waiting plan already adds: drafting it again would land it twice.
+        const twice = alreadyAdded(r.units.flatMap((u) => u.changes), waiting)
+        if (twice !== undefined) {
+          problems = [`${twice} already adds that scenario (it waits in the Backlog): draft only what it does not hold, or link to what it adds once it is applied.`]
           continue
         }
         // An outcome no journey serves, or a rule that bounds nothing, stays loose unless the draft links it.
