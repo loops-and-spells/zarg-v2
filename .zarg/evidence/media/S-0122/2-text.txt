@@ -3,11 +3,11 @@
    project · main      │   ◆ zarg          S-0002 cannot be planned: reword i…  question · waiting · 2 options  now     
                        │  ▍◇ backlog       B-90 is a code change: Change the code: S-0003 s…  plan · 3 options  now     
  VIEWS               5 │   · zarg          S-0002 cannot be implemented as written  finding  now                        
-▍ ◆ Inbox            8 │   · zarg          Built: Parent assigns a chore (d761436)  report  now                         
-  ▤ Journeys           │   · zarg          Built: Parent sorts chores 3; Parent sorts chores 4 (2f4f8…  report  now     
-  ▤ Intents            │   · zarg          Built: Parent sorts chores 5 (4ecc6ad)  report  now                          
-  ▤ Feedback           │   · zarg          Built: Parent sorts chores 6 (6f91208)  report  now                          
-  ▤ Backlog            │   · zarg          Built: Parent sorts chores 7 (dceb340)  report  now                          
+▍ ◆ Inbox            8 │   · zarg          Built: Parent assigns a chore (78470b3)  report  now                         
+  ▤ Journeys           │   · zarg          Built: Parent sorts chores 3; Parent sorts chores 4 (ea0de…  report  now     
+  ▤ Intents            │   · zarg          Built: Parent sorts chores 5 (cfa3a78)  report  now                          
+  ▤ Feedback           │   · zarg          Built: Parent sorts chores 6 (acf306b)  report  now                          
+  ▤ Backlog            │   · zarg          Built: Parent sorts chores 7 (169334f)  report  now                          
                        │                                                                                                
  AGENTS              1 │                                                                                                
   ● zarg           0/0 │                                                                                                

@@ -1,1 +1,1 @@
-Landed S-0001, S-0002 in 75e244c.
+Landed S-0001 in c70cd62. S-0002 need your attention (see the driver's agenda).

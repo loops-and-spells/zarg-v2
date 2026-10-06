@@ -177,6 +177,9 @@ export const fs = (ctx: CoreContext): Bound =>
       ),
   })
 
+/** Terminal colour and cursor codes out: the model reads the words. */
+const plain = (t: string) => t.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
+
 /** Run a command with a deadline, a scrubbed env and redacted, capped output. */
 // @scenario S-0045 S-0047
 export const runCommand = (ctx: CoreContext, argv: ReadonlyArray<string>, timeoutMs: number) =>
@@ -211,8 +214,8 @@ export const runCommand = (ctx: CoreContext, argv: ReadonlyArray<string>, timeou
       return {
         exitCode,
         timedOut,
-        stdout: clip(redact(stdout, ctx.sensitive)),
-        stderr: clip(redact(stderr, ctx.sensitive)),
+        stdout: clip(redact(plain(stdout), ctx.sensitive)),
+        stderr: clip(redact(plain(stderr), ctx.sensitive)),
       }
     },
     catch: (e) => fail("CommandFailed", e instanceof Error ? e.message : String(e)),

@@ -1,8 +1,8 @@
                        │  inbox   4 open                                                                                
  ◆ zarg                │                                                                                                
-   project · main      │  ▍◆ zarg          the child sees the new chore — wha…  question · waiting · 3 options  10m     
-                       │   · zarg          Built: Parent assigns a chore; Parent removes a chore (75e2…  report  5m     
- VIEWS               3 │   · zarg          Built: Parent removes a chore (68309d1)  report  1m                          
+   project · main      │  ▍◆ zarg          When a child sees the new chore, wh…  question · waiting · 2 options  3m     
+                       │   · zarg          Built: Parent assigns a chore (c70cd62)  report  2m                          
+ VIEWS               3 │   · zarg          Built: Parent removes a chore (02bea64)  report  1m                          
 ▍ ◇ Inbox            4 │   · zarg          Landing waits on your uncommitted edits in .zarg/plans/S-0…  report  now     
   ▤ Journeys           │                                                                                                
   ▤ Intents            │                                                                                                

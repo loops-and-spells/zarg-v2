@@ -168,3 +168,11 @@ describe("Fs.edit", () => {
     expect(String(none)).toContain("not found")
   })
 })
+
+describe("command output", () => {
+  // @scenario S-0047
+  test("colour codes are stripped: the model reads the words, not the escapes", async () => {
+    const out = await Effect.runPromise(runCommand({ root, scope: {}, sensitive: [] }, ["bash", "-c", "printf '\\033[31merror\\033[0m: \\033[1mexpected 2\\033[0m\\n'"], 10_000))
+    expect(out.stdout).toBe("error: expected 2\n")
+  })
+})
