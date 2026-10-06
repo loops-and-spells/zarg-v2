@@ -17,6 +17,7 @@ import type { AgentHost, Thread } from "@zarg/agent-host"
 import { closeStale, makeActivity } from "./activity"
 import { newWork } from "./agenda-wake"
 import { makeWarmup } from "./warmup"
+import { whenIdle } from "./when-idle"
 import { type Archive, makeArchive, parseTtl } from "./archive"
 import { threadViews } from "./views"
 import { notLoaded } from "./not-loaded"
@@ -251,8 +252,15 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     // The Triage Agent's pass over every journey's stage (when it is loaded).
     const triageTick = Effect.suspend(() => (host.manifests.some((m) => m.name === "triage") ? Effect.ignore(host.invoke("triage", "tick", {})) : Effect.void))
     // The Intent Agent: when the graph changes (a statement, a journey), when the backlog's agenda changes (a plan dropped), and once plugins load.
-    const intentTick = Effect.suspend(() => (host.manifests.some((m) => m.name === "intent") ? Effect.ignore(host.invoke("intent", "tick", {})) : Effect.void))
-    const graphWatch = watchGraph(join(root, ".zarg", "graph"), () => void Effect.runFork(intentTick))
+    // It waits while zarg shapes the requirements (running, or the graph changed in the last two minutes): drafting
+    // over a conversation still writing them filed plans for an empty graph (personas and journeys zarg then wrote too).
+    let graphChanged = 0
+    const zargShaping = () => (main.status() === "running" || Date.now() - graphChanged < 120_000 ? "running" : "idle")
+    const intentTick = whenIdle(zargShaping, Effect.suspend(() => (host.manifests.some((m) => m.name === "intent") ? Effect.ignore(host.invoke("intent", "tick", {})) : Effect.void)), 5_000)
+    const graphWatch = watchGraph(join(root, ".zarg", "graph"), () => {
+      graphChanged = Date.now()
+      void Effect.runFork(intentTick)
+    })
     yield* Effect.addFinalizer(() => Effect.sync(() => graphWatch.close()))
     // The backlog's or rehearse's agenda changing wakes the Triage Agent (a stage's turn, a re-rehearse done).
     // The host's plugin problems in the operator's inbox, whenever an agenda changes (and once plugins load, below).
