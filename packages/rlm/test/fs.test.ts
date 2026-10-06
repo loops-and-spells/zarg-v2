@@ -152,3 +152,19 @@ describe("listing past an unreadable folder", () => {
     }
   })
 })
+
+describe("Fs.edit", () => {
+  // @scenario S-0021
+  test("replaces one exact piece of a file, backslashes kept as written; text found twice or not at all is refused", async () => {
+    writeFileSync(join(root, "src", "edit.ts"), 'export const find = (t: string) => t.includes("a")\nexport const two = 1\nexport const two = 1\n')
+    const [one, twice, none] = await run([
+      String.raw`return yield* Fs.edit({ path: "src/edit.ts", old: "t.includes(\"a\")", new: "new RegExp(\"\\\\ba\\\\b\").test(t)" })`,
+      'return yield* Fs.edit({ path: "src/edit.ts", old: "export const two = 1", new: "x" })',
+      'return yield* Fs.edit({ path: "src/edit.ts", old: "nowhere", new: "x" })',
+    ])
+    expect(readFileSync(join(root, "src", "edit.ts"), "utf8").split("\n")[0]).toBe(String.raw`export const find = (t: string) => new RegExp("\\ba\\b").test(t)`)
+    expect(String(one)).toContain("replaced")
+    expect(String(twice)).toContain("2 times")
+    expect(String(none)).toContain("not found")
+  })
+})

@@ -91,9 +91,15 @@ export const FsReadDef = defineService("Fs", "Files in your scope (read only).",
 export const FsDef = defineService("Fs", "Files in your scope.", {
   ...FsRead,
   write: {
-    doc: "Write a text file (creates directories). Returns bytes written.",
+    doc: "Write a text file (creates directories). Returns bytes written. To change part of a file, use edit.",
     params: Schema.Struct({ path: Schema.String, content: Schema.String }),
     success: Schema.Struct({ bytes: Schema.Number }),
+  },
+  // @scenario S-0021
+  edit: {
+    doc: "Change part of a file: `old` (exact text, found once in it) becomes `new`. The rest stays as it is.",
+    params: Schema.Struct({ path: Schema.String, old: Schema.String, new: Schema.String }),
+    success: Schema.String,
   },
 })
 
@@ -153,6 +159,21 @@ export const fs = (ctx: CoreContext): Bound =>
           try: async () => ({ bytes: await Bun.write(`${ctx.root}/${rel}`, content, { createPath: true }) }),
           catch: (e) => fail("WriteFailed", `${rel}: ${e instanceof Error ? e.message : String(e)}`),
         }),
+      ),
+    edit: ({ path, old, new: next }) =>
+      Effect.flatMap(resolvePath(ctx, path), (rel) =>
+        Effect.flatMap(
+          Effect.tryPromise({ try: () => Bun.file(`${ctx.root}/${rel}`).text(), catch: () => fail("NotFound", `${path} does not exist or is not readable`) }),
+          (text) => {
+            const n = old === "" ? 0 : text.split(old).length - 1
+            if (n === 0) return Effect.fail(fail("NotFound", `${rel}: the old text was not found (read the file again; it must match exactly)`))
+            if (n > 1) return Effect.fail(fail("Ambiguous", `${rel}: the old text is there ${n} times; give more of it, so it is found once`))
+            return Effect.tryPromise({
+              try: async () => (await Bun.write(`${ctx.root}/${rel}`, text.replace(old, () => next)), `${rel}: replaced`),
+              catch: (e) => fail("WriteFailed", `${rel}: ${e instanceof Error ? e.message : String(e)}`),
+            })
+          },
+        ),
       ),
   })
 
