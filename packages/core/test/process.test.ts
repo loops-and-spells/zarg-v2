@@ -164,7 +164,7 @@ describe("zarg-core process", () => {
     writeFileSync(join(project, ".zarg/graph/nodes/S-0001.json"), `${JSON.stringify({ id: "S-0001", type: "gherkin/scenario", props: { title: "Open", when: "the user opens it" }, edges: [{ type: "gherkin/arrives", to: "ST-0001" }, { type: "gherkin/then", to: "ST-0001" }] })}\n`)
     git("git add -A && git commit -qm init")
     const stub = join(project, "..", `${project.split("/").pop()}-stub.json`)
-    writeFileSync(stub, JSON.stringify({ cells: ['yield* Rlm.done({ value: { plan: "## Approach\\nx" } })', 'yield* Rlm.done({ value: { files: [], summary: "nothing to write" } })'] }))
+    writeFileSync(stub, JSON.stringify({ cells: ['yield* Rlm.done({ value: { plan: "## Approach\\nx\\n## Files\\n- a — b\\n## Tests\\n- t — u\\n## Depends on\\nnone" } })', 'yield* Rlm.done({ value: { files: [], summary: "nothing to write" } })'] }))
     const proc = Bun.spawn([process.execPath, main, "--root", project, "--mode", "child"], { stdin: "pipe", stdout: "pipe", stderr: "pipe", env: { ...process.env, ZARG_CORE_STUB: stub } })
     await proc.stdout.getReader().read()
     const client = makeClient(readInfo(project)!)

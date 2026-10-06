@@ -8,6 +8,7 @@ import type { Bound } from "@zarg/kernel"
 import { ConfigError, redact, type SensitiveValue } from "@zarg/model"
 import { PluginHost } from "@zarg/plugin/server"
 import { type Findings, GRAPH, gitRun, type ItemOutcome, type ReconcileSpec, redoOf } from "@zarg/reconcile"
+import { tags } from "@zarg/audit"
 import { entitiesService, fs, fsRead, graph, type Rlm, runCommand, type Scope, sh, verify } from "@zarg/rlm"
 
 /** `[reconcile]` in `.zarg/config.toml`. */
@@ -192,6 +193,27 @@ export const planTask = (item: string, scenario: string, around: string, files: 
     "If the scenario contradicts another scenario or cannot be implemented as written, finish with `yield* Rlm.done({ value: { blocked: \"<why>\" } })` instead.",
   ].join("\n")
 
+const SECTIONS = ["## Approach", "## Files", "## Tests", "## Depends on"]
+/** What a plan lacks of the sections it must have (a model that answers "placeholder" planned nothing). */
+// @scenario S-0057
+export const planProblem = (plan: string) => {
+  const missing = SECTIONS.filter((h) => !plan.includes(h))
+  return missing.length === 0 ? undefined : `the plan has no ${missing.join(", ")}`
+}
+
+/** A scenario built again for a code plan changed no file: the code still falls short of it. */
+// @scenario S-0122
+export const unchangedRedo = (item: string, files: ReadonlyArray<string>, finding: string | undefined) =>
+  finding === undefined || files.length > 0 ? undefined : ({ ok: false, kind: "blocked-scenario", title: `${item} was built again but nothing changed`, detail: `The finding still stands: ${finding}` } satisfies ItemOutcome)
+
+/** Other scenarios whose tags (their code or tests) an implementation removed: a rewrite of a shared file that dropped them. */
+// @scenario S-0021
+export const lostTags = (item: string, before: ReadonlyArray<{ readonly id: string }>, after: ReadonlyArray<{ readonly id: string }>) => {
+  const count = (ts: ReadonlyArray<{ readonly id: string }>) => ts.reduce((m, t) => m.set(t.id, (m.get(t.id) ?? 0) + 1), new Map<string, number>())
+  const [b, a] = [count(before), count(after)]
+  return [...b.entries()].filter(([id, n]) => id !== item && (a.get(id) ?? 0) < n).map(([id]) => id).sort()
+}
+
 const implementTask = (item: string, scenario: string, plan: string) =>
   [
     `Implement scenario ${item} by following its plan.`,
@@ -201,6 +223,7 @@ const implementTask = (item: string, scenario: string, plan: string) =>
     plan,
     "",
     `Write the code and its tests with Fs.write; tag the implementation and its tests with a \`// @scenario ${item}\` comment, right above the code that does it (the function or test), never at the top of a file: a scenario's tag shows its own code.`,
+    "A file other scenarios share (their tagged code or tests): add to it or edit it, never write it whole again; their code and tests stay.",
     "Run Verify.run until it passes. Never edit anything under .zarg/ (requirements and plans are read-only here).",
     "Finish with `yield* Rlm.done({ value: { files, summary } })`.",
     `If the scenario cannot be implemented as written (it contradicts another scenario), finish with \`yield* Rlm.done({ value: { files: [], summary: "", blocked: "<why>" } })\`.`,
@@ -257,14 +280,15 @@ export const reconcileSpec = (deps: PhaseDeps): ReconcileSpec => {
             const files = (yield* gitRun(cwd, ["ls-files"])).stdout.split("\n").filter((f) => f !== "" && !f.startsWith(".zarg/")).slice(0, 80)
             const out = (yield* run("plan", "plan", item, planTask(item, c.text, c.around, files, redoOf(deps.repo)[item]), cwd)) as { plan?: string; blocked?: string }
             // @scenario S-0057
-            if (out.blocked !== undefined || out.plan === undefined) {
-              return { ok: false, kind: "unplannable", title: `${item} cannot be planned`, detail: out.blocked ?? "the planner returned no plan" } satisfies ItemOutcome
+            const lacks = out.plan === undefined ? "the planner returned no plan" : planProblem(out.plan)
+            if (out.blocked !== undefined || lacks !== undefined) {
+              return { ok: false, kind: "unplannable", title: `${item} cannot be planned`, detail: out.blocked ?? lacks! } satisfies ItemOutcome
             }
             const file = join(cwd, planPath(item))
             mkdirSync(dirname(file), { recursive: true })
             // The plan's data in frontmatter: its scenario, the scenario's hash when planned, its title.
             // @scenario S-0056
-            writeFileSync(file, stringify({ scenario: item, hash: c.hash, title: c.title }, `# ${item} ${c.title}\n\n${out.plan.trim()}\n`))
+            writeFileSync(file, stringify({ scenario: item, hash: c.hash, title: c.title }, `# ${item} ${c.title}\n\n${(out.plan ?? "").trim()}\n`))
             return { ok: true } satisfies ItemOutcome
           }),
       },
@@ -278,9 +302,14 @@ export const reconcileSpec = (deps: PhaseDeps): ReconcileSpec => {
             const c = yield* scenario(cwd, item)
             const planFile = join(cwd, planPath(item))
             const plan = existsSync(planFile) ? readFileSync(planFile, "utf8") : "(no plan)"
-            const out = (yield* run("implement", "implement-scenario", item, implementTask(item, c.text, plan), cwd).pipe(Effect.ensuring(Effect.orDie(keepRequirements(cwd))))) as { blocked?: string }
+            const tagsBefore = yield* tags(cwd).pipe(Effect.orElseSucceed(() => []))
+            const out = (yield* run("implement", "implement-scenario", item, implementTask(item, c.text, plan), cwd).pipe(Effect.ensuring(Effect.orDie(keepRequirements(cwd))))) as { blocked?: string; files?: ReadonlyArray<string> }
+            const lost = lostTags(item, tagsBefore, yield* tags(cwd).pipe(Effect.orElseSucceed(() => tagsBefore)))
+            if (lost.length > 0) return { ok: false, kind: "pass-error", title: `${item} removed other scenarios' code or tests`, detail: `Its implementation dropped the tagged code or tests of ${lost.join(", ")} (a file rewritten whole): build it again, editing those files instead.` } satisfies ItemOutcome
             // @scenario S-0024
             if (out.blocked !== undefined) return { ok: false, kind: "blocked-scenario", title: `${item} cannot be implemented as written`, detail: out.blocked } satisfies ItemOutcome
+            const unchanged = unchangedRedo(item, out.files ?? [], redoOf(deps.repo)[item])
+            if (unchanged !== undefined) return unchanged
             return { ok: true } satisfies ItemOutcome
           }),
       },
