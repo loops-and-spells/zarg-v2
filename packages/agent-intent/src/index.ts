@@ -126,6 +126,13 @@ export default definePlugin({
             Effect.forEach(ids, (id) => Effect.match(entities.get(`backlog/item:${id}`), { onFailure: () => [], onSuccess: (e) => ((e.data as { dropped?: boolean }).dropped === true ? [id] : []) })),
             (x) => x.flat(),
           ),
+        waitingPlans: () =>
+          Effect.map(entities.query({ type: "backlog/item" }), (es) =>
+            es.flatMap((e) => {
+              const p = e.data as { title?: string; steps?: ReadonlyArray<string>; dropped?: boolean; status?: string }
+              return p.dropped === true || p.status === "done" ? [] : [{ id: e.id, title: String(p.title ?? e.id), steps: p.steps ?? [] }]
+            }),
+          ),
         post: (t) => inbox.post(t as never),
         settle: (id, why) => inbox.settle(id, why),
         load,

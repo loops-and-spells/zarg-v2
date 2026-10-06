@@ -19,6 +19,7 @@ const setup = (o: { delivered?: boolean; conflicts?: ReadonlyArray<string>; pers
     statements: () => Effect.sync(() => (reads++, (o.statements ?? [outcome]).map((s) => (o.versionAfter !== undefined && reads > 1 ? { ...s, version: o.versionAfter } : s)))),
     journeys: () => Effect.succeed(o.journeys ?? []),
     personas: () => Effect.succeed(o.personas ?? []),
+    waitingPlans: () => Effect.succeed([{ id: "B-08", title: "Operator converts a temperature", steps: ["Add the temperature scenario"] }]),
     ...(o.delivered !== undefined ? { delivers: () => Effect.sync(() => (calls.push(["delivers", null]), o.delivered!)) } : {}),
     contradicts: (statement, rules) => Effect.sync(() => (calls.push(["contradicts", [statement.id, rules.map((r) => r.id)]]), rules.find((r) => (o.conflicts ?? []).includes(r.id))?.id)),
     scene: (scenario) => Effect.succeed(`${scenario} title\nGiven a\nWhen b\nThen c`),
@@ -315,4 +316,40 @@ describe("a constraint already placed", () => {
     expect(calls.filter(([k]) => k === "plan")).toEqual([])
     expect(cp().statements["K-0001"]?.state).toBe("nothing")
   })
+})
+
+describe("constraints and empty drafts", () => {
+  const rule: Statement = { id: "K-0001", kind: "constraint", text: "length units are meters, feet, inches", version: "k1", intent, journeys: [] }
+  // @scenario S-0103
+  test("a constraint that bounds nothing: a draft that does not link it to where it holds is tried again", async () => {
+    const scenarioOnly = JSON.stringify({ units: [unit("new", [{ tool: "add-scenario", params: { title: "x" } }])], steps: [], ask: null })
+    const bounds = JSON.stringify({ units: [unit("J-0001", [{ tool: "link", params: { edge: "bounds", constraint: "K-0001", journey: { id: "J-0001" } } }])], steps: [], ask: null })
+    const { a, calls } = setup({ statements: [rule], journeys: [checkout], answers: [scenarioOnly, bounds] })
+    await Effect.runPromise(a.tick)
+    const asked = calls.filter(([k]) => k === "complete").map(([, t]) => String(t))
+    expect(asked[1]).toContain("link K-0001 with bounds")
+    expect(calls.filter(([k]) => k === "plan")).toHaveLength(1)
+  })
+  test("the tools never name an example persona a draft could copy", () => {
+    expect(SYSTEM).not.toContain("Parent")
+  })
+})
+
+// @scenario S-0103
+test("a draft unit with no changes files no plan", async () => {
+  const answer = JSON.stringify({ units: [unit("S-0001", [{ tool: "edit-scenario", params: { id: "S-0001", title: "Visitor picks a plan" } }]), unit("S-0002", [])], steps: [], ask: null })
+  const { a, calls } = setup({ journeys: [checkout], answers: [answer] })
+  await Effect.runPromise(a.tick)
+  const plans = calls.filter(([k]) => k === "plan").map(([, p]) => p as { changes: ReadonlyArray<unknown> })
+  expect(plans.length).toBeGreaterThan(0)
+  expect(plans.every((p) => p.changes.length > 0)).toBe(true)
+})
+
+// @scenario S-0103
+test("a round sees the plans already waiting in the Backlog: it drafts nothing they already hold", async () => {
+  const { a, calls } = setup({ journeys: [checkout], answers: [JSON.stringify({ units: [], steps: [], ask: null })] })
+  await Effect.runPromise(a.tick)
+  const asked = String(calls.find(([k]) => k === "complete")![1])
+  expect(asked).toContain("Plans already waiting")
+  expect(asked).toContain("B-08 Operator converts a temperature")
 })

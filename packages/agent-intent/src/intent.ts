@@ -32,6 +32,8 @@ export interface IntentDeps {
   readonly contradicts: (outcome: Statement, constraints: ReadonlyArray<Statement>) => Effect.Effect<string | undefined, unknown>
   /** Whether the journeys serving an outcome already deliver it (their scenarios, as text): the decision model judges. */
   readonly delivers?: (outcome: Statement, journeys: string) => Effect.Effect<boolean, unknown>
+  /** Plans waiting in the Backlog (not dropped, not done): a round drafts nothing they already hold. */
+  readonly waitingPlans?: () => Effect.Effect<ReadonlyArray<{ readonly id: string; readonly title: string; readonly steps: ReadonlyArray<string> }>, unknown>
   /** Who can act in scenarios now (a scenario's `by` must name one). */
   readonly personas: () => Effect.Effect<ReadonlyArray<{ readonly name: string; readonly kind: string }>, unknown>
 }
@@ -64,7 +66,7 @@ export const deliversBy =
 export type RoundView = { readonly id: string; readonly title: string; readonly state: "drafting" | "planned" | "asked" | "left" | "nothing" | "waiting"; readonly detail: string; readonly plans: ReadonlyArray<string> }
 
 const TOOLS = [
-  'add-persona {"name":"Parent","kind":"human","text":"who they are, how they reach the product"}: someone who acts in scenarios (kind human, cli or agent); add one before a scenario names it in by',
+  'add-persona {"name":"<who>","kind":"human","text":"who they are, how they reach the product"}: someone who acts in scenarios (kind human, cli or agent); add one before a scenario names it in by',
   'add-scenario {"title":"Who does what","when":"the one action","by":[{"name":"Operator"}],"in":[{"name":"Checkout"}],"arrives":{"id":"ST-0001"},"then":[{"text":"…"}],"given":[]}: a new scenario (1-5 thens), in its journeys (a new scenario has no id yet: never guess one)',
   'edit-scenario {"id":"S-0001","title":"…","when":"…"}: change a scenario\'s title or When',
   'edit-state {"id":"ST-0002","text":"…"}: reword a Given/Then sentence (every scenario using it changes)',
@@ -153,10 +155,12 @@ export const makeIntent = (d: IntentDeps, reasoning = false) => {
         }),
       )
       const personas = yield* d.personas().pipe(Effect.orElseSucceed(() => []))
+      const waiting = d.waitingPlans === undefined ? [] : yield* d.waitingPlans().pipe(Effect.orElseSucceed(() => []))
       // Ids are given in order: the model refers to a node its draft adds by the id it will take.
       const next = (yield* d.dryRun([]).pipe(Effect.orElseSucceed(() => undefined)))?.next
       const after = (id: string) => id.replace(/\d+$/, (n) => String(Number(n) + 1).padStart(n.length, "0"))
       return [
+        ...(waiting.length > 0 ? ["Plans already waiting in the Backlog (they will be applied: draft nothing they already hold):", ...waiting.map((p) => `- ${p.id} ${p.title}${p.steps.length > 0 ? `: ${p.steps.join("; ")}` : ""}`), ""] : []),
         `Intent ${s.intent.id}: ${s.intent.title}`,
         ...(s.intent.problem !== undefined ? [`Problem: ${s.intent.problem}`] : []),
         "",
@@ -235,7 +239,9 @@ export const makeIntent = (d: IntentDeps, reasoning = false) => {
       let problems: ReadonlyArray<string> = []
       for (let t = 1; t <= TRIES; t++) {
         const user = [context, ...(decision !== undefined ? ["", `The operator decided: ${decision}`] : []), ...(problems.length > 0 ? ["", "Your last answer failed its checks:", ...problems.map((p) => `- ${p}`), "Fix them."] : [])].join("\n")
-        const r = parse(yield* ask(SYSTEM, user, PLAN_SCHEMA))
+        const r0 = parse(yield* ask(SYSTEM, user, PLAN_SCHEMA))
+        // A unit that changes nothing is no plan.
+        const r = r0 === undefined ? undefined : { ...r0, units: r0.units.filter((u) => u.changes.length > 0) }
         if (r === undefined) {
           yield* quiet(d.log(OUTAGE(s.id)))
           yield* show({ id: s.id, title: s.text, state: "waiting", detail: "the driver model did not answer", plans: [] })
@@ -259,11 +265,16 @@ export const makeIntent = (d: IntentDeps, reasoning = false) => {
           problems = dry.problems
           continue
         }
-        // An outcome no journey serves stays uncovered unless the draft links one to it.
-        const unserved = s.kind === "outcome" && s.journeys.length === 0 && !journeys.some((j) => j.serves.includes(s.id))
-        const links = r.units.some((u) => u.changes.some((c) => c.tool === "link" && (c.params as { edge?: unknown; outcome?: unknown })?.edge === "serves" && JSON.stringify((c.params as { outcome?: unknown }).outcome).includes(s.id)))
-        if (unserved && !links) {
-          problems = [`No journey serves ${s.id} yet: link a journey to serve ${s.id} (link {"edge":"serves","journey":{"name":"…"},"outcome":"${s.id}"}).`]
+        // An outcome no journey serves, or a rule that bounds nothing, stays loose unless the draft links it.
+        const loose = s.journeys.length === 0 && (s.kind === "constraint" || !journeys.some((j) => j.serves.includes(s.id)))
+        const edge = s.kind === "outcome" ? "serves" : "bounds"
+        const links = r.units.some((u) => u.changes.some((c) => c.tool === "link" && (c.params as { edge?: unknown })?.edge === edge && JSON.stringify(c.params).includes(`"${s.id}"`)))
+        if (loose && !links) {
+          problems = [
+            s.kind === "outcome"
+              ? `No journey serves ${s.id} yet: link a journey to serve ${s.id} (link {"edge":"serves","journey":{"name":"…"},"outcome":"${s.id}"}).`
+              : `${s.id} bounds nothing yet: link ${s.id} with bounds to the journey or scenario where it holds (link {"edge":"bounds","constraint":"${s.id}","journey":{"name":"…"}}); add scenarios only when no scenario there can keep it.`,
+          ]
           continue
         }
         // The statement as it is now: changed meanwhile, nothing is filed and the next tick drafts it again.
