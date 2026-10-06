@@ -298,3 +298,14 @@ test("a grant that arrives while the operator types waits: the bar keeps the key
   // Nothing typed: the grant has the keys.
   expect(onKey(at({ focus: "bar" }), s, key("return"), 10_000, "").by).toBe("popover")
 })
+
+describe("typing into a view's input", () => {
+  // The Feedback view's note, while zarg has a question pending: every key typed is the note's.
+  test("a long burst of keys all land in the open input, digits included, while zarg asks", () => {
+    const s: SessionState = { ...withView, thread: { ...withView.thread, status: "waiting", pendingInquiry: inquiry } }
+    let ui = at({ main: "agent", focus: "tile", viewing: "rehearse:t1", view: { ...startUi(withView.thread.views!["rehearse:t1"] as never), input: { section: "findings", action: "apply", rows: ["r1"], text: "", placeholder: "your note" } } } as never)
+    const text = "0123456789012345678901234567890123456789X"
+    for (const ch of text) ui = onKey(ui, s, key(ch === "X" ? "x" : ch, ch === "X" ? { shift: true } : {}), 0).ui
+    expect(ui.view?.input?.text).toBe(text)
+  })
+})

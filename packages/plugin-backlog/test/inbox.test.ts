@@ -206,11 +206,15 @@ describe("the backlog's topics in the inbox", () => {
         yield* h.invoke("backlog", "answered", { id: c0.id, key: "code:B-01", answer: "ready" })
         const ready = ((yield* h.entities.get("backlog/item:B-01")).data as { status: string }).status
         const next = yield* h.invoke("backlog", "next", {})
-        const c = { ...topic(seen, "code:B-01")! }
+        // Ready or running, zarg is on it: nothing to answer. In Review, the operator says whether it is done.
+        const whileBuilding = topic(seen, "code:B-01")?.state
+        yield* h.invoke("backlog", "moved", { id: "B-01", to: "running", by: "Planner" })
+        yield* h.invoke("backlog", "moved", { id: "B-01", to: "review", by: "reconcile", what: "landed" })
+        const c = { ...(seen.inbox ?? []).find((t) => t.key === "code:B-01" && t.state === "open")! }
         yield* h.invoke("backlog", "answered", { id: c.id, key: "code:B-01", answer: "done" })
         const done = (yield* h.entities.get("backlog/item:B-01")).data as { status: string }
         const fb = (yield* h.invoke("backlog", "status", { ids })) as Array<{ state: string }>
-        return { d, noAsk, item, c0, ready, next, c, done: done.status, fb: fb[0]!.state }
+        return { d, noAsk, item, c0, ready, next, whileBuilding, c, done: done.status, fb: fb[0]!.state }
       }),
     )
     expect(out.d).toMatchObject({ kind: "drift", answers: [{ id: "scenario" }, { id: "code" }] })
@@ -219,6 +223,7 @@ describe("the backlog's topics in the inbox", () => {
     expect(out.c0).toMatchObject({ kind: "plan", answers: [{ id: "ready", recommended: true }, { id: "done" }, { id: "drop" }] })
     expect(out.ready).toBe("ready")
     expect(out.next).toMatchObject({ id: "B-01" })
+    expect(out.whileBuilding).not.toBe("open")
     expect(out.c).toMatchObject({ kind: "plan", answers: [{ id: "done" }, { id: "drop" }] })
     expect([out.done, out.fb]).toEqual(["done", "closed"])
   })

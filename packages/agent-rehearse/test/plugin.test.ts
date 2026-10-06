@@ -3,6 +3,7 @@ import { BunServices } from "@effect/platform-bun"
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { startedNotice } from "../src/run"
 import { Effect, Layer } from "effect"
 import { layer as graphLayer } from "@zarg/graph"
 import { makeGrants, scopesDigest } from "@zarg/plugin/runtime"
@@ -91,4 +92,10 @@ test("rehearse declares one scenario, the run's, with no action; none of its tab
   const leaves = (m.views ?? []).flatMap((v) => v.sections.flatMap((s) => (s.kind === "tabs" ? s.tabs : [s])))
   expect(leaves.filter((l) => l.review === true || (l.actions ?? []).length > 0 || l.selectable === true)).toEqual([])
   expect(m.pluginDependencies.map((d) => d.name)).toEqual(["gherkin", "backlog"])
+})
+
+// @scenario S-0105
+test("the notice a started run gives counts in words (1 story, 3 scenes) and says where to watch it", () => {
+  const text = startedNotice({ run: "r-1", stories: 1, scenes: 3, personas: ["A note keeper"] })
+  expect(text).toBe("Rehearse run r-1 started: 1 story, 3 scenes, testers: A note keeper. Watch it under rehearse in the agents list.")
 })

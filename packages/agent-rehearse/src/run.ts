@@ -118,6 +118,10 @@ const findingDetail = (x: { readonly id: string; readonly scenario: string; read
 
 const DIR = ".zarg/rehearse"
 const INDEX = `${DIR}/index.json`
+/** What `/rehearse` says once a run starts. */
+// @scenario S-0105
+export const startedNotice = (s: { readonly run: string; readonly stories: number; readonly scenes: number; readonly personas: ReadonlyArray<string>; readonly notes?: ReadonlyArray<string> }) =>
+  `Rehearse run ${s.run} started: ${plural(s.stories, "story")}, ${plural(s.scenes, "scene")}, testers: ${s.personas.join(", ")}.${(s.notes ?? []).length > 0 ? ` Not walked: ${s.notes!.join("; ")}.` : ""} Watch it under rehearse in the agents list.`
 const plural = (n: number, s: string) => `${n} ${n === 1 ? s : /[^aeiou]y$/.test(s) ? `${s.slice(0, -1)}ies` : `${s}s`}`
 
 /** Rehearse runs: one at a time, in the background, recorded scene by scene so a restart resumes them. */

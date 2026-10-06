@@ -735,7 +735,8 @@ export default definePlugin({
       for (const st of (yield* loadStages).filter((x) => inTriage(x)))
         for (const p of st.proposals.filter((x) => x.status === "skipped" && x.leftOut !== true))
           want.set(`left:${st.journey}:${p.scenario}`, { kind: "plan", key: `left:${st.journey}:${p.scenario}`, title: `${p.scenario} left out of ${st.journey}'s round`, why: "triage", about: [p.scenario], ...((p.problems ?? []).length > 0 ? { evidence: p.problems!.map((x) => `- ${x}`).join("\n") } : {}), answers: [{ id: "draft", label: "Draft again", recommended: true }, { id: "leave", label: "Leave it out" }], origin: { view: "feedback" } })
-      for (const i of (yield* loadItems).filter((x) => x.kind === "code" && x.dropped !== true && x.status !== "done"))
+      // A code plan asks in Backlog (build it, or done by hand) and in Review (done?); Ready or Running, zarg is on it.
+      for (const i of (yield* loadItems).filter((x) => x.kind === "code" && x.dropped !== true && (x.status === "backlog" || x.status === "review")))
         want.set(`code:${i.id}`, { kind: "plan", key: `code:${i.id}`, title: `${i.id} is a code change: ${i.title}`, why: "plan", about: i.scenarios.map((c) => target(c.ref).split(":")[1] ?? c.ref), evidence: i.steps.join("\n"), answers: [...(i.status === "backlog" ? [{ id: "ready", label: "Let zarg build it", recommended: true, why: "reconcile builds the scenario again, following the finding" }] : []), { id: "done", label: "Done: the code does it", ...(i.status === "backlog" ? {} : { recommended: true }) }, { id: "drop", label: "Drop" }], origin: { view: "backlog" } })
       for (const t of want.values()) yield* inbox.post(t)
       const isMine = (key: string | undefined) => key !== undefined && /^(needs|ask|left|drift|code):/.test(key)

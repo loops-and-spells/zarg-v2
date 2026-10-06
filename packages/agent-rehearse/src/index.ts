@@ -3,7 +3,7 @@ import { Backlog } from "@zarg/plugin-backlog/contract"
 import { Gherkin } from "@zarg/plugin-gherkin/contract"
 import { Agenda, Agents, Clock, Config, Decisions, definePlugin, Entities, Files, Models, Surfaces, Views } from "@zarg/plugin-sdk"
 import { Rehearse, RunParams, RunResult } from "./contract"
-import { makeRehearse } from "./run"
+import { makeRehearse, startedNotice } from "./run"
 import { rehearseSettings } from "./settings"
 import { RunView, StatusView, TesterView } from "./views"
 
@@ -100,7 +100,7 @@ export default definePlugin({
           (s) =>
             "refused" in s
               ? { notice: `Rehearse did not start: ${s.refused}` }
-              : { notice: `Rehearse run ${s.run} started: ${s.stories} stories, ${s.scenes} scenes, testers: ${s.personas.join(", ")}.${(s.notes ?? []).length > 0 ? ` Not walked: ${s.notes!.join("; ")}.` : ""} Watch it in the agents pane (Tab).` },
+              : { notice: startedNotice(s) },
         ),
       act: () => Effect.as(r.refresh, { notice: "refreshed" }),
       result: ({ run: id }: { run: string }) => Effect.succeed(r.result(id)),
