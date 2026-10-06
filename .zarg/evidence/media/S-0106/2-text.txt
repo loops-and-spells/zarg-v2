@@ -4,21 +4,21 @@
     "Assign chores"
   ],
   "persona": "Parent",
-  "kind": "drift",
-  "severity": "medium",
-  "note": "The step says the chore leaves every list, but `remove` only marks it hidden for the parent and returns the list unchanged, so every other list still shows it. Suggest changing the op so `remove` filters out `_chore` from all lists, or revise the step to say \"Then the chore is hidden only for the parent and remains in every other list.\"",
+  "kind": "feature",
+  "severity": "low",
+  "note": "You would want removal to propagate to every list; change the remove op so it drops the chore from all lists instead of just the parent's view.",
   "from": {
     "agent": "rehearse",
-    "run": "r-45abb08b"
+    "run": "r-7f855c32"
   },
   "triage": {
     "on": true,
     "why": "ask · real 1.00",
     "by": "agent"
   },
-  "id": "F-f93de846",
+  "id": "F-c9623325",
   "count": 1,
   "runs": [
-    "rehearse:r-45abb08b"
+    "rehearse:r-7f855c32"
   ]
 }

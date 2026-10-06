@@ -1,12 +1,12 @@
 {
   "scenario": "S-0096",
   "version": "100ebdb0318e",
-  "commit": "712c62aa",
-  "run": "e2e-2026-10-06T15-18-32.385Z",
+  "commit": "95216a3d",
+  "run": "e2e-2026-10-06T15-42-43.108Z",
   "journey": "J-0006",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T15:18:42.726Z",
+  "at": "2026-10-06T15:42:53.446Z",
   "ms": 1758,
   "media": [
     {

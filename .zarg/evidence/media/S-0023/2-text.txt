@@ -1,4 +1,4 @@
-Landed S-0001, S-0002 in d3b9b63.
-Landed S-0002 in 935f8c1.
-Landing waits on your uncommitted edits in .zarg/plans/S-0001.md: commit or stash them (try 1 of 2, again in 3s).
+Landed S-0001, S-0002 in 0a4379a.
+Landed S-0002 in b718b15.
+Landing waits on your uncommitted edits in .zarg/plans/S-0001.md, src/chores.ts: commit or stash them (try 1 of 2, again in 3s).
 Nothing landed. S-0001 need your attention (see the driver's agenda).

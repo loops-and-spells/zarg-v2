@@ -1,134 +1,86 @@
 diff --git a/src/chores.ts b/src/chores.ts
-index 8e78d42..52be468 100644
+index 8e78d42..1fbbd37 100644
 --- a/src/chores.ts
 +++ b/src/chores.ts
-@@ -1 +1,54 @@
+@@ -1 +1,24 @@
 -export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
-+export interface ChoreState {
-+  readonly family: ReadonlyArray<string>;
-+  readonly children: { readonly [child: string]: ReadonlyArray<string> };
-+  readonly targets: { readonly [chore: string]: string };
-+}
-+
-+export const emptyState = (): ChoreState => ({ family: [], children: {}, targets: {} });
++export type Chore = { readonly title: string; readonly owner: string | null }
 +
 +// @scenario S-0001
-+// Parent assigns a chore to a child; the child sees it, and it stays on the family list.
-+export function assign(state: ChoreState, child: string, chore: string): ChoreState;
-+// @scenario S-0002
-+// Parent assigns a chore onto a list.
-+export function assign(chores: ReadonlyArray<string>, chore: string): ReadonlyArray<string>;
-+export function assign(
-+  a: ChoreState | ReadonlyArray<string>,
-+  b: string,
-+  c?: string,
-+): ChoreState | ReadonlyArray<string> {
-+  if (Array.isArray(a)) return [...a, b]; // S-0002: append the named chore
-+  // S-0001: a is the state, b is the child, c is the chore
-+  return {
-+    family: [...a.family, c],
-+    children: { ...a.children, [b]: [...(a.children[b] ?? []), c] },
-+    targets: { ...a.targets, [c]: b },
-+  };
++export const assignToChild = (chores: ReadonlyArray<Chore>, childId: string, chore: string) => {
++  const updated = [...chores, { title: chore, owner: childId }]
++  return { parent: updated, child: childChores(updated, childId) }
 +}
 +
 +// @scenario S-0001
-+export const familyChores = (state: ChoreState): ReadonlyArray<string> => state.family;
++export const childChores = (chores: ReadonlyArray<Chore>, childId: string) =>
++  chores.filter((entry) => entry.owner === childId)
 +
 +// @scenario S-0001
-+export const childChores = (state: ChoreState, child: string): ReadonlyArray<string> =>
-+  state.children[child] ?? [];
++export const familyChores = (chores: ReadonlyArray<Chore>) => chores
++
++export const assign = (chores: ReadonlyArray<Chore>, chore: string): ReadonlyArray<Chore> => [
++  ...chores, { title: chore, owner: null }
++]
 +
 +// @scenario S-0002
-+// Parent removes a chore; the chore leaves every list.
-+export function remove(state: ChoreState, chore: string): ChoreState;
-+// @scenario S-0002
-+export function remove(chores: ReadonlyArray<string>, chore: string): ReadonlyArray<string>;
-+export function remove(
-+  a: ChoreState | ReadonlyArray<string>,
-+  b: string,
-+): ChoreState | ReadonlyArray<string> {
-+  if (Array.isArray(a)) return a.filter((chore) => chore !== b);
-+  const family = a.family.filter((chore) => chore !== b);
-+  const children: { [child: string]: ReadonlyArray<string> } = {};
-+  for (const child of Object.keys(a.children)) {
-+    children[child] = (a.children[child] ?? []).filter((chore) => chore !== b);
-+  }
-+  const targets = { ...a.targets };
-+  delete targets[b];
-+  return { family, children, targets };
-+}
-\ No newline at end of file
++export const remove = (
++  lists: ReadonlyArray<ReadonlyArray<string>>,
++  chore: string,
++) => lists.map((list) => list.filter((item) => item !== chore))
 diff --git a/test/chores.test.ts b/test/chores.test.ts
-index 1596ebe..b246f32 100644
+index 1596ebe..cd97ea8 100644
 --- a/test/chores.test.ts
 +++ b/test/chores.test.ts
-@@ -1,6 +1,65 @@
+@@ -1,6 +1,49 @@
  import { expect, test } from "bun:test"
 -import { assign } from "../src/chores"
-+import { assign, childChores, emptyState, familyChores, remove } from "../src/chores"
++import { assign, assignToChild, childChores, familyChores, remove } from "../src/chores"
  
--test("a chore is assigned", () => {
++// @scenario S-0002
++test("removing a chore leaves it out of the list", () => {
++  expect(remove([["dishes", "bins"]], "dishes")).toEqual([["bins"]])
++})
++
++// @scenario S-0002
++test("removing a chore keeps the other chores", () => {
++  expect(remove([["dishes", "bins", "trash"]], "bins")).toEqual([["dishes", "trash"]])
++})
++
++// @scenario S-0002
++test("removing a chore clears it from every list", () => {
++  expect(
++    remove([["dishes", "bins"], ["dishes"]], "dishes"),
++  ).toEqual([["bins"], []])
++})
++
++// @scenario S-0002
++test("the child can no longer see the removed chore", () => {
++  expect(remove([["dishes", "bins"], ["dishes"], ["bins", "dishes"]], "dishes")).toEqual([["bins"], [], ["bins"]])
++})
++
++// @scenario S-0001
++test("parent sees the family's chores", () => {
++  const chores = [{ title: "dishes", owner: "kid-1" }, { title: "trash", owner: null }]
++  expect(familyChores(chores)).toEqual(chores)
++})
++
++// @scenario S-0001
++test("child sees the new chore", () => {
++  const { parent, child } = assignToChild([], "kid-1", "dishes")
++  expect(child).toEqual([{ title: "dishes", owner: "kid-1" }])
++  expect(parent).toEqual([{ title: "dishes", owner: "kid-1" }])
++  expect(childChores(parent, "kid-1")).toEqual(child)
++})
++
++// @scenario S-0001
++test("assigning to one child does not show it to another", () => {
++  const { parent } = assignToChild([{ title: "trash", owner: "kid-2" }], "kid-1", "dishes")
++  expect(childChores(parent, "kid-2")).toEqual([{ title: "trash", owner: "kid-2" }])
++})
++
++// @scenario S-0001
+ test("a chore is assigned", () => {
 -  expect(assign([], "dishes")).toEqual(["dishes"])
-+// @scenario S-0001
-+test("the parent sees the family's chores", () => {
-+  const state = emptyState()
-+  expect(familyChores(state)).toEqual([])
-+  const assigned = assign(state, "kid", "dishes")
-+  expect(familyChores(assigned)).toEqual(["dishes"])
-+})
-+
-+// @scenario S-0001
-+test("a chore assigned to a child appears on that child's list", () => {
-+  const assigned = assign(emptyState(), "kid", "dishes")
-+  expect(childChores(assigned, "kid")).toEqual(["dishes"])
-+  expect(assigned.targets["dishes"]).toBe("kid")
-+})
-+
-+// @scenario S-0001
-+test("the child sees the new chore", () => {
-+  const state = assign(emptyState(), "kid", "dishes")
-+  expect(childChores(state, "kid")).toEqual(["dishes"])
-+})
-+
-+// @scenario S-0001
-+test("an assignment keeps the chore on the parent's list", () => {
-+  const state = assign(emptyState(), "kid", "dishes")
-+  expect(familyChores(state)).toEqual(["dishes"])
-+})
-+
-+// @scenario S-0002
-+// Parent removes a chore: the removed chore leaves every given list.
-+test("a chore is removed from a list", () => {
-+  const list = assign([], "dishes")
-+  expect(remove(list, "dishes")).toEqual([])
-+})
-+
-+// @scenario S-0002
-+test("a chore leaves every list", () => {
-+  const lists = [assign([], "dishes"), assign(["milk"], "dishes")]
-+  const after = lists.map((l) => remove(l, "dishes"))
-+  expect(after.every((l) => !l.includes("dishes"))).toBe(true)
-+})
-+
-+// @scenario S-0002
-+// Parent removes a chore from a child's assignments too.
-+test("a chore leaves the family list and the child's list", () => {
-+  const state = assign(emptyState(), "kid", "dishes")
-+  const after = remove(state, "dishes")
-+  expect(familyChores(after)).toEqual([])
-+  expect(childChores(after, "kid")).toEqual([])
-+  expect(after.targets["dishes"]).toBeUndefined()
-+})
-+
-+// @scenario S-0002
-+test("a chore that is not there is not disturbed", () => {
-+  expect(remove(["milk"], "dishes")).toEqual(["milk"])
-+  expect(remove([], "dishes")).toEqual([])
-+})
-+
-+// @scenario S-0002
-+// Removal matches on chore identity, so a like-named different chore stays.
-+test("only the named chore leaves the list", () => {
-+  expect(remove(["dishes", "dishes"], "dishes")).toEqual([])
++  expect(assign([], "dishes")).toEqual([{ title: "dishes", owner: null }])
  })

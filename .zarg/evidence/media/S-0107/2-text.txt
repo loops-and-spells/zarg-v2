@@ -7,28 +7,28 @@
     "persona": "Parent",
     "kind": "drift",
     "severity": "medium",
-    "note": "The step says the chore leaves every list, but `remove` only marks it hidden for the parent and returns the list unchanged, so every other list still shows it. Suggest changing the op so `remove` filters out `_chore` from all lists, or revise the step to say \"Then the chore is hidden only for the parent and remains in every other list.\"",
+    "note": "The step says the chore leaves every list, but remove only hides it for the parent and returns chores unchanged, so other lists still show it.",
     "from": {
       "agent": "rehearse",
-      "run": "r-45abb08b"
+      "run": "r-7f855c32"
     },
     "triage": {
       "on": true,
       "why": "ask · real 1.00",
       "by": "agent"
     },
-    "id": "F-f93de846",
+    "id": "F-775a47e8",
     "count": 1,
     "runs": [
-      "rehearse:r-45abb08b"
+      "rehearse:r-7f855c32"
     ]
   },
   "topic": {
     "kind": "drift",
     "title": "S-0002: the scenario and the code differ",
     "why": "rehearse (medium)",
-    "evidence": "The step says the chore leaves every list, but `remove` only marks it hidden for the parent and returns the list unchanged, so every other list still shows it. Suggest changing the op so `remove` filters out `_chore` from all lists, or revise the step to say \"Then the chore is hidden only for the parent and remains in every other list.\"\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
-    "key": "drift:F-f93de846",
+    "evidence": "The step says the chore leaves every list, but remove only hides it for the parent and returns chores unchanged, so other lists still show it.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
+    "key": "drift:F-775a47e8",
     "about": [
       "S-0002"
     ],
@@ -49,14 +49,14 @@
     "origin": {
       "view": "feedback"
     },
-    "id": "T-791a9950",
+    "id": "T-93f13098",
     "from": {
       "plugin": "backlog"
     },
     "blocking": false,
     "messages": [],
     "state": "open",
-    "created": 1791298371778,
-    "updated": 1791298371778
+    "created": 1791301522356,
+    "updated": 1791301522356
   }
 }

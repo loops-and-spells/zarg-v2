@@ -1,4 +1,3 @@
 Add this to the requirements?
 
-I-0001 A todo app for families:
-  Add Outcome    Parents award points to their children for finishing chores.
+Add an outcome to the intent A todo app for families: the app lets parents reward finished chores with points.

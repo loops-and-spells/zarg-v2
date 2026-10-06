@@ -1,13 +1,13 @@
 {
   "scenario": "S-0122",
   "version": "07777df12379",
-  "commit": "712c62aa",
-  "run": "e2e-2026-10-06T15-18-59.582Z",
+  "commit": "95216a3d",
+  "run": "e2e-2026-10-06T15-45-22.561Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T15:37:32.003Z",
-  "ms": 10601,
+  "at": "2026-10-06T16:03:20.984Z",
+  "ms": 10620,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -55,10 +55,10 @@
   "failure": null,
   "code": {
     "packages/core/src/phases.ts": "ab12103b663ec4567155bab023a5b873bb9bab5b",
-    "packages/core/src/planner.ts": "aa54df958926da181d7e699acedc9cd84e3604b6",
+    "packages/core/src/planner.ts": "faff7029cb324dde95625d05a61ea0f576c3ba65",
     "packages/core/test/phase-checks.test.ts": "e697651863295ea1cc87e40bc29ef9ca6bb1079b",
     "packages/core/test/plan-task.test.ts": "255f1c3bfb76b2b14ba69093dfb928836296091a",
-    "packages/core/test/planner.test.ts": "20fbacc88efb215e194f49cb623f7aa4ded25232",
+    "packages/core/test/planner.test.ts": "34bbe7a1e8fe6b83d33bab97d795ae9d9489b005",
     "packages/e2e/journeys/J-0004.test.ts": "706c2196a843a465c159659cb61f59c5d472e49b",
     "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
     "packages/plugin-backlog/test/inbox.test.ts": "28df97591af5bd240b0839defd177ac92198f781",

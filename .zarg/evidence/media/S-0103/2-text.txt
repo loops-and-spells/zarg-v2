@@ -1,56 +1,70 @@
 {
-  "title": "Chore Assignee opens Chore List",
+  "title": "Parent assigns each chore to a family member",
   "journey": "",
   "scenarios": [],
   "changes": [
     {
       "tool": "add-persona",
       "params": {
-        "name": "Chore Assignee",
+        "name": "Parent",
         "kind": "human",
-        "text": "a family member who opens the app to check their chores"
+        "text": "the adult who sets up and runs the family's chore list"
       }
     },
     {
       "tool": "add-journey",
       "params": {
-        "name": "Check Chores"
+        "name": "Assign chores to members"
       }
     },
     {
       "tool": "add-scenario",
       "params": {
-        "title": "Chore Assignee checks own chores",
-        "when": "they open their chore list",
+        "title": "Parent assigns each chore to a family member",
+        "when": "Parent assigns that chore",
         "by": [
           {
-            "name": "Chore Assignee"
+            "name": "Parent"
           }
         ],
         "in": [
           {
-            "name": "Check Chores"
+            "name": "Assign chores to members"
           }
         ],
         "arrives": {
-          "text": "App Home"
+          "text": "Chores ready to assign to a member"
         },
-        "then": [
-          {
-            "text": "App Home lists only chores assigned to Chore Assignee"
-          },
-          {
-            "text": "each listed chore names its assignee clearly"
-          }
-        ],
         "given": [
           {
-            "text": "they are a signed-in family member"
+            "text": "the family's chore list"
           },
           {
-            "text": "chores were assigned to them by another member"
+            "text": "family members recorded"
+          }
+        ],
+        "then": [
+          {
+            "text": "the chore is theirs"
+          },
+          {
+            "text": "the member sees it on their view"
           }
         ]
+      }
+    },
+    {
+      "tool": "add-persona",
+      "params": {
+        "name": "Family member",
+        "kind": "human",
+        "text": "a person in the family who does chores"
+      }
+    },
+    {
+      "tool": "add-journey",
+      "params": {
+        "name": "See my chores"
       }
     },
     {
@@ -62,15 +76,51 @@
         },
         "outcome": "O-0001"
       }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Family member opens their chores",
+        "when": "Family member opens their chores",
+        "by": [
+          {
+            "name": "Family member"
+          }
+        ],
+        "in": [
+          {
+            "name": "See my chores"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0001"
+        },
+        "given": [
+          {
+            "text": "chores assigned to them"
+          }
+        ],
+        "then": [
+          {
+            "text": "they see the chores assigned to them"
+          },
+          {
+            "text": "they do not see others' chores"
+          }
+        ]
+      }
     }
   ],
   "feedback": [],
   "steps": [
-    "Add a Chore Assignee persona",
-    "Create a Check Chores journey",
-    "Add a scenario where they open their chore list and arrive at App Home",
-    "Make App Home list only their assigned chores, each naming its assignee",
-    "Link Check Chores to the outcome"
+    "add Parent persona",
+    "create journey Assign chores to members",
+    "add Parent assign scenario",
+    "add Family member persona",
+    "create journey See my chores",
+    "link that journey to O-0001",
+    "add Family member open scenario",
+    "link inbox from the assigned-chores state"
   ],
   "serves": "gherkin/outcome:O-0001@f5ebc0ef2fe2",
   "id": "B-01",

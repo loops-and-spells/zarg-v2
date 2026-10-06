@@ -1,13 +1,13 @@
 {
   "scenario": "S-0099",
   "version": "59cc9b6bdc54",
-  "commit": "0852b69f",
-  "run": "e2e-2026-10-06T13-21-35.407Z",
+  "commit": "95216a3d",
+  "run": "e2e-2026-10-06T15-43-12.297Z",
   "journey": "J-0007",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T13:21:42.514Z",
-  "ms": 7052,
+  "at": "2026-10-06T15:43:19.331Z",
+  "ms": 6978,
   "media": [
     {
       "kind": "evidence-terminal/text",

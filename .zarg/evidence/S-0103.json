@@ -1,13 +1,13 @@
 {
   "scenario": "S-0103",
   "version": "559bb70c3271",
-  "commit": "0852b69f",
-  "run": "e2e-2026-10-06T13-21-35.407Z",
+  "commit": "95216a3d",
+  "run": "e2e-2026-10-06T15-43-12.297Z",
   "journey": "J-0007",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T13:26:38.540Z",
-  "ms": 5,
+  "at": "2026-10-06T15:44:19.989Z",
+  "ms": 8006,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,14 +32,14 @@
       "caption": "the step as it played",
       "path": "media/S-0103/4-step.cast",
       "meta": {
-        "startAt": 16.8
+        "startAt": 51
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/agent-intent/src/intent.ts": "e85eec64e0da6aec66201be2ab82f69a0e337a78",
-    "packages/agent-intent/test/intent.test.ts": "be4dbab86c7edbd082a4d7ab15f8101faad161e7",
+    "packages/agent-intent/src/intent.ts": "ff7392105913abac12c85252d514c126af1cdff3",
+    "packages/agent-intent/test/intent.test.ts": "e9493ff358685e1c94ee1408b01e059d12835061",
     "packages/plugin-gherkin/src/draft.ts": "3a6482e303c2fbd2e45fe426ff4fe050b09cc504",
     "packages/plugin-gherkin/test/draft.test.ts": "14066df1f4cfc295058c05ad47f6988a0fc0d92d"
   }
