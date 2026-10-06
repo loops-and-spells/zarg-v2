@@ -38,6 +38,8 @@ export interface IntentDeps {
 
 const DELIVERS =
   'You check whether a product\'s journeys already deliver an outcome. Read their scenarios. Delivered: some scenario already does what the outcome says, as it is worded; a missing detail the outcome does not ask for does not count. Answer JSON only: {"delivered": true} or {"delivered": false}.'
+const KEEPS =
+  'You check whether a product\'s journeys already keep a rule. Read their scenarios. Kept: no scenario breaks the rule, and where it matters a scenario says it; a detail the rule does not ask for does not count. Answer JSON only: {"delivered": true} or {"delivered": false}.'
 
 /**
  * Whether the journeys serving an outcome already deliver it: the driver model, without reasoning (the decision model
@@ -49,8 +51,8 @@ export const deliversBy =
     Effect.map(
       complete({
         messages: [
-          { role: "system", content: DELIVERS },
-          { role: "user", content: `Outcome ${outcome.id}: ${outcome.text}\n\n${journeys}` },
+          { role: "system", content: outcome.kind === "constraint" ? KEEPS : DELIVERS },
+          { role: "user", content: `${outcome.kind === "constraint" ? "Rule" : "Outcome"} ${outcome.id}: ${outcome.text}\n\n${journeys}` },
         ],
         reasoning: { enabled: false },
         maxTokens: 100,
@@ -224,7 +226,8 @@ export const makeIntent = (d: IntentDeps, reasoning = false) => {
       }
       const context = yield* contextOf(s, journeys, all)
       // Served already, and its journeys do what it says: nothing to draft (a drafting model always finds something to change).
-      if (s.kind === "outcome" && decision === undefined && s.journeys.length > 0 && d.delivers !== undefined && (yield* d.delivers(s, context).pipe(Effect.orElseSucceed(() => false)))) {
+      // A rule its journeys already keep: nothing to draft either.
+      if (decision === undefined && s.journeys.length > 0 && d.delivers !== undefined && (yield* d.delivers(s, context).pipe(Effect.orElseSucceed(() => false)))) {
         yield* setStatement(s.id, { version: s.version, state: "nothing", ...served(s) })
         yield* quiet(d.log(`${s.id}: the journeys already deliver it`))
         return yield* show({ id: s.id, title: s.text, state: "nothing", detail: "the journeys already deliver it", plans: [] })

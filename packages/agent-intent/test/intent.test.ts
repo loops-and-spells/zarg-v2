@@ -301,3 +301,18 @@ describe("delivered already", () => {
     expect(await Effect.runPromise(judge("no json")(outcome, ""))).toBe(false)
   })
 })
+
+describe("a constraint already placed", () => {
+  const rule: Statement = { id: "K-0001", kind: "constraint", text: "A substring hit does not count", version: "k1", intent, journeys: ["J-0001"] }
+  // @scenario S-0103
+  test("a constraint whose journeys already keep it is not drafted: the driver model judges, with the rule's words", async () => {
+    const asked: Array<unknown> = []
+    const judge = deliversBy((req) => Effect.sync(() => (asked.push(req), { text: '{"delivered": true}' })))
+    expect(await Effect.runPromise(judge(rule, "Scenario: finds every note by a word"))).toBe(true)
+    expect(JSON.stringify(asked[0])).toContain("rule")
+    const { a, calls, cp } = setup({ statements: [rule], journeys: [{ ...checkout, serves: [] }], delivered: true })
+    await Effect.runPromise(a.tick)
+    expect(calls.filter(([k]) => k === "plan")).toEqual([])
+    expect(cp().statements["K-0001"]?.state).toBe("nothing")
+  })
+})

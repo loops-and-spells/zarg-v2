@@ -43,6 +43,8 @@ export default definePlugin({
       Effect.gen(function* () {
         const intents = yield* entities.query({ type: "gherkin/intent" })
         const journeys = yield* entities.query({ type: "gherkin/journey" })
+        const scenarios = yield* entities.query({ type: "gherkin/scenario" })
+        const scenarioJourneys = (id: string) => (scenarios.find((x) => x.id === id) === undefined ? [] : data(scenarios.find((x) => x.id === id)!).edges.filter((ed) => ed.type === "gherkin/in").map((ed) => ed.to))
         const out: Array<Statement> = []
         for (const kind of ["outcome", "constraint"] as const)
           for (const e of yield* entities.query({ type: `gherkin/${kind}` })) {
@@ -51,7 +53,8 @@ export default definePlugin({
             const linked =
               kind === "outcome"
                 ? journeys.filter((j) => data(j).edges.some((ed) => ed.type === "gherkin/serves" && ed.to === e.id)).map((j) => j.id)
-                : data(e).edges.filter((ed) => ed.type === "gherkin/bounds" && ed.to.startsWith("J-")).map((ed) => ed.to)
+                : // The journeys it bounds, and those holding the scenarios it bounds.
+                  [...new Set(data(e).edges.filter((ed) => ed.type === "gherkin/bounds").flatMap((ed) => (ed.to.startsWith("J-") ? [ed.to] : scenarioJourneys(ed.to))))]
             const problem = data(i).props.problem
             out.push({ id: e.id, kind, text: String(data(e).props.text ?? ""), version: e.version, intent: { id: i.id, title: String(data(i).props.title ?? i.id), ...(typeof problem === "string" ? { problem } : {}) }, journeys: linked })
           }
