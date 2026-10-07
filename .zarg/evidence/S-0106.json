@@ -1,13 +1,13 @@
 {
   "scenario": "S-0106",
   "version": "b8d418ed8532",
-  "commit": "0a42fb17",
-  "run": "e2e-2026-10-06T22-19-13.584Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T22:20:23.343Z",
-  "ms": 48022,
+  "at": "2026-10-07T00:42:32.760Z",
+  "ms": 34013,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,12 +38,12 @@
   ],
   "failure": null,
   "code": {
-    "packages/agent-rehearse/src/findings.ts": "bed20598e297fde6ca543ba5677663467aabe9dd",
-    "packages/agent-rehearse/src/run.ts": "15046963371366d01f09a9b6ad0234e65f88c66d",
-    "packages/agent-rehearse/test/findings.test.ts": "80cf883c200423b1ab0dbd9959457cc9d226c068",
-    "packages/agent-rehearse/test/plugin.test.ts": "367bdbee7a7743c09cb044647e3a7fa32486db62",
-    "packages/agent-rehearse/test/run.test.ts": "efd8329b20fb9048b7e6367f58d172087f5dbeb4",
-    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
-    "packages/plugin-backlog/test/plugin.test.ts": "4dd05cd9834ded975d756d128b20cf58efa1efd3"
+    "packages/agent-rehearse/src/findings.ts": "b:83eb03d4e877d345f2ceb451640e7832b43af8f7",
+    "packages/agent-rehearse/src/run.ts": "b:c525aadaca068aceddc22603c381273b387ad8aa",
+    "packages/agent-rehearse/test/findings.test.ts": "b:ab6f12f84e984a84922e150bb588ddcf219b4eab",
+    "packages/agent-rehearse/test/plugin.test.ts": "b:6e185b888d7ba7a927baa91e95d4ffde2d0fd48a",
+    "packages/agent-rehearse/test/run.test.ts": "b:6655e662b2cfcf39a3dabe7572d9f692008253fe",
+    "packages/plugin-backlog/src/index.ts": "b:01e5799398214908495e833cc8d8566249f8b687",
+    "packages/plugin-backlog/test/plugin.test.ts": "b:f64358e051ca0531f78647a7a47416cd87129e0b"
   }
 }

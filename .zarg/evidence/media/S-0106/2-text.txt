@@ -4,21 +4,21 @@
     "Assign chores"
   ],
   "persona": "Parent",
-  "kind": "feature",
-  "severity": "medium",
-  "note": "As parent I would want removal to actually take the chore out of the lists; so either the step should describe hidden-for-parent only, or the operation should delete it from every list.",
+  "kind": "drift",
+  "severity": "high",
+  "note": "The step says the chore leaves every list, but the shown code returns the same array and only the parent’s view hides it, while other lists still show it. That promised all-list removal isn’t what zarg does, so this step and its code differ.",
   "from": {
     "agent": "rehearse",
-    "run": "r-5285bdc7"
+    "run": "r-7b48f7ba"
   },
   "triage": {
     "on": true,
     "why": "ask · real 1.00",
     "by": "agent"
   },
-  "id": "F-bf76881e",
+  "id": "F-af6e3192",
   "count": 1,
   "runs": [
-    "rehearse:r-5285bdc7"
+    "rehearse:r-7b48f7ba"
   ]
 }

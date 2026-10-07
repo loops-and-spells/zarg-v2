@@ -1,1 +1,1 @@
-Who meets this product? Which people act with it, and how do they reach it?
+Who meets this product, and from where? One kind of person enough to describe: a tester or operator by hand, someone working at the command line with an agent, or the product's own agent acting in it.

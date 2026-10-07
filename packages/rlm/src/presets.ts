@@ -55,6 +55,8 @@ export const DEFAULT_PRESETS: Readonly<Record<string, Preset>> = {
   // Plan and implement phases (the reconcile loop): each runs per scenario in its own worktree.
   plan: { layer: ["Graph", "Entities:read", "Fs:read", "Decisions", "Rlm"], spawns: ["research"], role: "plan", budget: { turns: 30, tokens: 2_000_000, wallMs: 45 * 60_000 }, result: "plan", verify: "none" },
   "implement-scenario": { layer: ["Graph", "Fs", "Sh", "Verify", "Rlm"], spawns: ["research"], role: "implement", budget: { turns: 40, tokens: 2_000_000, wallMs: 45 * 60_000 }, result: "implement-scenario", verify: "gate" },
+  // A scenario the code already does: tag its code and test, nothing to research or verify (the pass verifies the merge).
+  "tag-scenario": { layer: ["Fs", "Rlm"], spawns: [], role: "implement", budget: { turns: 10 }, result: "implement-scenario", verify: "none" },
   fix: { layer: ["Graph", "Fs", "Sh", "Verify", "Rlm"], spawns: [], role: "implement", budget: { turns: 15 }, result: "text", verify: "none" },
   resolve: { layer: ["Fs", "Sh", "Rlm"], spawns: [], role: "implement", budget: { turns: 10 }, result: "resolve", verify: "none" },
   research: { layer: ["Graph", "Entities:read", "Fs:read", "Decisions", "Rlm"], spawns: ["research"], role: "driver", budget: { turns: 15 }, result: "research", verify: "none" },

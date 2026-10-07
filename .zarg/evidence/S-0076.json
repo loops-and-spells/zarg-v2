@@ -1,13 +1,13 @@
 {
   "scenario": "S-0076",
   "version": "0e5ff73275d7",
-  "commit": "049e6b0d",
-  "run": "e2e-2026-10-06T17-42-18.049Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0001",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T17:42:39.269Z",
-  "ms": 795,
+  "at": "2026-10-07T00:17:59.709Z",
+  "ms": 796,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,10 +38,10 @@
   ],
   "failure": null,
   "code": {
-    "packages/view-tui/src/app.tsx": "fa16cc306db04202352f65e49a62c41ac7e7e25e",
-    "packages/view-tui/src/markdown.tsx": "2a2b2575df4258872fa8f3bdd96ed98eb4811757",
-    "packages/view-tui/src/sections.tsx": "1ea70d4fbca9bc21e759e9fe1884611ec1fc953c",
-    "packages/view-tui/test/app.test.tsx": "0eb8a489fba72806e64d0eda5b5b38a39fdb7ab1",
-    "packages/view-tui/test/sections.test.tsx": "70a02ddb89be6c42b1f54172091ec88aaba8ed6c"
+    "packages/view-tui/src/app.tsx": "b:60ba4b2daa4ed4d070fec06687e249e0e6f9ee45",
+    "packages/view-tui/src/markdown.tsx": "b:05cacae3b5bf218b3ba09530bf7234cc85dcf446",
+    "packages/view-tui/src/sections.tsx": "b:e187454eacd659b0c760a4c8869b79e630337b2a",
+    "packages/view-tui/test/app.test.tsx": "b:1dbe36a109716fe08d12c04db1bd53739aa5f691",
+    "packages/view-tui/test/sections.test.tsx": "b:bbc62ea67825e793feeb0bb8fbe22fbbfdcdc3f5"
   }
 }

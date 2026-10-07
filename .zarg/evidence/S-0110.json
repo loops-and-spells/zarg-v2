@@ -1,12 +1,12 @@
 {
   "scenario": "S-0110",
   "version": "43e0a0748119",
-  "commit": "0a42fb17",
-  "run": "e2e-2026-10-06T22-19-13.584Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T22:20:23.361Z",
+  "at": "2026-10-07T00:42:32.779Z",
   "ms": 6,
   "media": [
     {
@@ -32,15 +32,15 @@
       "caption": "the step as it played",
       "path": "media/S-0110/4-step.cast",
       "meta": {
-        "startAt": 55.8
+        "startAt": 41.8
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/agent-triage/src/triage.ts": "ebdc4b9a8c84a48cb21f17b7e41bb2355bd12a52",
-    "packages/agent-triage/test/triage.test.ts": "1a09bf3765d8b81cc066011cb3ad95e5fe713105",
-    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
-    "packages/plugin-backlog/test/triage.test.ts": "2af65a563e2d53e0797d87b2b10ee617ed947510"
+    "packages/agent-triage/src/triage.ts": "b:6ced4fa7605cbda90809b96410251ce60801b994",
+    "packages/agent-triage/test/triage.test.ts": "b:14f39803c17b0e14d1895946aaa51163bc5acaa4",
+    "packages/plugin-backlog/src/index.ts": "b:9c6986b7322cdaa9f1fc2f4d41205be8674611eb",
+    "packages/plugin-backlog/test/triage.test.ts": "b:05a916ccb61e95ac478a7fda2f57cfb1b4aebcce"
   }
 }

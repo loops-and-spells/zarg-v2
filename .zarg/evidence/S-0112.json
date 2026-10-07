@@ -1,13 +1,13 @@
 {
   "scenario": "S-0112",
   "version": "00d0a6baab19",
-  "commit": "0a42fb17",
-  "run": "e2e-2026-10-06T22-19-13.584Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T22:19:27.331Z",
-  "ms": 1497,
+  "at": "2026-10-07T00:41:50.733Z",
+  "ms": 1485,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -46,7 +46,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
-    "packages/plugin-backlog/test/backlog.test.ts": "78cbe42e24b676d71395e680f8b7722ce4822785"
+    "packages/plugin-backlog/src/index.ts": "b:70281309e6c66f5ccca7e083dd4f208294704e6d",
+    "packages/plugin-backlog/test/backlog.test.ts": "b:173a3d8cba85e3bebd717303182cceddce9c2021"
   }
 }

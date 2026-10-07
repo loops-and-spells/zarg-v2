@@ -1,13 +1,13 @@
 {
   "scenario": "S-0027",
   "version": "ad5534d3e098",
-  "commit": "82eedf24",
-  "run": "e2e-2026-10-06T16-22-42.164Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T16:22:52.783Z",
-  "ms": 408,
+  "at": "2026-10-07T00:18:10.241Z",
+  "ms": 407,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,9 +38,9 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/setup.ts": "c3bc9691d4ea53ca74dcd5108bfad7fbca63ec6b",
-    "packages/core/test/setup.test.ts": "fcfa91e0878b9fc9af0c85df72fe38941031b35b",
-    "packages/model/src/secrets.ts": "696a096dbeffa5e9e5fd2167590140966d2e53f2",
-    "packages/model/test/secrets.test.ts": "863c47d452bc45631881247025c6020aa8583365"
+    "packages/core/src/setup.ts": "b:e49fb6952075a269c57377a1fb2e968b3696d52d",
+    "packages/core/test/setup.test.ts": "b:068dcae443a89699b4b5cb322e2a813c59770e28",
+    "packages/model/src/secrets.ts": "b:46bc92fe367ee5595d8a68af6f6764177b0b5238",
+    "packages/model/test/secrets.test.ts": "b:a3686f9ab087fd48cd8d28f32600d83576bff42e"
   }
 }

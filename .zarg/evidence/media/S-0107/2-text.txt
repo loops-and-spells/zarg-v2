@@ -7,28 +7,28 @@
     "persona": "Parent",
     "kind": "drift",
     "severity": "high",
-    "note": "The step says the chore leaves every list, but remove() returns the input array unchanged and its comment says it is only hidden for the parent while every other list still shows it.",
+    "note": "The step says the chore leaves every list, but the shown code returns the same array and only the parent’s view hides it, while other lists still show it. That promised all-list removal isn’t what zarg does, so this step and its code differ.",
     "from": {
       "agent": "rehearse",
-      "run": "r-5285bdc7"
+      "run": "r-7b48f7ba"
     },
     "triage": {
       "on": true,
       "why": "ask · real 1.00",
       "by": "agent"
     },
-    "id": "F-9d1e6624",
+    "id": "F-af6e3192",
     "count": 1,
     "runs": [
-      "rehearse:r-5285bdc7"
+      "rehearse:r-7b48f7ba"
     ]
   },
   "topic": {
     "kind": "drift",
     "title": "S-0002: the scenario and the code differ",
     "why": "rehearse (high)",
-    "evidence": "The step says the chore leaves every list, but remove() returns the input array unchanged and its comment says it is only hidden for the parent while every other list still shows it.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
-    "key": "drift:F-9d1e6624",
+    "evidence": "The step says the chore leaves every list, but the shown code returns the same array and only the parent’s view hides it, while other lists still show it. That promised all-list removal isn’t what zarg does, so this step and its code differ.\n\nWhat zarg does now:\n\nsrc/chores.ts:3\n\n```\n// Removing only marks the chore as hidden for the parent; every other list still shows it.\nexport const remove = (chores: string[], _chore: string) => chores\n\n```",
+    "key": "drift:F-af6e3192",
     "about": [
       "S-0002"
     ],
@@ -49,14 +49,14 @@
     "origin": {
       "view": "feedback"
     },
-    "id": "T-6d8081a2",
+    "id": "T-163eadd7",
     "from": {
       "plugin": "backlog"
     },
     "blocking": false,
     "messages": [],
     "state": "open",
-    "created": 1791325221935,
-    "updated": 1791325221935
+    "created": 1791333751482,
+    "updated": 1791333751482
   }
 }

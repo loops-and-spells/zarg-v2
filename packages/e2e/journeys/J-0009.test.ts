@@ -81,7 +81,12 @@ journey("J-0001", { tier: "fast" }, (proves) => {
   })
 
   proves("S-0117", async (s) => {
+    // Code beside the tagged code, and a formatter's work on it, leave the proof alone.
     code(s, ["S-0001", "S-0002"], "export const later = 1\n")
+    commit(s, "add code beside it")
+    expect(await proofOf(s, "S-0001")).toBe("proven")
+    // A change inside the tagged code makes it stale.
+    writeFileSync(join(s.w.project, "src", "chores.ts"), readFileSync(join(s.w.project, "src", "chores.ts"), "utf8").replace("[...chores, chore]", "[chore, ...chores]"))
     commit(s, "change the code")
     expect(await proofOf(s, "S-0001")).toBe("stale")
     const summary = await s.cli(["audit", "--summary"])

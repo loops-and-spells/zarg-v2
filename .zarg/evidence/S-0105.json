@@ -1,13 +1,13 @@
 {
   "scenario": "S-0105",
   "version": "a42d272c91a9",
-  "commit": "0a42fb17",
-  "run": "e2e-2026-10-06T22-19-13.584Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T22:19:35.317Z",
-  "ms": 7984,
+  "at": "2026-10-07T00:41:58.743Z",
+  "ms": 8009,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,9 +38,9 @@
   ],
   "failure": null,
   "code": {
-    "packages/agent-rehearse/src/index.ts": "2efef7ee4b5be16346b472fc37608830e45b6b91",
-    "packages/agent-rehearse/src/run.ts": "15046963371366d01f09a9b6ad0234e65f88c66d",
-    "packages/agent-rehearse/test/plugin.test.ts": "367bdbee7a7743c09cb044647e3a7fa32486db62",
-    "packages/agent-rehearse/test/run.test.ts": "efd8329b20fb9048b7e6367f58d172087f5dbeb4"
+    "packages/agent-rehearse/src/index.ts": "b:323db81b4740753c2d6d07ceb4d2e7c1f1919efa",
+    "packages/agent-rehearse/src/run.ts": "b:5f2db09abbf55f162b471e9ec92513806b2d50ca",
+    "packages/agent-rehearse/test/plugin.test.ts": "b:60a9b13f79dd055261153ca3ec1e70cec10c69de",
+    "packages/agent-rehearse/test/run.test.ts": "b:9890047439367ec5636483e3cd4f632d28e5da52"
   }
 }

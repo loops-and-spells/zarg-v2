@@ -1,13 +1,13 @@
 {
   "scenario": "S-0098",
   "version": "69ca15af7c0e",
-  "commit": "049e6b0d",
-  "run": "e2e-2026-10-06T17-43-16.770Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0006",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T17:44:06.442Z",
-  "ms": 36284,
+  "at": "2026-10-07T00:38:43.193Z",
+  "ms": 35292,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,10 +38,10 @@
   ],
   "failure": null,
   "code": {
-    "packages/agent-zarg/src/thread.ts": "1aa0f6554d4212244252ac106595dfe26ea44415",
-    "packages/agent-zarg/test/thread.test.ts": "b3e70a330c1d2ae877eeb56366a30d3f2471a7d2",
-    "packages/core/src/inbox.ts": "54ae1741107fe2bed0358ce51addf3a256a48a25",
-    "packages/core/src/live.ts": "75a4bdc0d89052df569b9b6447f14b379d5600de",
-    "packages/core/test/inbox.test.ts": "c34bbdbcef749fbcff0599e96a00e60983766ca7"
+    "packages/agent-zarg/src/thread.ts": "b:94fb264f93bfd549aa941e166978ac18b14a3fb9",
+    "packages/agent-zarg/test/thread.test.ts": "b:c1b3f4461a5ff5b0fbb08a18d18c8309b2aa792f",
+    "packages/core/src/inbox.ts": "b:b6e4ad148d48d4c456caa2c3fec9d4d7b66c2a49",
+    "packages/core/src/live.ts": "b:41309c69b7976aee0bf114f16db2d67b8d0179dd",
+    "packages/core/test/inbox.test.ts": "b:0f141bdaf88d7cd49530b8ddf2dbcb2a50b8ec94"
   }
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { blockedByBudget, filesOfPlan, lostTags, planProblem, unchangedRedo, untagged } from "../src/phases"
+import { blockedByBudget, filesOfPlan, lostTags, planMiss, planProblem, strayTags, unchangedRedo, untagged } from "../src/phases"
 
 // @scenario S-0057
 test("a plan without its sections is no plan: the planner's answer is refused", () => {
@@ -45,4 +45,19 @@ test("a phase that blocks only because its turns ran out is a pass error to retr
   expect(blockedByBudget("plan", "S-0002", "Turn budget exhausted after reconnaissance")).toMatchObject({ kind: "pass-error" })
   expect(blockedByBudget("implement", "S-0005", "Tagging did not complete: my last cells were malformed and the budget expired")).toMatchObject({ kind: "pass-error" })
   expect(blockedByBudget("implement", "S-0002", "S-0002 contradicts S-0001: a chore cannot leave every list")).toBeUndefined()
+})
+
+// @scenario S-0021
+test("an implementation that tags code with something other than a scenario (a state's id) fails, naming it", () => {
+  const tag = (id: string, line = 1) => ({ id, file: "src/a.ts", line, text: "" })
+  expect(strayTags([tag("S-0001")], [tag("S-0001"), tag("ST-0004", 2), tag("S-0004", 3)])).toEqual(["ST-0004"])
+  expect(strayTags([], [tag("S-0004")])).toEqual([])
+})
+
+// @scenario S-0057
+test("a plan with no plan in it is the planner's miss, a pass error to retry, never 'cannot be planned'", () => {
+  const o = planMiss("S-0002", "the plan has no ## Approach, ## Files, ## Tests, ## Depends on")
+  expect(o.kind).toBe("pass-error")
+  expect(o.title).toBe("S-0002: the planner answered with no plan")
+  expect(o.detail).toContain("## Approach")
 })

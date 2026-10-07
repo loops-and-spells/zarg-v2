@@ -18,13 +18,14 @@ import { closeStale, makeActivity } from "./activity"
 import { newWork } from "./agenda-wake"
 import { makeWarmup } from "./warmup"
 import { whenIdle } from "./when-idle"
+import { tags } from "@zarg/audit"
 import { type Archive, makeArchive, parseTtl } from "./archive"
 import { threadViews } from "./views"
 import { notLoaded } from "./not-loaded"
 import { outsideReads } from "./outside"
 import { makePrompts } from "./prompts"
 import { makeInbox, type TopicInput } from "./inbox"
-import { findingAnswered, syncFindingTopics, syncPluginTopics } from "./plugin-topics"
+import { findingAnswered, syncFindingTopics, syncPluginTopics, syncUntaggedTopics, untaggedAnswered } from "./plugin-topics"
 import { grantAsk, threadOfTopic } from "./grant"
 import { makeSurfaces, NAV, navItems } from "./surfaces"
 import { makeActions } from "./actions"
@@ -102,7 +103,10 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
           ? Effect.ignore(host.invoke(t.from.plugin, "answered", { id: t.id, ...(t.key !== undefined ? { key: t.key } : {}), ...r }))
           : t.from.agent === "zarg"
             ? toZarg(t.key, (th) => th.answered(t, r))
-            : findingAnswered(t, r, (about) => Effect.sync(() => (reconcile?.findings.clearFor(about), reconcile?.notify()))).pipe(Effect.andThen(Effect.suspend(() => syncFindings))),
+            : findingAnswered(t, r, (about) => Effect.sync(() => (reconcile?.findings.clearFor(about), reconcile?.notify()))).pipe(
+                Effect.andThen(untaggedAnswered(t, r, (items) => Effect.sync(() => (requestRedo(root, items), reconcile?.notify())))),
+                Effect.andThen(Effect.suspend(() => syncFindings)),
+              ),
       replied: (t, text) => (t.from.plugin === "zarg" && t.from.agent === "zarg" ? toZarg(t.key, (th) => th.replied(t, text)) : Effect.void),
     })
     // Panels, tiles and sheets plugins open; a new core starts with none (the last core's agents are over).
@@ -123,7 +127,21 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     // Reconcile's findings, as inbox topics (none while reconcile is off).
     // zarg wakes for work it has not seen on its agenda (reconcile's findings, plugins' items); set once main exists.
     let wakeMain: Effect.Effect<void> = Effect.void
-    const syncFindings = Effect.suspend(() => Effect.ignore(syncFindingTopics(inbox, reconcile?.findings.list() ?? [], reconcile === undefined ? "reconcile is off" : "the finding cleared")))
+    // Built scenarios (not planned, nothing pending for them) with no code tagged to them: the operator can let zarg tag it.
+    const syncUntagged = Effect.suspend(() =>
+      reconcile === undefined
+        ? Effect.void
+        : Effect.ignore(
+            Effect.gen(function* () {
+              const snap = yield* store.snapshot
+              const pending = new Set(yield* reconcile!.pendingIds)
+              const tagged = new Set((yield* tags(root)).map((t) => t.id))
+              const bare = [...snap.nodes.values()].filter((n) => n.type === "gherkin/scenario" && n.props.planned !== true && !pending.has(n.id) && !tagged.has(n.id))
+              yield* syncUntaggedTopics(inbox, bare.map((n) => ({ id: n.id, title: String(n.props.title ?? n.id) })))
+            }),
+          ),
+    )
+    const syncFindings = Effect.suspend(() => Effect.andThen(Effect.ignore(syncFindingTopics(inbox, reconcile?.findings.list() ?? [], reconcile === undefined ? "reconcile is off" : "the finding cleared")), syncUntagged))
     const startReconcile = (settings: ReconcileSettings) =>
       makeReconcile({
         repo: root,

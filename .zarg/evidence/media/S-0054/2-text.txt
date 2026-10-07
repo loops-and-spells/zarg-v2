@@ -2,8 +2,8 @@
   "kind": "finding",
   "title": "S-0006 conflicts with other scenarios in this pass",
   "why": "merge-conflict",
-  "evidence": "branch zarg/4ea48396c282/implement-S-0006 could not be merged\n\nzarg takes this up first on its agenda.",
-  "key": "finding:F-74cc9836",
+  "evidence": "branch zarg/514316a8c4a2/implement-S-0006 could not be merged\n\nzarg takes this up first on its agenda.",
+  "key": "finding:F-4ba83414",
   "about": [
     "S-0006"
   ],
@@ -16,13 +16,13 @@
       "why": "reconcile builds it again"
     }
   ],
-  "id": "T-c1f1d170",
+  "id": "T-292eceab",
   "from": {
     "plugin": "zarg"
   },
   "blocking": false,
   "messages": [],
   "state": "open",
-  "created": 1791325807752,
-  "updated": 1791325807752
+  "created": 1791333434135,
+  "updated": 1791333434135
 }

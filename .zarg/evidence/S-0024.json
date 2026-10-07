@@ -1,13 +1,13 @@
 {
   "scenario": "S-0024",
   "version": "16d41ee6471b",
-  "commit": "0a42fb17",
-  "run": "e2e-2026-10-06T22-20-28.699Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T22:30:04.773Z",
-  "ms": 4470,
+  "at": "2026-10-07T00:37:11.296Z",
+  "ms": 6434,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,8 +38,8 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/phases.ts": "6b76f822fb55108a52c70aeaac57c800a50671b9",
-    "packages/core/test/phase-checks.test.ts": "1f4ff718d4a297cee7233d1919799617a0e19186",
-    "packages/reconcile/test/pass.test.ts": "ca42c133fefb82f483f5e8a54f5a7e32300e709b"
+    "packages/core/src/phases.ts": "b:b26eea16afd3f433097acf2534d0f573deec715b",
+    "packages/core/test/phase-checks.test.ts": "b:b3ffc93e4a25c3d8b53310247c10610b79fdbf43",
+    "packages/reconcile/test/pass.test.ts": "b:dbcf3ee84129a5c85644f3114048cfc888ecd16a"
   }
 }

@@ -102,6 +102,11 @@ export const FsDef = defineService("Fs", "Files in your scope.", {
     success: Schema.Struct({ bytes: Schema.Number }),
   },
   // @scenario S-0021
+  tag: {
+    doc: "Tag code with its scenario: puts a `// @scenario <id>` line above the line holding `at` (a short piece of it, found on one line only), indented like that line.",
+    params: Schema.Struct({ path: Schema.String, at: Schema.String, scenario: Schema.String }),
+    success: Schema.String,
+  },
   edit: {
     doc: "Change part of a file: `old` (exact text, found once in it) becomes `new`. The rest stays as it is.",
     params: Schema.Struct({ path: Schema.String, old: Schema.String, new: Schema.String }),
@@ -186,6 +191,26 @@ export const fs = (ctx: CoreContext): Bound =>
           try: async () => ({ bytes: await Bun.write(`${ctx.root}/${rel}`, content, { createPath: true }) }),
           catch: (e) => fail("WriteFailed", `${rel}: ${e instanceof Error ? e.message : String(e)}`),
         }),
+      ),
+    tag: ({ path, at, scenario }) =>
+      Effect.flatMap(resolvePath(ctx, path), (rel) =>
+        Effect.flatMap(
+          Effect.tryPromise({ try: () => Bun.file(`${ctx.root}/${rel}`).text(), catch: () => fail("NotFound", `${path} does not exist or is not readable`) }),
+          (text) => {
+            if (!/^S-\d+$/.test(scenario)) return Effect.fail(fail("ToolError", `${JSON.stringify(scenario)} is not a scenario id (S-…): tag code with the scenario it does, never a state`))
+            const lines = text.split("\n")
+            const hits = at === "" ? [] : lines.flatMap((l, i) => (l.includes(at) ? [i] : []))
+            if (hits.length === 0) return Effect.fail(fail("NotFound", `${rel}: no line holds ${JSON.stringify(at)} (read the file again; give a piece of the line exactly)`))
+            if (hits.length > 1) return Effect.fail(fail("Ambiguous", `${rel}: ${hits.length} lines hold ${JSON.stringify(at)}; give more of the line, so one holds it`))
+            const i = hits[0]!
+            const indent = /^\s*/.exec(lines[i]!)?.[0] ?? ""
+            lines.splice(i, 0, `${indent}// ${"@" + "scenario"} ${scenario}`)
+            return Effect.tryPromise({
+              try: async () => (await Bun.write(`${ctx.root}/${rel}`, lines.join("\n")), `${rel}:${i + 1}: tagged ${scenario}`),
+              catch: (e) => fail("WriteFailed", `${rel}: ${e instanceof Error ? e.message : String(e)}`),
+            })
+          },
+        ),
       ),
     edit: ({ path, old, new: next }) =>
       Effect.flatMap(resolvePath(ctx, path), (rel) =>

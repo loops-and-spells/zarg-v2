@@ -188,3 +188,22 @@ describe("Fs.grep", () => {
     expect(JSON.stringify(out)).toContain("src/search.ts:1:export const fuse")
   })
 })
+
+describe("Fs.tag", () => {
+  // @scenario S-0021
+  test("puts a scenario's tag above the line holding a short piece of it, indented like that line; a piece found twice or not at all is refused", async () => {
+    writeFileSync(join(root, "src", "tag.ts"), 'export class S {\n  search = (q: string) => `${q}`\n  other = 1\n  other2 = 1\n}\n')
+    const TAG = "@" + "scenario"
+    const [one, none, twice] = await run([
+      'return yield* Fs.tag({ path: "src/tag.ts", at: "search = (q", scenario: "S-0005" })',
+      'return yield* Fs.tag({ path: "src/tag.ts", at: "nowhere", scenario: "S-0005" })',
+      'return yield* Fs.tag({ path: "src/tag.ts", at: "other", scenario: "S-0005" })',
+    ])
+    expect(readFileSync(join(root, "src", "tag.ts"), "utf8").split("\n").slice(0, 3)).toEqual(["export class S {", `  // ${TAG} S-0005`, "  search = (q: string) => `${q}`"])
+    expect(String(one)).toContain("tagged")
+    expect(String(none)).toContain("no line holds")
+    expect(String(twice)).toContain("2 lines")
+    const [state] = await run(['return yield* Fs.tag({ path: "src/tag.ts", at: "other2", scenario: "ST-0004" })'])
+    expect(String(state)).toContain("not a scenario")
+  })
+})

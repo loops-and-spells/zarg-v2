@@ -1,13 +1,13 @@
 {
   "scenario": "S-0122",
   "version": "07777df12379",
-  "commit": "0a42fb17",
-  "run": "e2e-2026-10-06T22-20-28.699Z",
+  "commit": "b2acbc8c",
+  "run": "e2e-2026-10-07T00-17-38.520Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-06T22:30:39.912Z",
-  "ms": 12353,
+  "at": "2026-10-07T00:37:46.396Z",
+  "ms": 12396,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -48,22 +48,22 @@
       "caption": "the step as it played",
       "path": "media/S-0122/6-step.cast",
       "meta": {
-        "startAt": 37.4
+        "startAt": 39.3
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/phases.ts": "6b76f822fb55108a52c70aeaac57c800a50671b9",
-    "packages/core/src/planner.ts": "faff7029cb324dde95625d05a61ea0f576c3ba65",
-    "packages/core/test/phase-checks.test.ts": "1f4ff718d4a297cee7233d1919799617a0e19186",
-    "packages/core/test/plan-task.test.ts": "d22b31216eca615b75817d4083ea482fabac0dc8",
-    "packages/core/test/planner.test.ts": "34bbe7a1e8fe6b83d33bab97d795ae9d9489b005",
-    "packages/e2e/journeys/J-0004.test.ts": "a9168eaa4cfd02b2701b99097139f23d7d6c493c",
-    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
-    "packages/plugin-backlog/test/inbox.test.ts": "28df97591af5bd240b0839defd177ac92198f781",
-    "packages/plugin-backlog/test/items.test.ts": "b6a5bb15d4db2493567d11b7b18fc716524bf179",
-    "packages/reconcile/src/redo.ts": "a5a4c7f140fbcdc38d97a4bb6c967d7bab01d7e6",
-    "packages/reconcile/test/pass.test.ts": "ca42c133fefb82f483f5e8a54f5a7e32300e709b"
+    "packages/core/src/phases.ts": "b:37226f6024f584cbc9ea0cecaf69b7c409b73bd3",
+    "packages/core/src/planner.ts": "b:c4d436c3c55c1ba1164290ab1ec0e7f1d1d38c0f",
+    "packages/core/test/phase-checks.test.ts": "b:fe40709edc07fbe72f022712a0e028ef31c45e18",
+    "packages/core/test/plan-task.test.ts": "b:b5498d60ed102162e7e5ef9a056cfd964584f7d5",
+    "packages/core/test/planner.test.ts": "b:c94f862d5f9d44c9a054d81a29e46e14b54cf508",
+    "packages/e2e/journeys/J-0004.test.ts": "b:415635492312faa9264018d2e987f3ecc8cd25c2",
+    "packages/plugin-backlog/src/index.ts": "b:d6e681a3ac3c626dd781b2afc14a1850e252150b",
+    "packages/plugin-backlog/test/inbox.test.ts": "b:c8b29520620aeb8bc7bb1a9bd95952f371dbc0d0",
+    "packages/plugin-backlog/test/items.test.ts": "b:085e8ab6a39123d0e2f90207a64a8cda588320fd",
+    "packages/reconcile/src/redo.ts": "b:be2a891f25f84677cfded530630505797b7a6324",
+    "packages/reconcile/test/pass.test.ts": "b:77415e78f2e6ab1ea4503b038cf45227b3fa39b5"
   }
 }

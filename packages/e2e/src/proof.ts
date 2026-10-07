@@ -169,7 +169,7 @@ export const journey = (id: string, opts: { readonly tier: Tier; readonly seed?:
             media: staged?.media() ?? [],
             // @scenario S-0116
             failure: passed ? null : { expected: error instanceof Error ? error.message : String(error), saw: term?.screen() ?? lastNote },
-            code: codeOf(root, (await (tagged ??= Effect.runPromise(tags(root)))).filter((t) => t.id === scenario).map((t) => t.file)),
+            code: codeOf(root, (await (tagged ??= Effect.runPromise(tags(root)))).filter((t) => t.id === scenario)),
           }
           commitEvidence(evidenceDir, staged, evidence)
           if (!passed) throw error

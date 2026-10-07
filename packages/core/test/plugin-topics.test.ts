@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { Effect } from "effect"
-import { findingAnswered, syncFindingTopics, syncPluginTopics } from "../src/plugin-topics"
+import { findingAnswered, syncFindingTopics, syncPluginTopics, syncUntaggedTopics, untaggedAnswered } from "../src/plugin-topics"
 import { setup } from "./inbox-helper"
 
 test("a disabled plugin becomes a plugin topic; syncing again with it gone settles it", async () => {
@@ -63,4 +63,19 @@ test("a scenario that conflicted with others in its pass offers Retry: alone, th
   const f = { id: "finding-6", kind: "merge-conflict" as const, title: "S-0007 conflicts with other scenarios in this pass", detail: "branch could not be merged", about: ["S-0007"], pass: "p3", at: "2026-10-06" }
   await Effect.runPromise(syncFindingTopics(inbox, [f]))
   expect(inbox.list()[0]?.answers?.map((a) => a.id)).toEqual(["retry"])
+})
+
+// @scenario S-0021
+test("a built scenario with no code tagged to it is a topic offering to tag it; tagged or gone, the topic settles", async () => {
+  const { inbox } = await setup()
+  await Effect.runPromise(syncUntaggedTopics(inbox, [{ id: "S-0001", title: "Agent opens a session" }, { id: "S-0004", title: "Agent closes the session" }]))
+  expect(inbox.list().map((t) => [t.key, t.title, t.answers?.map((a) => a.id)])).toEqual([
+    ["untagged:S-0001", "S-0001 Agent opens a session has no code tagged to it", ["tag", "leave"]],
+    ["untagged:S-0004", "S-0004 Agent closes the session has no code tagged to it", ["tag", "leave"]],
+  ])
+  await Effect.runPromise(syncUntaggedTopics(inbox, [{ id: "S-0004", title: "Agent closes the session" }]))
+  expect(inbox.list().find((t) => t.key === "untagged:S-0001")?.state).toBe("moot")
+  const queued: Array<Record<string, string>> = []
+  await Effect.runPromise(untaggedAnswered({ key: "untagged:S-0004" }, { answer: "tag" }, (items) => Effect.sync(() => void queued.push(items))))
+  expect(Object.keys(queued[0] ?? {})).toEqual(["S-0004"])
 })
