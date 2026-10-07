@@ -1,12 +1,12 @@
 {
   "scenario": "S-0040",
   "version": "6f02dbbcaac5",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0003",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:19:05.845Z",
+  "at": "2026-10-07T02:01:39.050Z",
   "ms": 5,
   "media": [
     {
@@ -38,7 +38,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/activity.ts": "b:a99445d4b1eb086ac041366665daf90cd5dfcaa7",
-    "packages/view-tui/src/rail.ts": "b:4c6308ebdcca33c50d1369be8235c1b154bf7071"
+    "packages/core/src/activity.ts": "091cebada58d39331922b481831f3375ef001347",
+    "packages/view-tui/src/rail.ts": "17d0ab9638c362dc6d26ab93247ce4117d30c361"
   }
 }

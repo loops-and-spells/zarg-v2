@@ -1,12 +1,12 @@
 {
   "scenario": "S-0065",
   "version": "73d047f154ed",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:18:36.251Z",
+  "at": "2026-10-07T02:01:09.455Z",
   "ms": 456,
   "media": [
     {
@@ -30,6 +30,6 @@
   ],
   "failure": null,
   "code": {
-    "packages/plugin/src/runtime/powers.ts": "b:73e3228d801bf5d7c9b9d29d0f8badc9682808b4"
+    "packages/plugin/src/runtime/powers.ts": "95554bbe03ab80664107fbc8b75a736bcac01281"
   }
 }

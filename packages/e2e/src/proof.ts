@@ -1,6 +1,6 @@
 import { afterAll, describe, test } from "bun:test"
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import { tags, type Tag } from "@zarg/audit"
 import { codeOf } from "@zarg/audit/evidence"
 import { type Capture, EVIDENCE_DIR, type Evidence, type Media, text } from "@zarg/evidence-capture"
@@ -9,6 +9,7 @@ import { clearStale, commit as commitEvidence, type Staged, stage } from "@zarg/
 import { scenarioVersion } from "@zarg/audit/version"
 import { Snapshot } from "@zarg/graph/pure"
 import { Effect } from "effect"
+import { replay } from "./replay"
 import { type Term, zarg } from "./term"
 import { cli, type Ran, REPO, type World, world } from "./world"
 
@@ -60,6 +61,13 @@ export const journey = (id: string, opts: { readonly tier: Tier; readonly seed?:
     let w: World | undefined
     let term: Term | undefined
     let failed = false
+    // @scenario S-0114
+    // The full tier's model turns go through a replay proxy: a turn asked before gets its answer again (E2E_REPLAY=off: all live).
+    const turns =
+      process.env.E2E_TIER === "full" && process.env.E2E_REPLAY !== "off"
+        ? replay({ upstream: process.env.E2E_ZARG_ROUTER_URL ?? "http://localhost:11435/api/v1", normalize: (s) => (w === undefined ? s : s.replaceAll(dirname(w.project), "<world>")) })
+        : undefined
+    if (turns !== undefined) process.env.E2E_ZARG_ROUTER_URL = turns.url
     let disposed = false
     // A failed journey keeps its world to look into, unless E2E_KEEP_FAILED=0 (the harness tests).
     const dispose = (keep: boolean) => {
@@ -73,6 +81,7 @@ export const journey = (id: string, opts: { readonly tier: Tier; readonly seed?:
     afterAll(async () => {
       if (term !== undefined) await term.exit().catch(() => undefined)
       dispose(failed)
+      turns?.stop()
     }, 30_000)
     let tagged: Promise<ReadonlyArray<Tag>> | undefined
     // @scenario S-0115
@@ -138,7 +147,10 @@ export const journey = (id: string, opts: { readonly tier: Tier; readonly seed?:
           let passed = false
           let flaky = false
           let error: unknown
+          const before = turns?.counts()
           for (let i = 0; i < (o.model === true ? 2 : 1) && !passed; i++) {
+            // A retry asks the model again: the turns that just failed are never replayed to it.
+            turns?.begin(i > 0)
             try {
               const run = attempt()
               // A body past its deadline keeps running: its late end changes nothing.
@@ -156,6 +168,14 @@ export const journey = (id: string, opts: { readonly tier: Tier; readonly seed?:
             }
           }
           if (!passed) failed = true
+          if (turns !== undefined && before !== undefined) {
+            if (passed) await turns.keep()
+            else turns.drop()
+            const now = turns.counts()
+            const replayed = now.replayed - before.replayed
+            const asked = now.live - before.live
+            if (replayed + asked > 0) staged?.attach(text("model turns", `${replayed} replayed, ${asked} asked the model`))
+          }
           const evidence: Evidence = {
             scenario,
             version: scenarioVersion(graph, scenario)!,
@@ -169,7 +189,7 @@ export const journey = (id: string, opts: { readonly tier: Tier; readonly seed?:
             media: staged?.media() ?? [],
             // @scenario S-0116
             failure: passed ? null : { expected: error instanceof Error ? error.message : String(error), saw: term?.screen() ?? lastNote },
-            code: codeOf(root, (await (tagged ??= Effect.runPromise(tags(root)))).filter((t) => t.id === scenario)),
+            code: codeOf(root, (await (tagged ??= Effect.runPromise(tags(root)))).filter((t) => t.id === scenario).map((t) => t.file)),
           }
           commitEvidence(evidenceDir, staged, evidence)
           if (!passed) throw error

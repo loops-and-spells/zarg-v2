@@ -1,12 +1,12 @@
 {
   "scenario": "S-0068",
   "version": "7b6324efa85d",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:18:41.165Z",
+  "at": "2026-10-07T02:01:14.370Z",
   "ms": 4807,
   "media": [
     {
@@ -30,7 +30,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/plugin/src/server/host.ts": "b:5fd91b7b00a90fd06b432aa7a96a5b4cbc036cc5",
-    "packages/plugin/test/host.test.ts": "b:b0aeb7f704af1d55f686889977df7a971223b029"
+    "packages/plugin/src/server/host.ts": "653396600df024767ef7220d857ee100f0f4cf3d",
+    "packages/plugin/test/host.test.ts": "6f9202a574a2c8ad01fc1bc2016731c5dad703a8"
   }
 }

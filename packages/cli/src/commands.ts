@@ -141,7 +141,7 @@ const fullReport = (loaded: { readonly snapshot: Snapshot.Snapshot; readonly pro
       invalid: loaded.problems.map((p) => ({ id: basename(p.file, ".json"), detail: p.message })),
       findings,
       agenda,
-      changedSince: (scenario, evidence) => codeChanged(root, found.filter((t) => t.id === scenario), evidence),
+      changedSince: (scenario, evidence) => codeChanged(root, found.filter((t) => t.id === scenario).map((t) => t.file), evidence),
       hasCommit: (sha) => gitOut("cat-file", "-e", `${sha}^{commit}`).exitCode === 0,
       strict,
     })

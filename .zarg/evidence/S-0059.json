@@ -1,13 +1,13 @@
 {
   "scenario": "S-0059",
   "version": "db67e9d3a989",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:19:39.036Z",
-  "ms": 6286,
+  "at": "2026-10-07T02:02:12.221Z",
+  "ms": 6261,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -33,6 +33,6 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/live.ts": "b:0d5407f4a477d302f13aec03ab65b09e92feba8f"
+    "packages/core/src/live.ts": "01230d43393c0821d0763a9d8faee9879e49a8a1"
   }
 }

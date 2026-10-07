@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { readEvidence } from "@zarg/audit/evidence"
 import { preflight } from "./preflight"
+import { carryOrRerun, routerJudge, staleProofs } from "./stale"
 import { REPO } from "./world"
 
 export const ROUTER_URL = "http://localhost:11435/api/v1"
@@ -33,8 +34,18 @@ export const run = async (opts: { readonly tier: "fast" | "full"; readonly only?
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const only = args.find((a) => /^J-\d+$/.test(a))
+  const url = process.env.E2E_ZARG_ROUTER_URL ?? ROUTER_URL
   try {
-    process.exit(await run({ tier: args.includes("--full") ? "full" : "fast", ...(only === undefined ? {} : { only }), url: process.env.E2E_ZARG_ROUTER_URL ?? ROUTER_URL }))
+    // @scenario S-0114
+    // --stale: the stale proofs a change cannot touch are carried forward (the driver model judges each diff); the rest re-prove.
+    if (args.includes("--stale")) {
+      const { carried, rerun } = await carryOrRerun(REPO, staleProofs(REPO), routerJudge(url, MODELS[0]!))
+      console.log(`carried forward: ${carried.join(", ") || "none"}\nre-proving: ${rerun.join(", ") || "none"}`)
+      let code = 0
+      for (const j of rerun) code = Math.max(code, await run({ tier: "full", only: j, url }))
+      process.exit(code)
+    }
+    process.exit(await run({ tier: args.includes("--full") ? "full" : "fast", ...(only === undefined ? {} : { only }), url }))
   } catch (e) {
     console.error(e instanceof Error ? e.message : String(e))
     process.exit(2)

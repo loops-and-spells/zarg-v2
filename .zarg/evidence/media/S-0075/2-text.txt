@@ -8,7 +8,7 @@
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS              1 │                                                                                                
-  ⠙ zarg           0/0 │                                                                                                
+  ⠋ zarg           0/0 │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
@@ -19,8 +19,6 @@
                        │     you  the chores board                                                                      
                        │     you  Add it                                                                                
                        │     zarg  Saved                                                                                
-                       │                                                                                                
-                       │                                                                                                
                        │           - Parent starts at: the chores board                                                 
                        │                                                                                                
                        │           step  state                                                                          
@@ -28,7 +26,9 @@
                        │                                                                                                
                        │           zarg keeps it.                                                                       
                        │     ·  answered                                                                                
-                       │     ⠙ zarg is preparing a reply · 0:00                                                         
+                       │     ⠋ zarg is preparing a reply · 0:00                                                         
+                       │                                                                                                
+                       │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                

@@ -49,6 +49,11 @@ description = "End-to-end proof, every journey, on the live zarg-router models (
 depends = ["build:plugins"]
 run = "mise x -- bun packages/e2e/src/run.ts --full"
 
+[tasks."e2e:stale"]
+description = "Stale proofs only: the driver model judges each change; what it cannot touch is carried forward (recorded in the evidence), the rest re-prove on the live router, with recorded model turns replayed"
+depends = ["build:plugins"]
+run = "mise x -- bun packages/e2e/src/run.ts --stale"
+
 [tasks."setup:hooks"]
 description = "Use the repo's git hooks (.githooks): the fast e2e tier before every push"
 run = "git config core.hooksPath .githooks"

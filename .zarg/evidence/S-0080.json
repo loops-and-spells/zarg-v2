@@ -1,13 +1,13 @@
 {
   "scenario": "S-0080",
   "version": "83924b526abc",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0005",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:37:54.472Z",
-  "ms": 224,
+  "at": "2026-10-07T02:03:11.719Z",
+  "ms": 230,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -20,9 +20,8 @@
   ],
   "failure": null,
   "code": {
-    ".claude/skills/zarg-implement/SKILL.md": "b:44042efe1ca3402842318038315f5180ba631bd7",
-    "packages/audit/test/evidence.test.ts": "b:745ed47033f1041f865b066e55b8619029aa1f79",
-    "packages/cli/src/commands.ts": "b:26d16d3148b6a2ba856cbb5dc1c34aa142bbc0f6",
-    "packages/cli/test/cli.test.ts": "b:6b7de34a1ea8e7974ba160e1ac92f165ff2aebbd"
+    ".claude/skills/zarg-implement/SKILL.md": "a92ddf4601b3cec0044a17fff75effc481d31ec0",
+    "packages/cli/src/commands.ts": "75bcf3f9f03e54ee419a833218aa4e72cce045bb",
+    "packages/cli/test/cli.test.ts": "33681500bdb42de851e9e8a737c7fcd2a56148e1"
   }
 }

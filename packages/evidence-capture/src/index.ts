@@ -19,6 +19,8 @@ export type Evidence = {
   readonly failure: { readonly expected: string; readonly saw: string } | null
   /** The scenario's tagged files at the run, by content (git blob hashes): staleness that survives squash, rebase and shallow clones. */
   readonly code?: Readonly<Record<string, string>>
+  /** A stale proof carried forward without a run: the change since `from` was judged not to touch it (why). */
+  readonly carried?: { readonly from: string; readonly why: string; readonly at: string }
 }
 export const EVIDENCE_DIR = ".zarg/evidence"
 

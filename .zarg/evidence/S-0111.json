@@ -1,13 +1,13 @@
 {
   "scenario": "S-0111",
   "version": "807837da9af6",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:41:49.246Z",
-  "ms": 889,
+  "at": "2026-10-07T02:03:45.635Z",
+  "ms": 864,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -46,9 +46,9 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/planner.ts": "b:1aa8a637c2a68e70cc6f623dfc41a561efd810d5",
-    "packages/core/test/planner.test.ts": "b:46e1b868e3ef89c28ac6b4c4c3ee516ca77b78fc",
-    "packages/plugin-backlog/src/index.ts": "b:0d2e0d196e1d201522796a90edde8a49a50378a4",
-    "packages/plugin-backlog/test/backlog.test.ts": "b:4292ed34cab1679ee560d2def39d4e534004fe15"
+    "packages/core/src/planner.ts": "faff7029cb324dde95625d05a61ea0f576c3ba65",
+    "packages/core/test/planner.test.ts": "34bbe7a1e8fe6b83d33bab97d795ae9d9489b005",
+    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
+    "packages/plugin-backlog/test/backlog.test.ts": "78cbe42e24b676d71395e680f8b7722ce4822785"
   }
 }

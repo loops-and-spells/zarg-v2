@@ -1,13 +1,13 @@
 {
   "scenario": "S-0001",
   "version": "ed5a7457d05a",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0005",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:37:50.945Z",
-  "ms": 205,
+  "at": "2026-10-07T02:03:08.337Z",
+  "ms": 210,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -20,12 +20,12 @@
   ],
   "failure": null,
   "code": {
-    "packages/audit/test/evidence.test.ts": "b:9f415eecaff7bd340b4f101f76315336539b99bd",
-    "packages/cli/src/commands.ts": "b:666cd43d91467247806f06bddcaa780666bd7ae8",
-    "packages/cli/test/cli.test.ts": "b:87d789b3f029e4deec2ada12f1c54b78b953c998",
-    "packages/core/test/plan-task.test.ts": "b:d0e21e115d0f2a32eca9160ea10f611bbcf5bdc0",
-    "packages/e2e/journeys/J-0008.test.ts": "b:17ffe7333d9315537444a6b53f91f2e46905b117",
-    "packages/plugin/src/server/host.ts": "b:2e94eb1e706eed02975329676a3d2297d23d5da8",
-    "packages/plugin/test/host.test.ts": "b:2282624a09680de296a27d701c23be180fa1e8ab"
+    "packages/cli/src/commands.ts": "75bcf3f9f03e54ee419a833218aa4e72cce045bb",
+    "packages/cli/test/cli.test.ts": "33681500bdb42de851e9e8a737c7fcd2a56148e1",
+    "packages/core/test/plan-task.test.ts": "fd973379cfa99e4483cc3c0e831e685740f6ef40",
+    "packages/e2e/journeys/J-0008.test.ts": "6224f2d97ef1f017734052429932d56b5f25984f",
+    "packages/e2e/test/stale.test.ts": "9d83272308b86f58befc2a6f84e1a0835a4d5e37",
+    "packages/plugin/src/server/host.ts": "653396600df024767ef7220d857ee100f0f4cf3d",
+    "packages/plugin/test/host.test.ts": "6f9202a574a2c8ad01fc1bc2016731c5dad703a8"
   }
 }

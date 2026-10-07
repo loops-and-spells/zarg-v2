@@ -1,13 +1,13 @@
 {
   "scenario": "S-0092",
   "version": "dcd49f10ab93",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0006",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:38:01.638Z",
-  "ms": 7098,
+  "at": "2026-10-07T02:03:18.848Z",
+  "ms": 7067,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -33,10 +33,10 @@
   ],
   "failure": null,
   "code": {
-    "packages/client/src/inbox.ts": "b:d21cb88a0d6a8655cbb390f07ad53ca680103077",
-    "packages/client/src/state.ts": "b:053fcd1811efa182ac8ade3ef961ac8a6f63ff05",
-    "packages/client/test/inbox.test.ts": "b:1511dd58ff01ecffd1405002ad4bc22ce2cb882a",
-    "packages/view-tui/src/inbox-keys.ts": "b:132c83c02af6a1ea565015a5216bce77bdb351bd",
-    "packages/view-tui/test/inbox.test.ts": "b:1566c5a75b5eca139dac7c335063ff45d27aeb08"
+    "packages/client/src/inbox.ts": "13b88a44c212d5fc6af803044e8af770c022489b",
+    "packages/client/src/state.ts": "086828757e9cb8ad9b95df2a8d74730392553711",
+    "packages/client/test/inbox.test.ts": "5dc4ad2182c33e271286f410c7215b3e906a7af2",
+    "packages/view-tui/src/inbox-keys.ts": "64a1222b55df7a3fb62bf0e23e80558bfa393e87",
+    "packages/view-tui/test/inbox.test.ts": "b9b91e155038026a1341a7d9fb52d254ef22046c"
   }
 }

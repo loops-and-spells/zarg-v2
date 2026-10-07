@@ -1,13 +1,13 @@
 {
   "scenario": "S-0062",
   "version": "92f29b7400b1",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "3c3777de",
+  "run": "e2e-2026-10-07T02-00-11.134Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:18:32.369Z",
-  "ms": 104,
+  "at": "2026-10-07T02:01:05.569Z",
+  "ms": 105,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -30,7 +30,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/plugin/src/runtime/powers.ts": "b:73e3228d801bf5d7c9b9d29d0f8badc9682808b4",
-    "packages/plugin/test/powers.test.ts": "b:7b27a14d0fe9cb6fc27e82fa06158b6f01af2c16"
+    "packages/plugin/src/runtime/powers.ts": "95554bbe03ab80664107fbc8b75a736bcac01281",
+    "packages/plugin/test/powers.test.ts": "274890f9808c32d3e98f35dffc5e420cc3eba4db"
   }
 }
