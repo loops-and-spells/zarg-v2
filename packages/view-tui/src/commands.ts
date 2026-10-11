@@ -51,6 +51,7 @@ const table: Array<SlashCommand> = [...decodeCommands([
   { cmd: "/reconcile", desc: "turn plan and implement on (it stays on)", arg: { kind: "none" } },
   { cmd: "/login", desc: "set up or log in to a model provider", arg: { kind: "none" } },
   { cmd: "/models", desc: "pick the default model", arg: { kind: "none" } },
+  { cmd: "/resume", desc: "start the session (warms the default model)", arg: { kind: "none" } },
   {
     cmd: "/yolo",
     desc: "plugins use every scope they declare without asking (kept for this project)",
