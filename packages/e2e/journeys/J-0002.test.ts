@@ -125,7 +125,7 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     s.note("buffer", "screen", t.screen())
     expect(t.screen()).toMatch(/OPENROUTER_URL[^\n]*✗/)
     // The settings stay listed to fill in.
-    expect(t.screen()).toMatch(/Log in ─+[\s\S]*OPENROUTER_API_KEY/)
+    expect(t.screen()).toMatch(/Log in [\s\S]*OPENROUTER_API_KEY/)
   })
 
   proves("S-0028", async (s) => {
@@ -136,7 +136,7 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     t.press("c")
     await t.waitFor("✗ the key was refused", 15_000)
     // The settings stay listed to fix.
-    expect(t.screen()).toMatch(/Log in ─+[\s\S]*OPENROUTER_URL/)
+    expect(t.screen()).toMatch(/Log in [\s\S]*OPENROUTER_URL/)
   })
 
   proves("S-0027", async (s) => {
@@ -158,15 +158,20 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
   proves("S-0034", async (s) => {
     const t = termOf(s.term, "S-0034")
     await t.waitFor("openrouter:e2e/one", 10_000)
-    // (The table may draw its rows one frame apart.)
+    // (The table may draw its rows one frame apart; a short window keeps the header and a few rows, so the
+    // second model row shows once the section's cursor reaches it.)
+    t.press("]")
+    for (let k = 0; k < 6 && !/[┃▍] ?openrouter:e2e\/two/.test(t.screen()); k++) {
+      t.press("down")
+      await Bun.sleep(200)
+    }
     await t.waitFor("openrouter:e2e/two", 5_000)
   })
 
   proves("S-0036", async (s) => {
     const t = termOf(s.term, "S-0036")
     // The models: e2e/two lists no tool calls; picked, it is refused, and the list stays.
-    t.press("]")
-    await Bun.sleep(300)
+    // (S-0034 left the section's cursor on the Default model table.)
     for (let k = 0; k < 4 && !/[┃▍] ?openrouter:e2e\/two/.test(t.screen()); k++) {
       t.press("down")
       await Bun.sleep(200)
@@ -388,6 +393,8 @@ journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": routerConfig(warm
   proves("S-0037", async (s) => {
     const t = await s.open()
     await answerLoads(t)
+    // Every core starts paused: /resume starts it, and the warm-up runs on the resume.
+    await command(t, "/resume")
     // The warm-up shows while it runs: an agent, with how long it has taken.
     await t.waitFor(/warmup/, 15_000)
     s.note("buffer", "warming", t.screen())
@@ -413,10 +420,111 @@ journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": routerConfig(fail
   proves("S-0039", async (s) => {
     const t = await s.open()
     await answerLoads(t)
+    // Every core starts paused: /resume is what warms (and fails) the model.
+    await command(t, "/resume")
     await t.waitFor("zarg-router:e2e-bad did not start", 20_000)
     s.note("buffer", "setup, saying why", t.screen())
     expect(t.screen()).toContain("out of memory")
     expect(t.screen()).toContain("Default model")
+  })
+})
+
+// The paused start, on a router whose warm path is observable: state() says cold/running, coldTurns() counts pre-warm turns.
+const resumed = fakeRouter({ model: "e2e-glm", cells: ['yield* Rlm.done({ value: "ok" })'] })
+journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": routerConfig(resumed.url, "e2e-glm") } }, (proves) => {
+  proves("S-0123", async (s) => {
+    const t = await s.open()
+    await answerLoads(t)
+    // The session starts paused: the banner names /resume and /models, and no warm call reached the router.
+    await t.waitFor("zarg is paused", 30_000)
+    expect(resumed.state()).toBe("cold")
+    s.note("buffer", "screen at start (paused banner)", t.screen())
+  })
+
+  proves("S-0124", async (s) => {
+    const t = termOf(s.term, "S-0124")
+    await command(t, "/resume")
+    await t.waitGone("zarg is paused", 15_000)
+    // The default model warms before the first turn: the router is running and no turn was served cold.
+    await t.waitFor("zarg is resumed", 15_000)
+    expect(resumed.state()).toBe("running")
+    expect(resumed.coldTurns()).toBe(0)
+  })
+})
+
+// A fresh world, still paused: a plain message meets the gate.
+const refused = fakeRouter({ model: "e2e-glm", cells: ['yield* Rlm.done({ value: "ok" })'] })
+journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": routerConfig(refused.url, "e2e-glm") } }, (proves) => {
+  proves("S-0125", async (s) => {
+    const t = await s.open()
+    await answerLoads(t)
+    await t.waitFor("zarg is paused", 30_000)
+    t.type("do the thing")
+    await t.waitFor("do the thing", 5_000)
+    t.press("enter")
+    await Bun.sleep(1_000)
+    // The draft stays, the banner explains, nothing ran.
+    expect(t.screen()).toContain("do the thing")
+    expect(t.screen()).toContain("zarg is paused")
+    expect(refused.state()).toBe("cold")
+    s.note("buffer", "screen after the refused message", t.screen())
+  })
+})
+
+// A pick while paused takes (the summary says the default) but warms nothing: setup's paused guard.
+const picking = fakeRouter({ model: "e2e-glm", cells: ['yield* Rlm.done({ value: "ok" })'] })
+journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": routerConfig(picking.url, "e2e-glm") } }, (proves) => {
+  proves("S-0126", async (s) => {
+    const t = await s.open()
+    await answerLoads(t)
+    await t.waitFor("zarg is paused", 30_000)
+    await command(t, "/models")
+    await t.waitFor("Use as default", 10_000)
+    // The one model row: focus it, then ⏎ picks it.
+    for (let k = 0; k < 5 && !/[┃▍] ?zarg-router:e2e-glm/.test(t.screen()); k++) {
+      t.press("]")
+      await Bun.sleep(200)
+    }
+    for (let k = 0; k < 4 && !/[┃▍] ?zarg-router:e2e-glm/.test(t.screen()); k++) {
+      t.press("down")
+      await Bun.sleep(200)
+    }
+    t.press("enter")
+    await t.waitFor("default model: zarg-router:e2e-glm", 10_000)
+    await Bun.sleep(1_000)
+    expect(picking.state()).toBe("cold")
+    s.note("buffer", "screen after the pick", t.screen())
+  })
+})
+
+// No default yet, so setup is needed: a click on the model row runs "Use as default" directly, and first-run setup warms it.
+const clicking = fakeRouter({ model: "e2e-glm", warmMs: 2_000, cells: ['yield* Rlm.done({ value: "ok" })'] })
+const providerOnly = (url: string) => `[providers.zarg-router]\nbase_url = ${JSON.stringify(url)}\n`
+journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": providerOnly(clicking.url) } }, (proves) => {
+  proves("S-0127", async (s) => {
+    const t = await s.open()
+    await answerLoads(t)
+    await command(t, "/models")
+    await t.waitFor("Use as default", 10_000)
+    // A real mouse event on the row: the click path, not ⏎.
+    await t.click("zarg-router:e2e-glm")
+    // The clicked row ran its default action: the pick took (its notice says the default), and like any pick
+    // while the session is paused it warms nothing until /resume.
+    await t.waitFor(/default model: zarg-router:e2e-glm/, 10_000)
+    await Bun.sleep(1_000)
+    expect(clicking.state()).toBe("cold")
+    s.note("buffer", "screen after the click", t.screen())
+  })
+
+  proves("S-0128", async (s) => {
+    const t = termOf(s.term, "S-0128")
+    await command(t, "/models")
+    await t.waitFor("Use as default", 10_000)
+    // Every section's title line carries its hint (the sheet clips a long hint at its edge, so the search
+    // hint is asserted by the prefix that always shows).
+    expect(t.screen()).toContain("⏎ on a row")
+    expect(t.screen()).toContain("type to searc")
+    s.note("buffer", "the setup sheet's hints", t.screen())
   })
 })
 

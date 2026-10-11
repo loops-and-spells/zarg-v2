@@ -12,6 +12,8 @@ export interface Term {
   readonly waitGone: (what: string | RegExp, timeoutMs?: number) => Promise<string>
   /** Moves the selection (with `key`, right by default) to the option labelled `label`, then presses Enter until the question (`gone`, else the option) leaves. */
   readonly choose: (label: string, key?: string, gone?: string | RegExp) => Promise<void>
+  /** A mouse click on the screen cell showing `text` (an SGR press and release, the bytes a real terminal sends): the row's own mouse path, not the keyboard's. */
+  readonly click: (text: string, timeoutMs?: number) => Promise<void>
   readonly type: (text: string) => void
   readonly press: (key: string) => void
   readonly paste: (text: string) => void
@@ -26,7 +28,7 @@ export interface Term {
   readonly xterm: XtermLike
 }
 
-const NAMED: Readonly<Record<string, string>> = { enter: "\r", esc: "\x1b", tab: "\t", up: "\x1b[A", down: "\x1b[B", left: "\x1b[D", right: "\x1b[C", space: " ", backspace: "\x7f", "shift+right": "\x1b[1;2C", "shift+left": "\x1b[1;2D", "shift+tab": "\x1b[Z", "alt+up": "\x1b[1;3A", "alt+down": "\x1b[1;3B", "alt+right": "\x1b[1;3C", "alt+left": "\x1b[1;3D" }
+const NAMED: Readonly<Record<string, string>> = { enter: "\r", esc: "\x1b", tab: "\t", up: "\x1b[A", down: "\x1b[B", left: "\x1b[D", right: "\x1b[C", space: " ", backspace: "\x7f", pgup: "\x1b[5~", pgdn: "\x1b[6~", "shift+right": "\x1b[1;2C", "shift+left": "\x1b[1;2D", "shift+tab": "\x1b[Z", "alt+up": "\x1b[1;3A", "alt+down": "\x1b[1;3B", "alt+right": "\x1b[1;3C", "alt+left": "\x1b[1;3D" }
 /** A key name as the bytes a terminal sends. */
 export const keyBytes = (key: string): string => {
   if (NAMED[key] !== undefined) return NAMED[key]
@@ -93,11 +95,20 @@ export const zarg = async (w: World, args: ReadonlyArray<string> = [], opts: { r
       await until(done, false, 1_500).catch(() => undefined)
     }
   }
+  const click = async (text: string, timeoutMs = 5_000) => {
+    await waitFor(text, timeoutMs)
+    const rows = screen().split("\n")
+    const y = rows.findIndex((l) => l.includes(text))
+    if (y < 0) throw new Error(`nothing on screen shows ${text} to click; the screen:\n${screen()}`)
+    const x = rows[y]!.indexOf(text) + 1
+    send(`\x1b[<0;${x};${y + 1}M\x1b[<0;${x};${y + 1}m`)
+  }
   return {
     screen,
     waitFor,
     waitGone: (what, timeoutMs = 10_000) => until(what, false, timeoutMs),
     choose,
+    click,
     type: (text) => send(text),
     press: (key) => send(keyBytes(key)),
     paste: (text) => send(`\x1b[200~${text}\x1b[201~`),
@@ -113,6 +124,7 @@ export const zarg = async (w: World, args: ReadonlyArray<string> = [], opts: { r
       return proc.exited
     },
     cast: () => [header, ...events].join("\n") + "\n",
+    // SAFETY: the headless xterm implements the XtermLike subset the capture adapter reads (buffer, write); nothing else is exercised.
     xterm: term as unknown as XtermLike,
     elapsed: () => (performance.now() - started) / 1000,
   }

@@ -39,6 +39,12 @@ export const answerLoads = async (t: Term, allow?: string) => {
 /** The fixture plugin's source (`zarg plugin build` it, then `zarg plugin add` its dist). */
 export const PROBE = join(import.meta.dir, "..", "fixtures", "probe")
 
+/** Every core starts paused: /resume starts it (the default model warms on a live core; a stub has nothing to warm). */
+export const resume = async (t: Term) => {
+  await command(t, "/resume")
+  await t.waitGone("zarg is paused", 30_000)
+}
+
 /** The terminal an earlier step opened (a step that goes on in the same session). */
 export const termOf = (t: Term | undefined, id: string) => {
   if (t === undefined) throw new Error(`${id} runs in the session an earlier step opened, and none is open`)
