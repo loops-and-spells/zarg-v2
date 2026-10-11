@@ -380,9 +380,11 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     warmup = opts.stub ? undefined : newWarmup()
     // /resume (and setup's own verification while the driver has no working model): warm first, then live.
     // The gate's answer is the resume's result: false means the warm failed and the core stays paused.
+    // The boot's warmup is what the first turn (started before the resume) already waits on: warm it here,
+    // never replace it — a fresh Deferred would leave that turn waiting forever.
     const warmNow = Effect.suspend(() => {
       if (opts.stub) return session.resume(Effect.void)
-      warmup = newWarmup()
+      if (warmup === undefined) warmup = newWarmup()
       return session.resume(warmup.ensure)
     })
 
