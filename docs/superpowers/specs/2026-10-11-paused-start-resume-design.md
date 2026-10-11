@@ -21,14 +21,15 @@ session deliberately.
   - `wakeMain`, `planner.tick`, `triageTick`, and `intentTick` enqueue into one FIFO queue of thunks instead of
     firing. The reconcile phase's wake enters the same queue, so it can never flush ahead of the startup
     `main.wake`. `/resume` flushes strictly in enqueue order.
-  - Setup's `onDefault` (warm-on-pick) is a no-op. First-run setup's own model check stays: it is user-driven login,
-    not autonomous inference.
+  - Setup's `onDefault` (warm-on-pick) is a no-op — except while the driver has no working model at all, where the
+    pick must still verify the model (first-run setup refuses a model without tool calls; that check is user-driven
+    login, not autonomous inference).
   - Plugin loading, grants, inbox, and graph tools run normally, so `/models` and the views needed to manage models
     are live.
-- `/resume` (new): `POST /resume` on the core API. It flips to `resumed`, runs `warmup.ensure` (the warmup agent
-  shows progress), then flushes the queue. Idempotent when already resumed.
+- `/resume` (new): `POST /resume` on the core API. It runs `warmup.ensure` (the warmup agent shows progress); on
+  success it flips to `resumed` and flushes the queue. Idempotent when already resumed.
 - Warm failure keeps the core paused: `setup.failed` opens the models picker as today, the banner shows the reason,
-  and the queue is untouched.
+  and the queue is untouched. A later `/resume` retries the warm from scratch.
 - The core announces a `zarg.session` activity event on every transition: `paused` at start (with the warm-failure
   reason when it failed), `resumed` on resume. The client's `reduce` folds it into session state; the TUI renders a
   banner in zarg's conversation area: "zarg is paused — /resume to start · /models to switch".
