@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { initial, type Inquiry, type SessionState } from "@zarg/client"
 import { defineView, layoutOf } from "@zarg/view"
-import { agentsWork, goBack, ARCHIVED, treeRows, panelsShown, activate, answeringOther, attentionOf, attentionLine, CHAT, conversation, openAgent, EXIT_WINDOW_MS, initialUi, inputFocused, typing, OTHER, onSubmit, pickerRows, agentDetail, agentRows, animating, SPINNER, slashActive, working, slashBox, statusLine, syncUi, type Ui } from "../src/view"
+import { agentsWork, arrivalUi, goBack, ARCHIVED, treeRows, panelsShown, activate, answeringOther, attentionOf, attentionLine, CHAT, conversation, openAgent, EXIT_WINDOW_MS, initialUi, inputFocused, typing, OTHER, onSubmit, pickerRows, agentDetail, agentRows, animating, SPINNER, slashActive, working, slashBox, statusLine, syncUi, type Ui } from "../src/view"
 import { onKey } from "../src/layers"
 
 const inquiry: Inquiry = {
@@ -111,6 +111,29 @@ describe("keys and input", () => {
     expect(inputFocused(initialUi, running)).toBe(true)
     expect(onSubmit(initialUi, running, "also add logout").action).toEqual({ type: "send", text: "also add logout" })
     expect(onSubmit(initialUi, running, "  ").action).toBeUndefined()
+  })
+
+  test("a paused thread opens zarg's sheet on arrival: a paused start and a fresh attach onto a paused log both show the banner", () => {
+    const paused = { ...running, thread: { ...running.thread, paused: true } }
+    // A fresh start that is already paused: arrival decides nothing yet (seq is 0), the initial ui carries the sheet.
+    expect(syncUi(arrivalUi(paused), paused).sheet).toBe(true)
+    // A fresh attach replaying a paused log: arrival runs goHome, which would close the sheet; the pause keeps it open.
+    const withHistory = { ...paused, thread: { ...paused.thread, seq: 3 } }
+    expect(syncUi(arrivalUi(withHistory), withHistory).sheet).toBe(true)
+    // The arrival rule stands otherwise: a quiet running thread arrives with zarg's sheet open, a working one does not.
+    const quiet = { ...running, thread: { ...running.thread, seq: 3 } }
+    expect(syncUi(arrivalUi(quiet), quiet).sheet).toBe(true)
+  })
+
+  test("while zarg is paused, a plain message is not sent: the sheet opens for the banner and the draft is kept", () => {
+    const s = { ...running, thread: { ...running.thread, paused: true } }
+    const r = onSubmit(initialUi, s, "hello there")
+    expect(r.action).toBeUndefined()
+    expect(r.draft).toBe("hello there")
+    expect(r.ui.sheet).toBe(true)
+    // A command still works while paused.
+    const c = onSubmit(initialUi, s, "/models")
+    expect(c.action).toMatchObject({ type: "command", text: "/models" })
   })
 
   test("Ctrl-C once stops; twice within the window exits; Ctrl-D exits", () => {

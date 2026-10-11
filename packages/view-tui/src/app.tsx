@@ -23,17 +23,16 @@ import {
   PULSE_MS,
   ARCHIVED,
   openAgent,
-  treeRows,
   animating,
   answeringOther,
   attentionOf,
+  arrivalUi,
   barLine,
   conversation,
   closedKey,
   closeOverlays,
   focusBar,
   panelsShown,
-  initialUi,
   inputFocused,
   type Meta,
   onSubmit,
@@ -45,7 +44,6 @@ import {
   CHAT,
   pickerRows,
   queueOf,
-  sheetShown,
   NAV,
   openNav,
   slashActive,
@@ -83,8 +81,9 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
   }
   const C = colorsOf(theme)
   const s = useSyncExternalStore(props.session.subscribe, props.session.state)
-  // UI state lives in a ref so several keys in one frame each see the previous key's result.
-  const uiRef = useRef<Ui>(initialUi)
+  // UI state lives in a ref so several keys in one frame each see the previous key's result. A paused thread opens
+  // zarg's sheet from the start (arrivalUi); a fresh attach onto one keeps it open through arrival (withArrival).
+  const uiRef = useRef<Ui>(arrivalUi(s))
   const [, rerender] = useState(0)
   const [draft, setDraftState] = useState("")
   // The draft in a ref too: the keyboard handler reads it between renders (Tab completes it).
@@ -416,6 +415,14 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
         </text>
       </box>
       <scrollbox ref={talkRef} focusable={false} style={{ flexGrow: 1, flexShrink: 1, minHeight: 0, paddingLeft: 2, paddingRight: 2 }} stickyScroll stickyStart="bottom">
+        {/* @scenario S-0123 */}
+        {s.thread.paused === true ? (
+          <box style={{ flexShrink: 0, paddingLeft: 2, paddingRight: 2 }}>
+            <text wrapMode="none" fg={C.attention}>
+              <b>{`zarg is paused — /resume to start${s.thread.pausedReason !== undefined ? ` · ${s.thread.pausedReason}` : ""} · /models to switch`}</b>
+            </text>
+          </box>
+        ) : null}
         {/* @scenario S-0076 */}
         {conversation(s).map((l, i) => l.kind === "zarg" ? (
           <box key={i} flexDirection="row" flexShrink={0}>

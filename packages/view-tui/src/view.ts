@@ -126,6 +126,9 @@ const questionOf = (i: Inquiry): ConversationQuestion => ({
 export const preselect = (inquiry: Inquiry) => Math.max(0, inquiry.options.findIndex((o) => o.recommended === true))
 
 /** A new inquiry preselects its recommended option (or the first); a new popover its recommended option; a shown sheet reads zarg's replies. */
+/** The ui the app starts from: a thread that is already paused opens zarg's sheet (the paused banner lives there). */
+export const arrivalUi = (s: SessionState): Ui => (s.thread.paused === true ? { ...initialUi, sheet: true } : initialUi)
+
 export const syncUi = (ui0: Ui, s: SessionState, now = Date.now()): Ui => {
   const ui = withGrid(withPanels(withNavigate(withPopover(withRead(withRunClock(withArrival(ui0.agents.tree === s.thread.trees ? ui0 : { ...ui0, agents: { toggled: {}, tree: s.thread.trees } }, s), s, now), s), s, now), s, now), s), s)
   const inquiry = s.thread.pendingInquiry
@@ -256,7 +259,10 @@ const withGrid = (ui: Ui, s: SessionState): Ui => {
 }
 /** The arrival rule, once: the grid, the sheet open when nothing is going on. */
 // It waits for the core's events (a TUI attaching sees an empty thread until the replay arrives).
-const withArrival = (ui: Ui, s: SessionState): Ui => (ui.arrived || (s.thread.seq === 0 && s.core === "up") ? ui : { ...goHome(ui, s), arrived: true })
+const withArrival = (ui: Ui, s: SessionState): Ui =>
+  ui.arrived || (s.thread.seq === 0 && s.core === "up")
+    ? ui
+    : { ...goHome(ui, s), arrived: true, ...(s.thread.paused === true ? { sheet: true } : {}) }
 /** Typing "Something else…" in the bar: the highlighted row is the free-text one. */
 export const answeringOther = (ui: Ui, s: SessionState) => {
   const q = question(s)
@@ -841,6 +847,9 @@ export const onSubmit = (ui: Ui, s: SessionState, text: string): { readonly ui: 
     if (ui.answered === inquiry.id) return { ui }
     return { ui: { ...ui, other: false, answered: inquiry.id }, action: { type: "answer", answer: { other: text } } }
   }
+  // The gate is hard: nothing implies resume. The message stays in the bar; the banner explains.
+  // @scenario S-0125
+  if (s.thread.paused === true) return { ui: { ...ui, sheet: true }, draft: text }
   // A message; while chatting about a question, the core takes it as discussion of that question. The sheet opens for the reply.
   return { ui: { ...ui, sheet: true }, action: { type: "send", text } }
 }
