@@ -457,7 +457,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
           return { notice: change.delete !== undefined ? `deleted ${n}` : change.restore !== undefined ? `restored ${n}` : `archived ${n}` }
         }),
     }
-    return { log, threads, driver: roles.driver, turnOn, yolo, actions, commands, prompts, archive, inbox, setup, session: { resume: warmNow } }
+    return { log, threads, driver: roles.driver, turnOn, yolo, actions, commands, prompts, archive, inbox, setup, session: { resume: warmNow, isPaused: Effect.sync(() => session.paused()) } }
   })
 
 /** The project's plugin host options from its environment and config (`[plugins.<name>]` tables). */

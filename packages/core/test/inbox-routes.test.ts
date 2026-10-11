@@ -2,8 +2,9 @@ import { afterEach, expect, test } from "bun:test"
 import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { Effect, Layer } from "effect"
+import { Effect, Layer, Stream } from "effect"
 import { HttpRouter } from "effect/unstable/http"
+import type { Thread } from "@zarg/agent-host"
 import { makeLog } from "../src/log"
 import { makeInbox } from "../src/inbox"
 import { Actions, api, ArchiveControl, Heartbeat, InboxControl, Log, PluginCommands, Prompts, ReconcileControl, SessionControl, Threads, Token, YoloControl } from "../src/server"
@@ -12,7 +13,7 @@ const handlers: Array<{ dispose: () => Promise<void> }> = []
 afterEach(() => Promise.all(handlers.splice(0).map((h) => h.dispose())))
 const grant = { kind: "grant", title: "backlog wants to write", why: "fs write", answers: [{ id: "once", label: "Allow once" }, { id: "deny", label: "Deny" }] }
 
-const setup = async () => {
+const setup = async (opts: { paused?: () => boolean; thread?: Thread } = {}) => {
   const log = await Effect.runPromise(makeLog(mkdtempSync(join(tmpdir(), "zarg-ir-log-")), (t) => t))
   const inbox = await Effect.runPromise(makeInbox({ log, dir: mkdtempSync(join(tmpdir(), "zarg-ir-")) }))
   const none = () => Effect.succeed({ notice: "" })
@@ -20,7 +21,7 @@ const setup = async () => {
     api.pipe(
       Layer.provide([
         Layer.succeed(InboxControl, inbox),
-        Layer.succeed(Threads, { list: () => [], get: () => undefined } as never),
+        Layer.succeed(Threads, (opts.thread !== undefined ? { list: () => [], get: () => Effect.succeed(opts.thread), add: () => {} } : { list: () => [], get: () => Effect.succeed(undefined as never), add: () => {} }) as never),
         Layer.succeed(Log, log),
         Layer.succeed(Token, "tok"),
         Layer.succeed(Heartbeat, "5 seconds"),
@@ -30,7 +31,7 @@ const setup = async () => {
         Layer.succeed(Prompts, { answer: none, close: none } as never),
         Layer.succeed(ArchiveControl, { apply: none } as never),
         Layer.succeed(YoloControl, { set: (on: boolean) => Effect.succeed({ on }) } as never),
-        Layer.succeed(SessionControl, { resume: Effect.succeed(true) } as never),
+        Layer.succeed(SessionControl, { resume: Effect.succeed(true), isPaused: Effect.sync(() => opts.paused?.() ?? false) } as never),
       ]),
     ),
     { disableLogger: true },
@@ -40,7 +41,7 @@ const setup = async () => {
     const res = await web.handler(new Request(`http://core${path}`, { method: "POST", headers: { authorization: "Bearer tok", "content-type": "application/json" }, body: JSON.stringify(body) }))
     return [res.status, await res.json()] as const
   }
-  return { inbox, post }
+  return { inbox, post, web }
 }
 
 // @scenario S-0093 S-0095 S-0096
@@ -61,4 +62,33 @@ test("POST /inbox/:id/answer answers; a second answer is 409 with the topic's st
   const q = await Effect.runPromise(inbox.post(from, grant))
   expect(await post(`/inbox/${q}/reply`, { text: "why?" })).toEqual([200, { notice: "sent" }])
   expect((await post(`/inbox/${q}/reply`, {}))[0]).toBe(409)
+})
+
+// @scenario S-0125
+const message = (id: string) => ({ id, role: "user", content: "hello" })
+test("POST /runs refuses a message run while paused; a resume-only run proceeds; a retry after resume carries the message", async () => {
+  let paused = true
+  let ran = 0
+  const calls: Array<{ runId?: string; message?: string; resume?: Array<{ interruptId: string; status?: string }> }> = []
+  const thread = { id: "main", focus: [], run: (call: { runId?: string; message?: string; resume?: Array<{ interruptId: string; status?: string }> }) => (ran += 1, calls.push(call), Stream.empty), wake: Effect.void, stop: Effect.void, status: () => "idle" } as never as Thread
+  const { web } = await setup({ paused: () => paused, thread })
+  // `/runs` answers with an SSE stream, so a proceeding run is judged by status (the body drained, not parsed).
+  const status = async (body: unknown) => {
+    const res = await web.handler(new Request("http://core/runs", { method: "POST", headers: { authorization: "Bearer tok", "content-type": "application/json" }, body: JSON.stringify(body) }))
+    await res.text()
+    return res.status
+  }
+  const run = { threadId: "main", runId: "r-1", messages: [message("m-1")] }
+  const refused = await web.handler(new Request("http://core/runs", { method: "POST", headers: { authorization: "Bearer tok", "content-type": "application/json" }, body: JSON.stringify(run) }))
+  expect([refused.status, await refused.json()]).toEqual([409, { error: "zarg is paused — POST /resume first" }])
+  expect(ran).toBe(0)
+  expect(await status({ ...run, messages: [], resume: [{ interruptId: "inq-1", status: "resolved" }] })).toBe(200)
+  expect(ran).toBe(1)
+  paused = false
+  expect(await status({ ...run, messages: [message("m-2")] })).toBe(200)
+  expect(ran).toBe(2)
+  // The refusal must not have marked m-1 seen: the same RunAgentInput re-posted after /resume delivers its message.
+  expect(await status(run)).toBe(200)
+  expect(ran).toBe(3)
+  expect(calls[2]).toEqual({ runId: "r-1", message: "hello" })
 })

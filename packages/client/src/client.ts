@@ -90,10 +90,10 @@ export const makeClient = (info: Pick<CoreInfo, "socket" | "token">) => {
       request("/yolo", { method: "POST", body: JSON.stringify({ on, ...(plugin !== undefined ? { plugin } : {}) }) }).pipe(
         Effect.flatMap((res) => Effect.promise(() => res.json() as Promise<{ readonly on: boolean }>)),
       ),
-    /** /resume: warm the driver's model, then flush what the pause held; false means the warm failed and the core stays paused. */
+    /** /resume: warm the driver's model, then flush what the pause held; paused is false when the warm succeeded. */
     resume: () =>
-      request("/session/resume", { method: "POST", body: "{}" }).pipe(
-        Effect.flatMap((res) => Effect.promise(() => res.json() as Promise<{ readonly resumed: boolean }>)),
+      request("/resume", { method: "POST", body: "{}" }).pipe(
+        Effect.flatMap((res) => Effect.promise(() => res.json() as Promise<{ readonly paused: boolean }>)),
       ),
     /** Open the Setup view (\`/login\`: at the providers; \`/models\`: at the default model). */
     setup: (at: "providers" | "models", opts: { readonly ifNeeded?: boolean } = {}) =>

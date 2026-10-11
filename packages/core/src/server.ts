@@ -71,8 +71,8 @@ export class ArchiveControl extends Context.Service<ArchiveControl, {
 /** YOLO on or off (`POST /yolo`): for every plugin, or one; answers whether any plugin is in YOLO now. */
 export class YoloControl extends Context.Service<YoloControl, { readonly set: (on: boolean, plugin?: string) => Effect.Effect<{ readonly on: boolean }> }>()("@zarg/core/YoloControl") {}
 
-/** The session gate: `/resume` warms the driver's model, then flushes what the pause held, in FIFO order. */
-export class SessionControl extends Context.Service<SessionControl, { readonly resume: Effect.Effect<boolean> }>()("@zarg/core/SessionControl") {}
+/** The session gate: `/resume` warms the driver's model, then flushes what the pause held, in FIFO order; `isPaused` reads the gate live. */
+export class SessionControl extends Context.Service<SessionControl, { readonly resume: Effect.Effect<boolean>; readonly isPaused: Effect.Effect<boolean> }>()("@zarg/core/SessionControl") {}
 
 /** The bearer token every request must carry (from `.zarg/run/core.json`). */
 export class Token extends Context.Service<Token, string>()("@zarg/core/Token") {}
@@ -119,7 +119,8 @@ const routes = HttpRouter.addAll(
   Effect.gen(function* () {
     const threads = yield* Threads
     const control = yield* ReconcileControl
-    const sessionControl = yield* SessionControl
+    // The gate (when this core has one) is looked up where the routes are built: request fibers only see the server's own context.
+    const sessionGate = yield* Effect.serviceOption(SessionControl)
     const yolo = yield* YoloControl
     const actions = yield* Actions
     const commands = yield* PluginCommands
@@ -145,9 +146,12 @@ const routes = HttpRouter.addAll(
           const focus = Array.isArray(focusProp) ? focusProp.map(String) : []
           const lastMsg = input.messages.at(-1)
           const fresh = lastMsg !== undefined && lastMsg.role === "user" && !seenMessages.has(lastMsg.id)
-          for (const m of input.messages) seenMessages.add(m.id)
           const message = fresh && typeof lastMsg.content === "string" ? lastMsg.content : undefined
           const resume = (input as { resume?: Array<{ interruptId: string; payload?: unknown }> }).resume
+          // @scenario S-0125
+          // Guarded before the ids are marked seen: a refused post leaves its message unseen, so the retry after /resume delivers it.
+          if (sessionGate._tag === "Some" && message !== undefined && (yield* sessionGate.value.isPaused)) return error(409, "zarg is paused — POST /resume first")
+          for (const m of input.messages) seenMessages.add(m.id)
           const thread = yield* threads.get(input.threadId, focus)
           return sse(thread.run({ runId: input.runId, ...(message !== undefined ? { message } : {}), ...(resume ? { resume } : {}) }), heartbeat)
         }),
@@ -158,7 +162,6 @@ const routes = HttpRouter.addAll(
         Effect.map(HttpServerRequest.HttpServerRequest, (req) => sse(log.stream(Number(searchParam(req, "since") ?? 0)), heartbeat)),
       ),
       HttpRouter.route("POST", "/reconcile", Effect.map(control.turnOn, (answer) => HttpServerResponse.jsonUnsafe(answer))),
-      HttpRouter.route("POST", "/session/resume", Effect.map(sessionControl.resume, (resumed) => HttpServerResponse.jsonUnsafe({ resumed }))),
       HttpRouter.route(
         "POST",
         "/setup/open",
@@ -169,6 +172,15 @@ const routes = HttpRouter.addAll(
           // ifNeeded: a client that just connected; setup shows only while the driver has no working model.
           yield* body.ifNeeded === true ? setup.value.openIfNeeded : setup.value.open(body.at === "models" ? "models" : "providers")
           return HttpServerResponse.jsonUnsafe({ notice: "opened" })
+        }),
+      ),
+      HttpRouter.route(
+        "POST",
+        "/resume",
+        Effect.gen(function* () {
+          if (sessionGate._tag === "None") return error(404, "this core has no session gate")
+          const resumed = yield* sessionGate.value.resume
+          return HttpServerResponse.jsonUnsafe({ paused: !resumed })
         }),
       ),
       HttpRouter.route(
@@ -316,7 +328,7 @@ const routes = HttpRouter.addAll(
  *   GET  /threads              [{ id, focus, status }]
  *   POST /threads/:id/stop     stop the thread's current work
  *   POST /reconcile            turn plan and implement on → { on, reason?, pending? }
- *   POST /session/resume       warm the driver's model, flush what the pause held → { resumed }
+ *   POST /resume               warm the driver's model, flush what the pause held → { paused }
  *   GET  /commands              slash commands plugins add
  *   POST /plugins/:name/commands/:cmd  { args } → { notice }
  *   POST /threads/:id/agents/:agent/actions/:action  { rows } → { notice }
