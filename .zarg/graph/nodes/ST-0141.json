@@ -1,0 +1,8 @@
+{
+  "edges": [],
+  "id": "ST-0141",
+  "props": {
+    "text": "zarg is paused until the operator resumes"
+  },
+  "type": "gherkin/state"
+}

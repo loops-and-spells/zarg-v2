@@ -1,0 +1,27 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "ST-0141",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0144",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    }
+  ],
+  "id": "S-0126",
+  "props": {
+    "planned": true,
+    "title": "Operator picks a model while paused",
+    "when": "the operator picks a model while paused"
+  },
+  "type": "gherkin/scenario"
+}
