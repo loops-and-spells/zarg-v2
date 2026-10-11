@@ -17,18 +17,33 @@ const STATE_MARK = { busy: "⠼", waiting: "◌", done: "✓", flagged: "⚑" } 
 interface LeafProps { readonly view: ViewState; readonly ui: ViewUi; readonly path: string; readonly leaf: LayoutLeaf; readonly focused: boolean; readonly width: number; readonly onHeight?: (height: number) => void; readonly onPick?: (index: number) => void; readonly onMark?: (index: number) => void; readonly onToggle?: (index: number) => void; readonly onHeader?: (col: number) => void; readonly onSearch?: () => void }
 type Leaf = (p: LeafProps) => ReactNode
 
-/** A section's heading: its title (or its tabs, the current one marked), then a faint rule. */
-export const Heading = (p: { readonly title: string; readonly width: number; readonly focused: boolean; readonly tabs?: ReadonlyArray<{ readonly label: string; readonly current: boolean; readonly empty?: boolean }>; readonly onTab?: (index: number) => void }) => {
+/** A section's heading: its title (or its tabs, the current one marked), then a faint rule; a hint (a table's) sits right-aligned between them. */
+export const Heading = (p: { readonly title: string; readonly width: number; readonly focused: boolean; readonly hint?: string; readonly tabs?: ReadonlyArray<{ readonly label: string; readonly current: boolean; readonly empty?: boolean }>; readonly onTab?: (index: number) => void }) => {
   const C = useColors()
   const colour = p.focused ? C.accent : C.dim
   if (p.tabs === undefined) {
     const h = heading(p.title, p.width)
+    const hint = p.hint === undefined || p.hint === "" ? "" : fit(p.hint, Math.max(0, p.width - h.title.length - 6))
+    if (hint === "")
+      return (
+        <text wrapMode="none">
+          <span fg={colour}>
+            <b>{h.title}</b>
+          </span>
+          <span fg={C.faint}>{h.rule}</span>
+        </text>
+      )
+    const gap = Math.max(1, p.width - h.title.length - hint.length - 3)
+    const rule = "─".repeat(Math.max(0, p.width - h.title.length - gap - hint.length - 1))
     return (
       <text wrapMode="none">
         <span fg={colour}>
           <b>{h.title}</b>
         </span>
-        <span fg={C.faint}>{h.rule}</span>
+        <span>{" ".repeat(gap)}</span>
+        <span fg={C.dim}>{hint}</span>
+        <span>{" "}</span>
+        <span fg={C.faint}>{rule}</span>
       </text>
     )
   }
@@ -185,7 +200,7 @@ const SearchField = (p: { readonly view: ViewState; readonly ui: ViewUi; readonl
     </text>
   )
 }
-const Table: Leaf = ({ view, ui, path, leaf, focused, width, onPick, onMark, onToggle, onHeader, onSearch }) => {
+const Table: Leaf = ({ view, ui, path, leaf, focused, width, onPick, onMark, onToggle, onHeader }) => {
   const now = useContext(NowContext)
   const C = useColors()
   const fg = useToneFg()
@@ -193,7 +208,6 @@ const Table: Leaf = ({ view, ui, path, leaf, focused, width, onPick, onMark, onT
   const labels = labelsOf(view, path)
   const rows = shownRows(view, ui, path) as ReadonlyArray<TableRow>
   const selectable = leaf.selectable === true
-  const cells = (get: (c: { id: string; label: string }) => string) => cols.map((c, ci) => pad(fit(get(c), widths[ci]!), widths[ci]!)).join("  ")
   const cursor = ui.rows[path] ?? 0
   const sel = ui.selected[path] ?? []
   const sort = ui.sort?.[path]
@@ -513,6 +527,8 @@ export const AgentView = (props: { readonly view: ViewState; readonly ui: ViewUi
   const width = Math.max(10, (props.width ?? dims.width) - 2)
   const all = ordered(props.view.layout)
   const [heights, setHeights] = useState<Record<string, number>>({})
+  // A table's buttons row: its height (it wraps when wide), so a column menu drops below the header under it.
+  const [buttonRows, setButtonRows] = useState<Record<string, number>>({})
   const boxes = useRef(new Map<string, ScrollBoxRenderable>())
   if (props.scroller !== undefined) props.scroller.current = (delta) => boxes.current.get(all[props.ui.focus]?.id ?? "")?.scrollBy(delta)
   // The focused table's highlighted row stays on screen as the cursor moves.
@@ -571,8 +587,18 @@ export const AgentView = (props: { readonly view: ViewState; readonly ui: ViewUi
         // A blank row between one section and the one before it.
         const after = seen++ > 0
         const buttons = props.onAct === undefined ? undefined : buttonsOf(props.view, props.ui, leaf)
-        // The buttons and the blank line above them.
-        // Its cursor row's card under it, a blank row above and below.
+        // A table's hint on its title line: what it offers now — the default action (Enter on a row), search, the keys.
+        // @scenario S-0128
+        const acts = leaf.leaf.kind === "table" ? enabledActions(props.view, leaf.path).filter((a) => a.on !== "none" && a.highlight !== true) : []
+        const def = acts.find((a) => a.default === true)
+        const hint = leaf.leaf.kind === "table"
+          ? [
+              ...(def !== undefined ? [`⏎ on a row ${def.label.toLowerCase()}`] : []),
+              ...(leaf.leaf.search === true ? ["type to search"] : []),
+              ...(acts.some((a) => a.key !== undefined) ? ["space marks", ...acts.filter((a) => a.key !== undefined).map((a) => `${a.key} ${a.label.toLowerCase()}`)] : []),
+            ].join(" · ")
+          : ""
+        // Its cursor row's card under the rows, a blank row above and below.
         const cardRows = card !== undefined && card.path === leaf.path ? cardHeight(card, props.view, width, Math.max(3, Math.floor(props.height / 3))) : 0
         const extra = (buttons === undefined ? 0 : 2) + (cardRows > 0 ? cardRows + 2 : 0)
         return (
@@ -594,8 +620,25 @@ export const AgentView = (props: { readonly view: ViewState; readonly ui: ViewUi
             }}
           >
             <box style={{ height: headRows, flexShrink: 0, ...(headRows === 0 ? { visible: false } : {}) }}>
-              <Heading title={s.title ?? s.id} width={width} focused={focused} {...(tabs !== undefined ? { tabs } : {})} {...(props.onTab !== undefined ? { onTab: (k: number) => props.onTab!(s.id, k) } : {})} />
+              <Heading title={s.title ?? s.id} width={width} focused={focused} {...(hint !== "" ? { hint } : {})} {...(tabs !== undefined ? { tabs } : {})} {...(props.onTab !== undefined ? { onTab: (k: number) => props.onTab!(s.id, k) } : {})} />
             </box>
+            {/* A table's buttons above its rows: a long list cannot push them below the fold. */}
+            {buttons !== undefined ? (
+              <box
+                style={{ flexShrink: 0, paddingLeft: 1 }}
+                onSizeChange={function () { setButtonRows((prev) => (prev[leaf.path] === this.height ? prev : { ...prev, [leaf.path]: this.height })) }}
+              >
+                <Buttons
+                  actions={buttons.actions}
+                  count={buttons.rows.length}
+                  onPress={(id) => {
+                    const rows = buttons.rowsFor(id)
+                    if (rows !== undefined) props.onAct!(leaf.path, id, rows)
+                  }}
+                  {...(props.onClear !== undefined && buttons.rows.length > 0 ? { onClear: () => props.onClear!(leaf.path) } : {})}
+                />
+              </box>
+            ) : null}
             {/* A searchable table's field sits above its scroll area: it stays while the rows scroll. */}
             {leaf.leaf.kind === "table" && leaf.leaf.search === true ? (
               <box style={{ height: 1, flexShrink: 0 }}>
@@ -605,7 +648,7 @@ export const AgentView = (props: { readonly view: ViewState; readonly ui: ViewUi
             <scrollbox
               focusable={false}
               ref={(r: ScrollBoxRenderable | null) => void (r === null ? boxes.current.delete(s.id) : boxes.current.set(s.id, r))}
-              // A table keeps its header and a few rows in a short window: what is under it (buttons, the row card) gives way first.
+              // A table keeps its header and a few rows in a short window: what is under it (the row card) gives way first.
               style={{ flexGrow: 1, flexShrink: 1, minHeight: leaf.leaf.kind === "table" ? Math.min(4, 1 + shownRows(props.view, props.ui, leaf.path).length) : 1 }}
               {...(leaf.leaf.kind === "log" ? { stickyScroll: true, stickyStart: "bottom" as const } : {})}
             >
@@ -640,25 +683,12 @@ export const AgentView = (props: { readonly view: ViewState; readonly ui: ViewUi
                 leaf={leaf.leaf}
                 width={width}
                 room={roomBelow(s.id)}
-                top={headRows + 1}
+                top={headRows + 1 + (buttons !== undefined ? buttonRows[leaf.path] ?? 1 : 0)}
                 {...(props.onMenuPick !== undefined ? { onPick: props.onMenuPick } : {})}
                 {...(props.onMenuAdjust !== undefined ? { onAdjust: props.onMenuAdjust } : {})}
               />
             ) : null}
             {props.ui.input?.section === leaf.path ? <InputField input={props.ui.input} width={width} /> : null}
-            {buttons !== undefined ? (
-              <box style={{ flexShrink: 0, marginTop: 1, paddingLeft: 1 }}>
-                <Buttons
-                  actions={buttons.actions}
-                  count={buttons.rows.length}
-                  onPress={(id) => {
-                    const rows = buttons.rowsFor(id)
-                    if (rows !== undefined) props.onAct!(leaf.path, id, rows)
-                  }}
-                  {...(props.onClear !== undefined && buttons.rows.length > 0 ? { onClear: () => props.onClear!(leaf.path) } : {})}
-                />
-              </box>
-            ) : null}
             {cardRows > 0 ? <RowCard card={card!} view={props.view} width={width} height={cardRows} /> : null}
           </box>
         )

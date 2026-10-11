@@ -392,6 +392,51 @@ describe("a secret input", () => {
   })
 })
 
+// @scenario S-0128
+test("a table section's title line carries its hint: the default action, Enter, and search", async () => {
+  const v: ViewState = {
+    agent: "setup",
+    layout: layoutOf(defineView("setup", { fields: { kind: "table", role: "primary", title: "Fields", search: true, columns: [{ id: "name", label: "name" }], actions: [{ id: "set", label: "Set value", on: "row", default: true }] } })),
+    data: { fields: { rows: [{ id: "K", cells: { name: "KEY" } }] } },
+  }
+  const f = await frame(v)
+  expect(f).toContain("⏎ on a row set value")
+  expect(f).toContain("type to search")
+  // The hint sits on the title line, between the title and the rule.
+  const line = f.split("\n").find((l) => l.includes("Fields"))!
+  expect(line).toContain("⏎ on a row set value")
+  expect(line).toContain("type to search")
+  expect(line).toMatch(/─/)
+})
+
+test("a table with nothing actable carries no hint", async () => {
+  const v: ViewState = {
+    agent: "t",
+    layout: layoutOf(defineView("t", { list: { kind: "table", role: "primary", title: "Plain", columns: [{ id: "c", label: "c" }] } })),
+    data: { list: { rows: [{ id: "a", cells: { c: "one" } }] } },
+  }
+  const f = await frame(v)
+  expect(f).not.toContain("⏎ on a row")
+  expect(f).not.toContain("type to search")
+  expect(f).not.toContain("space marks")
+})
+
+test("a table's buttons sit above its rows, under the title", async () => {
+  const v: ViewState = {
+    agent: "t",
+    layout: layoutOf(defineView("t", { list: { kind: "table", role: "primary", title: "List", columns: [{ id: "c", label: "c" }], actions: [{ id: "go", label: "Go", on: "row" }] } })),
+    data: { list: { rows: [{ id: "a", cells: { c: "one" } }] } },
+  }
+  const t = await testRender(<AgentView view={v} ui={initialViewUi} height={20} onAct={() => {}} />, { width: 60, height: 20, exitOnCtrlC: false, exitSignals: [] })
+  destroy = () => t.renderer.destroy()
+  await t.renderOnce()
+  await Bun.sleep(5)
+  await t.renderOnce()
+  const lines = t.captureCharFrame().split("\n")
+  expect(lines.findIndex((l) => l.includes("Go"))).toBeGreaterThan(lines.findIndex((l) => l.includes("List")))
+  expect(lines.findIndex((l) => l.includes("Go"))).toBeLessThan(lines.findIndex((l) => l.includes("one")))
+})
+
 test("a table's buttons wider than the pane wrap to another line: every label whole", async () => {
   const labels = ["Refresh", "Outcome", "Constraint", "Question", "Edit", "Answer", "Remove"]
   const v: ViewState = {

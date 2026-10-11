@@ -482,8 +482,8 @@ describe("tui frames", () => {
     t.mockInput.pressKey("]")
     t.mockInput.pressKey("]")
     await settle(t)
-    // Focused, the table still shows its rows.
-    expect(t.captureCharFrame()).toMatch(/alpha-model[\s\S]*jevk5-judge[\s\S]*Use as default/)
+    // Focused, the table still shows its rows (its button above them).
+    expect(t.captureCharFrame()).toMatch(/Use as default[\s\S]*alpha-model[\s\S]*jevk5-judge/)
     t.mockInput.pressKey("f")
     await settle(t)
     for (const c of "jevk") t.mockInput.pressKey(c)
@@ -1275,7 +1275,7 @@ describe("action buttons", () => {
   }
   // The status line: the last line of the frame.
   const statusOf = (t: Awaited<ReturnType<typeof render>>) => t.captureCharFrame().split("\n").filter((l) => l.trim() !== "").at(-1)!
-  test("in an agent's view: a table's actions are buttons under it, always there; none ticked, they act on the highlighted row", async () => {
+  test("in an agent's view: a table's actions are buttons above it, always there; none ticked, they act on the highlighted row", async () => {
     const t = await render(withFindings(false), { width: 130, height: 32 })
     t.mockInput.pressKey("a", { meta: true }); await settle(t); t.mockInput.pressEnter(); await settle(t)
     expect(body(t)).toContain("Send to zarg")
@@ -1292,7 +1292,8 @@ describe("action buttons", () => {
     await clickOn(t, "○ R-2")
     const lines = t.captureCharFrame().split("\n")
     const button = lines.findIndex((l) => l.includes("Send to zarg · 1"))
-    expect(button).toBeGreaterThan(lines.findIndex((l) => l.includes("● R-2")))
+    // The buttons sit above the rows, under the title: a long list cannot push them below the fold.
+    expect(button).toBeLessThan(lines.findIndex((l) => l.includes("● R-2")))
     expect(lines[button]).toContain("Dismiss")
     await clickOn(t, "Send to zarg")
     expect(t.calls).toContain("act rehearse:tester-1 apply R-2")
@@ -1734,7 +1735,7 @@ describe("table search and a detail beside its list", () => {
   test("the detail sits beside its list: the list on the left, the highlighted row's detail on the right, from the list's top", async () => {
     const t = await open()
     const ls = lines(t)
-    const top = ls.findIndex((l) => l.includes("Findings ─"))
+    const top = ls.findIndex((l) => l.includes("Findings"))
     expect(ls[top]).toContain("local-first ordering detail")
     expect(ls[top]!.indexOf("local-first")).toBeGreaterThan(ls[top]!.indexOf("Findings"))
     // Moving the highlight changes the detail beside it.
