@@ -1,7 +1,7 @@
 import { useKeyboard, usePaste, useRenderer, useTerminalDimensions } from "@opentui/react"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import type { Panel, Session, Topic } from "@zarg/client"
-import { afterAction, applyMenu, closeMenu, pasteText, highlightActs, pickCard, pickChoice, pressAction, hintsOf, keyFor, menuAdjust, pickHeader, pickMark, pickRow, pickTab, startUi } from "@zarg/view"
+import { afterAction, applyMenu, closeMenu, pasteText, highlightActs, pickCard, pickChoice, pressAction, hintsOf, keyFor, menuAdjust, pickAct, pickHeader, pickMark, pickTab, startUi } from "@zarg/view"
 import type { InputRenderable, ScrollBoxRenderable } from "@opentui/core"
 import { registerCommands, SLASH_COMMANDS } from "./commands"
 import { fit, gauge, keyGlyphs } from "./look"
@@ -482,7 +482,10 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
             scroller={scroller}
             onPick={(section, i) => {
               const v = props.session.state().thread.views?.[viewing]
-              if (v !== undefined) setUi({ ...latest(), focus: "tile", view: pickRow(v, latest().view ?? startUi(v), section, i) })
+              if (v === undefined) return
+              const r = pickAct(v, latest().view ?? startUi(v), section, i)
+              setUi({ ...latest(), focus: "tile", view: r.ui })
+              if (r.act !== undefined) act({ type: "act", ...r.act, view: v.agent })
             }}
             onAct={(section, action, rows) => {
               const v = props.session.state().thread.views?.[viewing]
@@ -731,6 +734,11 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
               if (r.act === undefined) return setUi({ ...latest(), sheetView: r.ui })
               act({ type: "act", ...r.act, agent: sheetViewState.agent.split("@")[0]!, view: sheetViewState.agent })
               setUi({ ...latest(), sheetView: afterAction(r.ui, section) })
+            }}
+            onPick={(section, i) => {
+              const r = pickAct(sheetViewState, latest().sheetView ?? startUi(sheetViewState), section, i)
+              setUi({ ...latest(), sheetView: r.ui })
+              if (r.act !== undefined) act({ type: "act", ...r.act, agent: sheetViewState.agent.split("@")[0]!, view: sheetViewState.agent })
             }}
             onClear={(section) => setUi({ ...latest(), sheetView: afterAction(latest().sheetView ?? startUi(sheetViewState), section) })}
           />}
