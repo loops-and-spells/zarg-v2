@@ -129,12 +129,15 @@ describe("zarg-core process", () => {
     )
     const proc = Bun.spawn([process.execPath, main, "--root", project, "--mode", "child"], { stdin: "pipe", stdout: "pipe", stderr: "pipe", env: { ...process.env, ZARG_CORE_STUB: stub } })
     await proc.stdout.getReader().read()
+    const client = makeClient(readInfo(project)!)
     mkdirSync(join(project, ".zarg", "graph", "nodes"), { recursive: true })
     writeFileSync(join(project, ".zarg/graph/nodes/ST-0001.json"), `${JSON.stringify({ id: "ST-0001", type: "gherkin/state", props: { text: "the home page is shown" }, edges: [] })}\n`)
     writeFileSync(
       join(project, ".zarg/graph/nodes/S-0001.json"),
       `${JSON.stringify({ id: "S-0001", type: "gherkin/scenario", props: { title: "Open home", when: "the user opens the app" }, edges: [{ type: "gherkin/arrives", to: "ST-0001" }, { type: "gherkin/then", to: "ST-0001" }] })}\n`,
     )
+    // The core starts paused: the graph writes queue the pass start; /resume flushes it.
+    await Effect.runPromise(client.resume())
     const until = Date.now() + 30_000
     while (git("git log -1 --format=%s") !== "feat: implement S-0001" && Date.now() < until) await Bun.sleep(200)
     proc.stdin.end()
@@ -173,6 +176,8 @@ describe("zarg-core process", () => {
     const [first, second] = await Promise.all([Effect.runPromise(client.reconcile()), Effect.runPromise(client.reconcile())])
     expect([first.on, second.on]).toEqual([true, true])
     expect((await Effect.runPromise(client.threads())).map((t) => t.id)).toEqual(["main", "plan", "implement"])
+    // The core starts paused: turnOn's pass start queues; /resume flushes it.
+    await Effect.runPromise(client.resume())
     const until = Date.now() + 30_000
     while (git("git log -1 --format=%s") !== "feat: implement S-0001" && Date.now() < until) await Bun.sleep(200)
     expect(git("git log -1 --format=%s")).toBe("feat: implement S-0001")

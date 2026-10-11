@@ -32,6 +32,10 @@ export interface ReconcileDeps {
   readonly onPassEnd?: () => void
   /** Landing waits on the operator's uncommitted edits: what to tell them (the implement thread says it too). */
   readonly onLandWait?: (text: string) => void
+  /** Whether creation notifies to pick up an interrupted pass now. The live core leaves that to the session gate: the notify is held until /resume. */
+  readonly notifyOnCreate?: boolean
+  /** Wraps the reconciler's graph-watch notify (in-process `notify()` calls stay direct). The live core holds it through the session gate: a graph write while paused queues the pass start for /resume. */
+  readonly notifyGate?: (notify: () => void) => void
 }
 
 /** What a pass says when it ends: what landed (or that nothing was built, its plans committed) and what needs the operator. */
@@ -130,15 +134,15 @@ export const makeReconcile = (deps: ReconcileDeps) =>
 
     let closing = false
     // Every outcome (a pass, a skip, an error), after the findings changed: the inbox follows them.
-    const reconciler = startReconciler({ repo: deps.repo, quietMs: deps.settings.quietMs, findings, execute, onResult: () => deps.onPassEnd?.() })
+    const reconciler = startReconciler({ repo: deps.repo, quietMs: deps.settings.quietMs, findings, execute, onResult: () => deps.onPassEnd?.(), ...(deps.notifyGate ? { notifyGate: deps.notifyGate } : {}) })
     yield* Effect.addFinalizer(() =>
       Effect.sync(() => {
         closing = true
         reconciler.close()
       }),
     )
-    // A pass interrupted by the last shutdown (or changes made while zarg was off) are picked up now.
-    reconciler.notify()
+    // A pass interrupted by the last shutdown (or changes made while zarg was off) are picked up now — unless the caller gates that notify itself (the live core holds it for /resume).
+    if (deps.notifyOnCreate !== false) reconciler.notify()
 
     /** Stop the running pass: its scenarios are cut short, nothing lands, its worktrees stay; the next graph change starts a new pass. */
     const stop = Effect.sync(() => {

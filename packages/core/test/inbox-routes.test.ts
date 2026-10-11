@@ -6,7 +6,7 @@ import { Effect, Layer } from "effect"
 import { HttpRouter } from "effect/unstable/http"
 import { makeLog } from "../src/log"
 import { makeInbox } from "../src/inbox"
-import { Actions, api, ArchiveControl, Heartbeat, InboxControl, Log, PluginCommands, Prompts, ReconcileControl, Threads, Token, YoloControl } from "../src/server"
+import { Actions, api, ArchiveControl, Heartbeat, InboxControl, Log, PluginCommands, Prompts, ReconcileControl, SessionControl, Threads, Token, YoloControl } from "../src/server"
 
 const handlers: Array<{ dispose: () => Promise<void> }> = []
 afterEach(() => Promise.all(handlers.splice(0).map((h) => h.dispose())))
@@ -30,6 +30,7 @@ const setup = async () => {
         Layer.succeed(Prompts, { answer: none, close: none } as never),
         Layer.succeed(ArchiveControl, { apply: none } as never),
         Layer.succeed(YoloControl, { set: (on: boolean) => Effect.succeed({ on }) } as never),
+        Layer.succeed(SessionControl, { resume: Effect.succeed(true) } as never),
       ]),
     ),
     { disableLogger: true },

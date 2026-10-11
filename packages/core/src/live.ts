@@ -1,12 +1,11 @@
 import { BunServices } from "@effect/platform-bun"
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { Cause, Effect, Layer, Schema, Scope as EffectScope, Semaphore, Stream } from "effect"
 import { LayoutSchema, Surface } from "@zarg/view"
 import { Decisions, layer as decisionsLayer } from "@zarg/decisions"
 import { GraphStore, layer as graphLayer } from "@zarg/graph"
 import { watchGraph } from "./graph-watch"
-import { type Bound } from "@zarg/kernel"
 import { Config, Env, layer as envLayer, Model, ModelError, redact, Secrets, type SensitiveValue } from "@zarg/model"
 import { makeGrants } from "@zarg/plugin/runtime"
 import { PluginHost } from "@zarg/plugin/server"
@@ -14,8 +13,9 @@ import { openrouter } from "@zarg/provider-openrouter"
 import { zargRouter } from "@zarg/provider-zarg-router"
 import { decisionsService, type Question, Rlm, settings } from "@zarg/rlm"
 import type { AgentHost, Thread } from "@zarg/agent-host"
-import { closeStale, makeActivity } from "./activity"
+import { closeStale } from "./activity"
 import { newWork } from "./agenda-wake"
+import { makeSessionGate } from "./session-gate"
 import { makeWarmup } from "./warmup"
 import { whenIdle } from "./when-idle"
 import { tags } from "@zarg/audit"
@@ -35,7 +35,7 @@ import { pluginAgents } from "./plugin-agents"
 import { forDriver, makeYolo, PluginControl, pluginHostLayer, trustedAgents, USER_DIR, vaultFrom, ZARG_ROOT } from "./plugins"
 import { STUB_MODEL, stubLayer } from "./stub"
 import { reasonOf, reconcileGate, type ReconcileSettings, rememberReconcile } from "./phases"
-import { checkoutProblem, commitGraph, gitRun, graphFiles, requestRedo } from "@zarg/reconcile"
+import { checkoutProblem, commitGraph, graphFiles, requestRedo } from "@zarg/reconcile"
 import { makePlanner } from "./planner"
 import { landedTopic, makeReconcile } from "./reconcile"
 import type { ReconcileAnswer } from "./server"
@@ -62,6 +62,12 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     let sensitive = yield* env.sensitive
     const rlmSettings = yield* settings(config.extra.rlm)
     const log = yield* makeLog(join(root, ".zarg", "threads"), (t) => redact(t, sensitive))
+    // @scenario S-0123
+    // The session gate: a core starts paused — nothing that can reach a model runs until /resume.
+    const announceSession = (s: { readonly paused: boolean; readonly reason?: string }) => log.append("main", E.custom("zarg.session", s))
+    const session = makeSessionGate({ announce: announceSession })
+    // Every core starts paused, stub ones too: the fast-tier e2e is the only proof of the pause behavior.
+    yield* announceSession({ paused: true })
     // Agents the last core left running are over: clients replaying the log must not show them as live.
     const stopped = yield* closeStale(log)
     // Agents a restart stopped leave the tree at once (restorable); finished ones after `[agents] ttl`.
@@ -103,8 +109,8 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
           ? Effect.ignore(host.invoke(t.from.plugin, "answered", { id: t.id, ...(t.key !== undefined ? { key: t.key } : {}), ...r }))
           : t.from.agent === "zarg"
             ? toZarg(t.key, (th) => th.answered(t, r))
-            : findingAnswered(t, r, (about) => Effect.sync(() => (reconcile?.findings.clearFor(about), reconcile?.notify()))).pipe(
-                Effect.andThen(untaggedAnswered(t, r, (items) => Effect.sync(() => (requestRedo(root, items), reconcile?.notify())))),
+            : findingAnswered(t, r, (about) => Effect.andThen(Effect.sync(() => reconcile?.findings.clearFor(about)), session.hold(Effect.sync(() => reconcile?.notify())))).pipe(
+                Effect.andThen(untaggedAnswered(t, r, (items) => Effect.andThen(Effect.sync(() => requestRedo(root, items)), session.hold(Effect.sync(() => reconcile?.notify()))))),
                 Effect.andThen(Effect.suspend(() => syncFindings)),
               ),
       replied: (t, text) => (t.from.plugin === "zarg" && t.from.agent === "zarg" ? toZarg(t.key, (th) => th.replied(t, text)) : Effect.void),
@@ -112,7 +118,6 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     // Panels, tiles and sheets plugins open; a new core starts with none (the last core's agents are over).
     const surfaces = makeSurfaces(log, "main")
     yield* surfaces.announce
-    const snapshot = store.snapshot.pipe(Effect.mapError((e) => ({ _tag: e._tag, message: e.message })))
 
     // Agents may read outside the repository (porting from another project) once the operator allows it.
     const agentGrants = yield* makeGrants({ file: join(USER_DIR, "grants.json"), project: root })
@@ -178,7 +183,15 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
           ),
         // @scenario S-0050
         onLandWait: (text) => void Effect.runFork(Effect.ignore(inbox.post({ plugin: "zarg" }, { kind: "report", key: "land-wait", title: text, why: "reconcile", about: [] }))),
-      }).pipe(Effect.provideService(EffectScope.Scope, scope))
+        // @scenario S-0123
+        // The pickup of an interrupted pass goes through the session gate: held while paused, run in FIFO order on /resume.
+        notifyOnCreate: false,
+        // A graph write while paused queues the pass start for /resume, in FIFO order.
+        notifyGate: (notify) => void Effect.runFork(session.hold(Effect.sync(notify))),
+      }).pipe(
+        Effect.provideService(EffectScope.Scope, scope),
+        Effect.tap((r) => session.hold(Effect.sync(() => r.notify()))),
+      )
     // The Planner Agent: Ready plans on the Backlog are applied to the graph, then reconcile implements them.
     const planner = makePlanner({
       invoke: (plugin, method, params) => host.invoke(plugin, method, params),
@@ -188,7 +201,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
       files: () => graphFiles(root),
       exists: (scenario) => Effect.map(store.snapshot, (s) => s.nodes.has(scenario)).pipe(Effect.orElseSucceed(() => true)),
       commit: (ids, message) => commitGraph(root, ids, message),
-      notify: () => reconcile?.notify(),
+      notify: () => void Effect.runFork(session.hold(Effect.sync(() => reconcile?.notify()))),
       reconcileOn: () => reconcile !== undefined,
       // Running plans, and Ready ones (the Planner keeps those a failed pass sent back).
       running: () =>
@@ -277,7 +290,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     const intentTick = whenIdle(zargShaping, Effect.suspend(() => (host.manifests.some((m) => m.name === "intent") ? Effect.ignore(host.invoke("intent", "tick", {})) : Effect.void)), 5_000)
     const graphWatch = watchGraph(join(root, ".zarg", "graph"), () => {
       graphChanged = Date.now()
-      void Effect.runFork(intentTick)
+      void Effect.runFork(session.hold(intentTick))
     })
     yield* Effect.addFinalizer(() => Effect.sync(() => graphWatch.close()))
     // The backlog's or rehearse's agenda changing wakes the Triage Agent (a stage's turn, a re-rehearse done).
@@ -285,13 +298,14 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     const syncPlugins = Effect.ignore(Effect.flatMap(host.agenda(), (items) => syncPluginTopics(inbox, items)))
     // zarg wakes for agenda items it has not seen: a dropped plan or an item settled is no work for it.
     const fresh = newWork()
-    wakeMain = Effect.ignore(Effect.flatMap(agenda(undefined), (items) => (fresh(items.map((i) => i.id)) ? main.wake : Effect.void)))
+    // The agenda wake queues while paused; /resume flushes it in enqueue order.
+    wakeMain = Effect.ignore(Effect.flatMap(agenda(undefined), (items) => (fresh(items.map((i) => i.id)) ? session.hold(main.wake) : Effect.void)))
     control.setAgendaChanged((plugin) => {
-      if (plugin === "host") return void Effect.runFork(syncPlugins)
-      Effect.runFork(wakeMain)
-      if (plugin === "backlog") Effect.runFork(planner.tick)
-      if (plugin === "backlog" || plugin === "rehearse") Effect.runFork(triageTick)
-      if (plugin === "backlog") Effect.runFork(intentTick)
+      if (plugin === "host") return void Effect.runFork(syncPlugins) // inbox topics only: no model
+      Effect.runFork(session.hold(wakeMain))
+      if (plugin === "backlog") Effect.runFork(session.hold(planner.tick))
+      if (plugin === "backlog" || plugin === "rehearse") Effect.runFork(session.hold(triageTick))
+      if (plugin === "backlog") Effect.runFork(session.hold(intentTick))
     })
     // Plugins' agents show in main's agents pane, each plugin in its own stream.
     // A plugin agent's view is one its manifest declares; a malformed one fails that agent's start.
@@ -334,7 +348,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     )
     // Plugins that lack only their load grant: asked about now that main can ask (YOLO loads them without asking).
     // Then the agents pick up where a restart left them: a Ready plan, a journey's stage halfway.
-    yield* Effect.forkDetach(Effect.andThen(loadPlugins, Effect.andThen(syncPlugins, Effect.andThen(planner.tick, Effect.andThen(planner.sweep, Effect.andThen(triageTick, intentTick))))))
+    yield* Effect.forkDetach(Effect.andThen(loadPlugins, Effect.andThen(syncPlugins, Effect.andThen(session.hold(planner.tick), Effect.andThen(session.hold(planner.sweep), Effect.andThen(session.hold(triageTick), session.hold(intentTick)))))))
     // First-run setup: providers, then the default model; it opens by itself while the driver has no working model.
     const ctx = yield* Effect.context<Env | import("effect").FileSystem.FileSystem | import("effect").Path.Path>()
     const secrets = yield* Effect.provide(Effect.gen(function* () { return yield* Secrets.Secrets }), Secrets.layer(USER_DIR).pipe(Layer.provide(Layer.succeedContext(ctx))))
@@ -356,19 +370,21 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
       model,
       agentEvents,
       secretsChanged: Effect.map(env.sensitive, (s) => void (sensitive = s)),
-      onDefault: Effect.suspend(() => warmNow),
+      paused: () => session.paused(),
+      onDefault: Effect.asVoid(Effect.suspend(() => warmNow)),
     })
     if (!opts.stub) yield* Effect.forkDetach(setup.openIfNeeded)
     // @scenario S-0037 S-0039
     // The driver's model warm before zarg's first turn (a cold one is started, shown as an agent); a pick warms the new one.
     const newWarmup = () => makeWarmup({ driver: () => config.roles.driver ?? config.roles.default, model, agentEvents, onFailed: (reason) => setup.failed(reason) })
     warmup = opts.stub ? undefined : newWarmup()
+    // /resume (and setup's own verification while the driver has no working model): warm first, then live.
+    // The gate's answer is the resume's result: false means the warm failed and the core stays paused.
     const warmNow = Effect.suspend(() => {
-      if (opts.stub) return Effect.void
+      if (opts.stub) return session.resume(Effect.void)
       warmup = newWarmup()
-      return Effect.asVoid(warmup.ensure)
+      return session.resume(warmup.ensure)
     })
-    if (warmup !== undefined) yield* Effect.forkDetach(warmup.ensure)
 
     // @scenario S-0058 @scenario S-0059
     /** `/reconcile`: turn plan and implement on for this session (the config's section and `enabled` are overridden). */
@@ -388,7 +404,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
         for (const t of reconcile.threads) threads.add(t)
       }
       if (reconcile === undefined) return { on: false, reason: "reconcile could not start" } satisfies ReconcileAnswer
-      reconcile.notify()
+      yield* session.hold(Effect.sync(() => reconcile?.notify()))
       return { on: true, pending: yield* reconcile.pending } satisfies ReconcileAnswer
     }).pipe(
       Effect.catchCause((cause) => Effect.succeed({ on: false, reason: reasonOf(Cause.squash(cause), sensitive) } satisfies ReconcileAnswer)),
@@ -413,7 +429,9 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
         const { question: _, ...rest } = talk
         try {
           views.set(agent, "talk", { ...rest, status: "idle" })
-        } catch {}
+        } catch {
+          // Best-effort: the agent may have finished between the read and the set; a stale question in its view is harmless.
+        }
       },
     })
     // A plugin's slash command calls its method with the words after it; its notice shows.
@@ -439,7 +457,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
           return { notice: change.delete !== undefined ? `deleted ${n}` : change.restore !== undefined ? `restored ${n}` : `archived ${n}` }
         }),
     }
-    return { log, threads, driver: roles.driver, turnOn, yolo, actions, commands, prompts, archive, inbox, setup }
+    return { log, threads, driver: roles.driver, turnOn, yolo, actions, commands, prompts, archive, inbox, setup, session: { resume: warmNow } }
   })
 
 /** The project's plugin host options from its environment and config (`[plugins.<name>]` tables). */

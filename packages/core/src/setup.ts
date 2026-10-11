@@ -53,6 +53,8 @@ export interface SetupDeps {
   readonly secretsChanged: Effect.Effect<void>
   /** A default model was picked: warm it before zarg's first turn. */
   readonly onDefault?: Effect.Effect<void>
+  /** True while the session gate holds (nothing that can reach a model runs until /resume). */
+  readonly paused?: () => boolean
 }
 
 /** Why a provider does not answer, in the operator's words. */
@@ -202,7 +204,10 @@ export const makeSetup = (d: SetupDeps) => {
         failure = undefined
         yield* render
         if (!(yield* needed)) d.agentEvents("core", { event: "close", surface: "setup", id: AGENT })
-        if (d.onDefault !== undefined) yield* Effect.forkDetach(d.onDefault)
+        // @scenario S-0126
+        // A pick while the session is paused warms only to verify the driver's first model (first-run setup);
+        // otherwise the pick waits for /resume.
+        if (d.onDefault !== undefined && (d.paused?.() !== true || (yield* needed))) yield* Effect.forkDetach(d.onDefault)
         return { notice: `default model: ${ref}${judge !== undefined ? ` · decisions: ${judge}` : ""}` }
       }
       return { notice: `setup has no action ${action}` }

@@ -18,6 +18,8 @@ export interface ReconcilerOptions {
   readonly execute: (payload: { graph: string; branch: string; base: string; attempt: number; redo?: string }) => Effect.Effect<PassResult, unknown>
   /** Called after each pass (for threads and logs). */
   readonly onResult?: (result: PassResult | { readonly status: "skipped"; readonly reason: string }) => void
+  /** Wraps the graph watch's notify (in-process `notify()` calls stay direct). The live core holds it through the session gate: a graph write while paused queues the pass start for /resume. Sync, forks its own effect. */
+  readonly notifyGate?: (notify: () => void) => void
 }
 
 /**
@@ -82,8 +84,9 @@ export const startReconciler = (opts: ReconcilerOptions) => {
   )
   const dir = join(opts.repo, GRAPH)
   mkdirSync(dir, { recursive: true })
+  const notify = opts.notifyGate ?? ((n: () => void) => n())
   // @scenario S-0020
-  const watcher = existsSync(dir) ? watch(dir, { recursive: true }, () => trigger.notify()) : undefined
+  const watcher = existsSync(dir) ? watch(dir, { recursive: true }, () => notify(trigger.notify)) : undefined
   return {
     notify: trigger.notify,
     busy: trigger.busy,

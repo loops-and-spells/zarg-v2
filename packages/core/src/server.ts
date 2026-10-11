@@ -71,6 +71,9 @@ export class ArchiveControl extends Context.Service<ArchiveControl, {
 /** YOLO on or off (`POST /yolo`): for every plugin, or one; answers whether any plugin is in YOLO now. */
 export class YoloControl extends Context.Service<YoloControl, { readonly set: (on: boolean, plugin?: string) => Effect.Effect<{ readonly on: boolean }> }>()("@zarg/core/YoloControl") {}
 
+/** The session gate: `/resume` warms the driver's model, then flushes what the pause held, in FIFO order. */
+export class SessionControl extends Context.Service<SessionControl, { readonly resume: Effect.Effect<boolean> }>()("@zarg/core/SessionControl") {}
+
 /** The bearer token every request must carry (from `.zarg/run/core.json`). */
 export class Token extends Context.Service<Token, string>()("@zarg/core/Token") {}
 
@@ -116,6 +119,7 @@ const routes = HttpRouter.addAll(
   Effect.gen(function* () {
     const threads = yield* Threads
     const control = yield* ReconcileControl
+    const sessionControl = yield* SessionControl
     const yolo = yield* YoloControl
     const actions = yield* Actions
     const commands = yield* PluginCommands
@@ -154,6 +158,7 @@ const routes = HttpRouter.addAll(
         Effect.map(HttpServerRequest.HttpServerRequest, (req) => sse(log.stream(Number(searchParam(req, "since") ?? 0)), heartbeat)),
       ),
       HttpRouter.route("POST", "/reconcile", Effect.map(control.turnOn, (answer) => HttpServerResponse.jsonUnsafe(answer))),
+      HttpRouter.route("POST", "/session/resume", Effect.map(sessionControl.resume, (resumed) => HttpServerResponse.jsonUnsafe({ resumed }))),
       HttpRouter.route(
         "POST",
         "/setup/open",
@@ -310,6 +315,8 @@ const routes = HttpRouter.addAll(
  *   GET  /stream?since=<seq>   every thread's events after seq, then live (SSE)
  *   GET  /threads              [{ id, focus, status }]
  *   POST /threads/:id/stop     stop the thread's current work
+ *   POST /reconcile            turn plan and implement on → { on, reason?, pending? }
+ *   POST /session/resume       warm the driver's model, flush what the pause held → { resumed }
  *   GET  /commands              slash commands plugins add
  *   POST /plugins/:name/commands/:cmd  { args } → { notice }
  *   POST /threads/:id/agents/:agent/actions/:action  { rows } → { notice }
