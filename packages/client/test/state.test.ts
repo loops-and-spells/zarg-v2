@@ -107,6 +107,17 @@ describe("reduce", () => {
   })
 })
 
+test("zarg.session folds the paused state (and its reason) into the thread", () => {
+  const started = fold([ev("CUSTOM", { name: "zarg.session", value: { paused: true } })])
+  expect(started.paused).toBe(true)
+  const failed = fold([ev("CUSTOM", { name: "zarg.session", value: { paused: true, reason: "glm did not start: 500" } })], started)
+  expect(failed.paused).toBe(true)
+  expect(failed.pausedReason).toBe("glm did not start: 500")
+  const live = fold([ev("CUSTOM", { name: "zarg.session", value: { paused: false } })], failed)
+  expect(live.paused).toBe(false)
+  expect(live.pausedReason).toBeUndefined()
+})
+
 test("an empty activity snapshot starts a fresh tree; a snapshot with nodes (a reconnect) does not", () => {
   const snap = (seq: number, rlms: object) => ({ type: "ACTIVITY_SNAPSHOT", threadId: "main", seq, messageId: "main-activity", activityType: "rlm", content: { rlms } }) as never
   const node = { id: "rlm-1", parent: null, preset: "driver", depth: 0, turns: 0, budget: 25, status: "running", decisions: [] }

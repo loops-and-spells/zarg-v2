@@ -103,6 +103,10 @@ export interface ThreadState {
   readonly trees: number
   /** YOLO: plugins use every scope they declare without asking (`/yolo`, `zarg --yolo`). */
   readonly yolo?: boolean
+  /** The session is paused: nothing that can reach a model runs until /resume. */
+  readonly paused?: boolean
+  /** Why it is paused (the model warm's failure); gone once it is not paused. */
+  readonly pausedReason?: string | undefined
   /** Each agent's view (zarg.view activities), by agent id. */
   readonly views?: Views
   /** The core's popovers (grants, plugins' popovers), in the order asked. */
@@ -180,7 +184,7 @@ export const reduce = (s: ThreadState, e: WireEvent): ThreadState => {
       return { ...rest, status: "running" }
     }
     case "RUN_FINISHED": {
-      const outcome = e.outcome as { type: string; interrupts?: ReadonlyArray<Record<string, any>> } | undefined
+      const outcome = e.outcome as { type: string; interrupts?: ReadonlyArray<Record<string, unknown>> } | undefined
       const i = outcome?.type === "interrupt" ? outcome.interrupts?.[0] : undefined
       const { pendingInquiry: _, ...rest } = t
       if (i === undefined) return { ...rest, status: "idle" }
@@ -221,6 +225,10 @@ export const reduce = (s: ThreadState, e: WireEvent): ThreadState => {
         for (const id of v.archive ?? []) archived[id] = { reason: String(v.reason ?? "archived"), at: Number(v.at ?? 0) }
         for (const id of v.restore ?? []) delete archived[id]
         return { ...t, archived, ...(v.delete !== undefined ? { deleted: [...new Set([...(t.deleted ?? []), ...v.delete])] } : {}) }
+      }
+      if (e.name === "zarg.session") {
+        const v = e.value as { paused?: unknown; reason?: unknown }
+        return { ...t, paused: v.paused === true, ...(v.paused === true && typeof v.reason === "string" ? { pausedReason: v.reason } : { pausedReason: undefined }) }
       }
       return e.name === "zarg.yolo" ? { ...t, yolo: (e.value as { on?: unknown } | undefined)?.on === true } : t
     }

@@ -93,7 +93,7 @@ export const makeClient = (info: Pick<CoreInfo, "socket" | "token">) => {
     /** /resume: warm the driver's model, then flush what the pause held; paused is false when the warm succeeded. */
     resume: () =>
       request("/resume", { method: "POST", body: "{}" }).pipe(
-        Effect.flatMap((res) => Effect.promise(() => res.json() as Promise<{ readonly paused: boolean }>)),
+        Effect.flatMap((res) => Effect.promise(() => res.json() as Promise<{ paused?: boolean }>)),
       ),
     /** Open the Setup view (\`/login\`: at the providers; \`/models\`: at the default model). */
     setup: (at: "providers" | "models", opts: { readonly ifNeeded?: boolean } = {}) =>

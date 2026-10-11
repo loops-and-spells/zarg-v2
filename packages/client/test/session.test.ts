@@ -3,12 +3,13 @@ import { type Cause, Effect, Queue, Stream } from "effect"
 import { type Client, CoreError, makeSession, type RunRequest, type WireEvent } from "../src"
 
 /** A client whose event stream the test feeds; each `stream()` call opens a new feed. */
-const fakeClient = (opts: { readonly refuseRuns?: boolean; readonly streamFails?: boolean; readonly reconcileResult?: { on: boolean; reason?: string; pending?: number }; readonly commands?: ReadonlyArray<{ plugin: string; cmd: string; desc: string; method: string; arg: unknown }> | (() => ReadonlyArray<{ plugin: string; cmd: string; desc: string; method: string; arg: unknown }>) } = {}) => {
+const fakeClient = (opts: { readonly refuseRuns?: boolean; readonly streamFails?: boolean; readonly resumeResult?: { paused: boolean }; readonly reconcileResult?: { on: boolean; reason?: string; pending?: number }; readonly commands?: ReadonlyArray<{ plugin: string; cmd: string; desc: string; method: string; arg: unknown }> | (() => ReadonlyArray<{ plugin: string; cmd: string; desc: string; method: string; arg: unknown }>) } = {}) => {
   const runs: Array<RunRequest> = []
   const streams: Array<{ since: number; queue: Queue.Queue<WireEvent, CoreError | Cause.Done> }> = []
   const stops: Array<string> = []
   const reconciles: Array<number> = []
   const yolos: Array<{ on: boolean; plugin?: string }> = []
+  const resumes: Array<number> = []
   const pluginRuns: Array<[string, string, ReadonlyArray<string>]> = []
   const setups: Array<string> = []
   const client = {
@@ -29,9 +30,10 @@ const fakeClient = (opts: { readonly refuseRuns?: boolean; readonly streamFails?
     stop: (id: string) => Effect.sync(() => void stops.push(id)),
     reconcile: () => Effect.sync(() => (reconciles.push(1), opts.reconcileResult ?? { on: true, pending: 2 })),
     yolo: (on: boolean, plugin?: string) => Effect.sync(() => (yolos.push({ on, ...(plugin !== undefined ? { plugin } : {}) }), { on })),
+    resume: () => Effect.sync(() => (resumes.push(1), opts.resumeResult ?? { paused: false })),
   } as unknown as Client
   const push = (e: WireEvent) => Effect.runSync(Queue.offer(streams.at(-1)!.queue, e))
-  return { client, runs, streams, stops, reconciles, yolos, push, pluginRuns, setups }
+  return { client, runs, streams, stops, reconciles, yolos, resumes, push, pluginRuns, setups }
 }
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms))
 const inquiry = { id: "inq-1", reason: "inquiry", message: "Which?", metadata: { options: [{ id: "a", label: "A" }, { id: "b", label: "B" }], allowOther: true } }
@@ -163,6 +165,40 @@ describe("/yolo", () => {
     expect(f.yolos).toEqual([{ on: true }, { on: false, plugin: "tracker" }, { on: true }])
     session.close()
   })
+})
+
+describe("/resume", () => {
+  test("a resumed warm says zarg takes its turns; a warm that failed keeps the retry hint", async () => {
+    const f = fakeClient()
+    const s = makeSession({ client: f.client, threadId: "main" })
+    s.command("/resume")
+    await tick()
+    expect(f.resumes).toEqual([1])
+    expect(s.state().notice).toBe("zarg is resumed: warming the default model, then it takes its turns")
+    const stuck = fakeClient({ resumeResult: { paused: true } })
+    const s2 = makeSession({ client: stuck.client, threadId: "main" })
+    s2.command("/resume")
+    await tick()
+    expect(s2.state().notice).toBe("zarg stays paused: the model did not start — /models to pick another, then /resume again")
+    s.close()
+    s2.close()
+  })
+})
+
+test("a message while the session is paused is refused: nothing posts, the notice points at /resume", async () => {
+  const f = fakeClient()
+  const s = makeSession({ client: f.client, threadId: "main" })
+  s.start()
+  await tick()
+  const before = f.runs.length
+  f.push({ type: "CUSTOM", threadId: "main", seq: 1, name: "zarg.session", value: { paused: true } } as never)
+  await tick()
+  expect(s.state().thread.paused).toBe(true)
+  s.send("hello")
+  await tick()
+  expect(f.runs.length).toBe(before)
+  expect(s.state().notice).toBe("zarg is paused — /resume to start")
+  s.close()
 })
 
 test("a plugin's slash command runs through the core and shows its notice", async () => {

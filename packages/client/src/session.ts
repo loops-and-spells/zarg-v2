@@ -4,7 +4,7 @@ import type { Answer } from "./events"
 import { initial, reduce, type ThreadState } from "./state"
 
 /** Commands the session handles itself. */
-const BUILT_IN = new Set(["/reconcile", "/yolo"])
+const BUILT_IN = new Set(["/reconcile", "/yolo", "/resume"])
 
 export interface SessionState {
   readonly thread: ThreadState
@@ -102,9 +102,10 @@ export const makeSession = (opts: { readonly client: Client; readonly threadId: 
       opts.client.commands().pipe(
         Effect.map((c) => {
           const next = c.filter((x) => !BUILT_IN.has(x.cmd))
-          if (JSON.stringify(next) === JSON.stringify(pluginCommands)) return
+          if (JSON.stringify(next) === JSON.stringify(pluginCommands)) return undefined
           pluginCommands = next
           set({ ...state })
+          return undefined
         }),
         Effect.ignore,
       ),
@@ -141,8 +142,14 @@ export const makeSession = (opts: { readonly client: Client; readonly threadId: 
       const pending = state.thread.pendingInquiry
       if (pending !== undefined) post({ answer: { interruptId: pending.id, answer } })
     },
+    // @scenario S-0125
     send: (text) => {
-      if (text.trim().length > 0) post({ message: text })
+      if (text.trim().length === 0) return
+      if (state.thread.paused === true) {
+        set({ ...state, notice: "zarg is paused — /resume to start" })
+        return
+      }
+      post({ message: text })
     },
     command: (text) => {
       const [name = "", ...args] = text.trim().split(/\s+/)
@@ -169,6 +176,17 @@ export const makeSession = (opts: { readonly client: Client; readonly threadId: 
         fork(
           opts.client.setup(name === "/login" ? "providers" : "models").pipe(
             Effect.map(() => (name === "/login" ? "Setup: log in to a provider" : "Setup: pick the default model")),
+            Effect.catch((e) => Effect.succeed(e.message)),
+            Effect.flatMap((notice) => Effect.sync(() => set({ ...state, notice }))),
+          ),
+        )
+        return
+      }
+      // @scenario S-0124
+      if (name === "/resume") {
+        fork(
+          opts.client.resume().pipe(
+            Effect.map((r) => (r.paused === true ? "zarg stays paused: the model did not start — /models to pick another, then /resume again" : "zarg is resumed: warming the default model, then it takes its turns")),
             Effect.catch((e) => Effect.succeed(e.message)),
             Effect.flatMap((notice) => Effect.sync(() => set({ ...state, notice }))),
           ),
