@@ -451,6 +451,25 @@ export const pickRow = (view: ViewState, ui: ViewUi, sectionId: string, index: n
   const { header: _h, menu: _m, ...off } = at
   return { ...off, rows: { ...at.rows, [c.path]: index } }
 }
+/** @scenario S-0127 A click or tap on a plain row: the cursor moves there and, when the table declares a default
+ * row action, it runs through `pressAction` (an `input` action opens its input first; choices drop down).
+ * No default action — or a selectable, toggle or read-only row — means the click only selects, as `pickRow` does. */
+export const pickAct = (view: ViewState, ui: ViewUi, sectionId: string, index: number, platform = "terminal"): { readonly ui: ViewUi; readonly act?: Act } => {
+  const moved = pickRow(view, ui, sectionId, index)
+  const c = leafOf(view, moved, sectionId)
+  if (c === undefined || c.leaf.kind !== "table" || c.leaf.toggle === true || c.leaf.selectable === true) return { ui: moved }
+  const all = shownRows(view, moved, c.path)
+  const row = all[index]
+  if (row !== undefined && readOnlyRow(row)) return { ui: moved }
+  const a = enabledActions(view, c.path).find((x) => x.default === true && x.on !== "none")
+  if (a === undefined) return { ui: moved }
+  const sel = (moved.selected[c.path] ?? []).filter((id) => all.some((r) => r.id === id))
+  const rows = a.on === "row" ? (row !== undefined ? [row.id] : []) : sel.length > 0 ? sel : row !== undefined ? [row.id] : []
+  if (rows.length === 0) return { ui: moved }
+  const r = pressAction(view, moved, c.path, a.id, rows)
+  return r
+}
+
 /** A click or tap on a row's mark: the cursor moves there and a selectable row toggles. */
 export const pickMark = (view: ViewState, ui: ViewUi, sectionId: string, index: number): ViewUi => {
   const moved = pickRow(view, ui, sectionId, index)

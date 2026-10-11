@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { actionFor, pasteText, pressAction, applyMenu, closeMenu, defineView, focusNext, initialViewUi, layoutOf, menuEntries, menuMove, moveColumn, moveRow, nextTab, cursorRow, filterOf, followedText, searchCount, setSearch, pickTab, menuAdjust, menuQuery, openMenu, ordered, pickHeader, pickMark, pickRow, shownRows, startUi, toggleSelect, type ViewState, type ViewUi } from "../src"
+import { actionFor, pasteText, pressAction, applyMenu, closeMenu, defineView, focusNext, initialViewUi, layoutOf, menuEntries, menuMove, moveColumn, moveRow, nextTab, cursorRow, filterOf, followedText, searchCount, setSearch, pickTab, menuAdjust, menuQuery, openMenu, ordered, pickHeader, pickMark, pickAct, pickRow, shownRows, startUi, toggleSelect, type ViewState, type ViewUi } from "../src"
 
 const layout = layoutOf(
   defineView("tester", {
@@ -77,6 +77,38 @@ describe("view behaviour", () => {
     expect(ui.selected["review.findings"]).toEqual(["R-2"])
     ui = pickMark(view, ui, "review", 1)
     expect(ui.selected["review.findings"]).toEqual([])
+  })
+})
+
+// @scenario S-0127
+describe("pickAct", () => {
+  test("a click on a plain row of a table with a default row action runs it (rows from the clicked row)", () => {
+    const layout = layoutOf(defineView("t", { models: { kind: "table", role: "primary", columns: [{ id: "name", label: "name" }], actions: [{ id: "use", label: "Use", key: "u", on: "row", default: true }] } }))
+    const view = { agent: "t", layout, data: { models: { rows: [{ id: "p:one", cells: {} }, { id: "p:two", cells: {} }] } } } as ViewState
+    const r = pickAct(view, startUi(view), "models", 1)
+    expect(r.act).toEqual({ section: "models", action: "use", rows: ["p:two"] })
+    expect(r.ui.rows["models"]).toBe(1)
+  })
+
+  test("a click on a row of a table without a default action only selects", () => {
+    const r = pickAct(view, startUi(view), "review", 1)
+    expect(r.act).toBeUndefined()
+    expect(r.ui.rows["review.findings"]).toBe(1)
+  })
+
+  test("a click on a read-only row of a table with a default action only selects", () => {
+    const layout = layoutOf(defineView("t", { log: { kind: "table", role: "primary", columns: [{ id: "name", label: "name" }], actions: [{ id: "use", label: "Use", key: "u", on: "row", default: true }] } }))
+    const view = { agent: "t", layout, data: { log: { rows: [{ id: "a", cells: {}, readonly: true }, { id: "b", cells: {} }] } } } as ViewState
+    const r = pickAct(view, startUi(view), "log", 0)
+    expect(r.act).toBeUndefined()
+    expect(r.ui.rows["log"]).toBe(0)
+  })
+
+  test("a click never fires an action for a selectable or toggle table, even with a default action", () => {
+    const sel = layoutOf(defineView("s", { rows: { kind: "table", role: "primary", columns: [], selectable: true, actions: [{ id: "use", label: "Use", key: "u", on: "row", default: true }] } }))
+    expect(pickAct({ agent: "s", layout: sel, data: { rows: { rows: [{ id: "a", cells: {} }] } } } as ViewState, initialViewUi, "rows", 0).act).toBeUndefined()
+    const tog = layoutOf(defineView("g", { rows: { kind: "table", role: "primary", columns: [], toggle: true, actions: [{ id: "use", label: "Use", key: "u", on: "row", default: true }] } }))
+    expect(pickAct({ agent: "g", layout: tog, data: { rows: { rows: [{ id: "a", cells: {} }] } } } as ViewState, initialViewUi, "rows", 0).act).toBeUndefined()
   })
 })
 
