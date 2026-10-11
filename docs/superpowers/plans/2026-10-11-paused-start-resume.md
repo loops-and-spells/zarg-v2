@@ -153,6 +153,7 @@ git commit -m "core: the session gate — starts paused, holds automatic trigger
 **Files:**
 
 - Modify: `packages/core/src/live.ts` (wake/tick sites around lines 285–330, warmup wiring at 363–371, the startup chain at ~376, setup deps at ~340)
+- Modify: `packages/core/src/setup.ts` (the `default` action, ~line 214)
 - Test: existing suite stays green; behavior is proven by Task 10's e2e.
 
 **Interfaces:**
@@ -265,33 +266,21 @@ Pass it in live.ts where setup is built:
 paused: () => session.paused(),
 ```
 
-- [ ] **Step 5: Refuse runs while paused at the API**
-
-In `packages/core/src/server.ts`'s `POST /runs` route, before `thread.run`, guard so a direct API caller gets a clear error instead of a hung turn:
-
-```ts
-// @scenario S-0125
-const sessionGate = yield* Effect.serviceOption(SessionControl)
-if (sessionGate._tag === "Some" && message !== undefined && (yield* sessionGate.value.isPaused)) return error(409, "zarg is paused — POST /resume first")
-```
-
-Task 3 defines `SessionControl` with `resume` and `isPaused` (an `Effect.Effect<boolean>`). A run with only a `resume` payload (no message) still proceeds so a parked zarg can be woken after resume.
-
-- [ ] **Step 6: Expose the session on the core's return value**
+- [ ] **Step 5: Expose the session on the core's return value**
 
 ```ts
 return { log, threads, driver: roles.driver, turnOn, yolo, actions, commands, prompts, archive, inbox, setup, session: { resume: warmNow } }
 ```
 
-- [ ] **Step 7: Run the core tests**
+- [ ] **Step 6: Run the core tests**
 
 Run: `mise //packages/core:test`
 Expected: PASS (no regressions; warmup.test.ts still passes — `makeWarmup` itself is unchanged)
 
-- [ ] **Step 8: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add packages/core/src/live.ts packages/core/src/setup.ts packages/core/src/server.ts
+git add packages/core/src/live.ts packages/core/src/setup.ts
 git commit -m "core: route automatic triggers through the session gate; warmup runs on /resume"
 ```
 
@@ -301,13 +290,13 @@ git commit -m "core: route automatic triggers through the session gate; warmup r
 
 **Files:**
 
-- Modify: `packages/core/src/server.ts` (Context services at lines 10–75, routes after `/setup/open` at line ~177)
+- Modify: `packages/core/src/server.ts` (Context services at lines 10–75, routes after `/setup/open` at line ~177; the `POST /runs` guard)
 - Modify: `packages/core/src/main.ts:50` (the Layer.succeed list)
 
 **Interfaces:**
 
 - Consumes: `session: { resume: Effect.Effect<boolean> }` from Task 2.
-- Produces: `SessionControl` service `{ readonly resume: Effect.Effect<boolean>; readonly isPaused: Effect.Effect<boolean> }` — Task 2's `/runs` guard consumes `isPaused`; the client's `resume()` (Task 4) consumes the route.
+- Produces: `SessionControl` service `{ readonly resume: Effect.Effect<boolean>; readonly isPaused: Effect.Effect<boolean> }` — the `/runs` guard in this task consumes `isPaused`; the client's `resume()` (Task 4) consumes the route.
 
 - [ ] **Step 1: Declare the service**
 
@@ -334,28 +323,36 @@ HttpRouter.route(
 ),
 ```
 
-- [ ] **Step 3: Provide it**
+- [ ] **Step 3: Refuse runs while paused at the API**
 
-In `main.ts:50` add to the `Layer.succeed` list:
+In the `POST /runs` route, before `thread.run`, guard so a direct API caller gets a clear error instead of a hung turn (a run with only a `resume` payload, no message, still proceeds so a parked zarg can be woken after resume):
 
 ```ts
-Layer.succeed(SessionControl, { resume: core.session.resume, isPaused: Effect.suspend(() => Effect.succeed(!resumedFlag())) })
+// @scenario S-0125
+const sessionGate = yield* Effect.serviceOption(SessionControl)
+if (sessionGate._tag === "Some" && message !== undefined && (yield* sessionGate.value.isPaused)) return error(409, "zarg is paused — POST /resume first")
 ```
 
-Because the gate's paused state is mutable, expose the check directly from live.ts instead: make `session: { resume: warmNow, isPaused: Effect.suspend(() => Effect.succeed(session.paused() === false ? false : true)) }` — simpler and exact: `isPaused: Effect.sync(() => session.paused())`. Adjust the return in live.ts:
+- [ ] **Step 4: Provide it**
+
+In `main.ts:50` add to the `Layer.succeed` list. Because the gate's paused state is mutable, live.ts exposes the check directly — adjust the return from Task 2 Step 5 to:
 
 ```ts
 session: { resume: warmNow, isPaused: Effect.sync(() => session.paused()) }
 ```
 
-and `Layer.succeed(SessionControl, { resume: core.session.resume, isPaused: core.session.isPaused })`.
+and in main.ts:
 
-- [ ] **Step 4: Run the core tests and the boundary test of client**
+```ts
+Layer.succeed(SessionControl, { resume: core.session.resume, isPaused: core.session.isPaused })
+```
+
+- [ ] **Step 5: Run the core tests and the boundary test of client**
 
 Run: `mise //packages/core:test && mise //packages/client:test`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add packages/core/src/server.ts packages/core/src/main.ts packages/core/src/live.ts
