@@ -37,6 +37,20 @@ session deliberately.
   resume — the gate is hard (scenario S-0125).
 - Stub cores (`ZARG_CORE_STUB`) are unaffected.
 
+## Setup sheet: clicking acts, and the sheet says how (S-0127, S-0128)
+
+The operator could not set a model: a click on a table row only moves the selection, the working path (⏎ on the
+row, or the "Use as default" button below the fold of a 16-model list) is undiscoverable, and the sheet says nothing
+about how to act.
+
+- A click on a plain selection table's row runs that row's **default action** through the same `pressAction` path —
+  so an action with `input` opens its input first, and one with choices drops them down — but only when the table
+  declares a default row action at all. Read-only rows keep reporting, toggle rows keep flipping, ticked rows keep
+  marking; no default action means the click only selects, as today.
+- Actions that are destructive stay non-default ("Clear", backlog "Drop"), so a click can never fire them.
+- Every section of the setup sheet shows a hint line with its actions and keys ("⏎ on a row uses it as default ·
+  type to search"), and a table's action buttons render where they cannot fall below the fold of its rows.
+
 ## Out of scope
 
 - A `--resume` flag for headless cores (a headless start is paused until a client resumes it).
@@ -57,6 +71,10 @@ session deliberately.
 - `packages/client/src/client.ts` — `resume()`.
 - `packages/client/src/session.ts` — `/resume` built-in (beside `/login`, `/models`).
 - `packages/client/src/state.ts` — fold `zarg.session` into session state.
+- `packages/view/src/behaviour.ts` — row-click resolution: a plain selection table's click resolves to its default
+  row action when one exists (still `undefined` — pure selection — when it does not).
+- `packages/view-tui/src/app.tsx` — dispatch the resolved action from `onPick`.
+- `packages/view-tui/src/sections.tsx` — per-section hint lines; table action buttons kept above the fold.
 - `packages/view-tui/src/commands.ts` — `/resume` command entry.
 - `packages/view-tui/src/view.ts` (or layers) — paused banner; refuse plain messages while paused, keep the draft.
 
@@ -70,6 +88,9 @@ line-preserving. Not part of the repo.
 - Core unit tests: the gate holds everything while paused; FIFO flush order (reconcile wake cannot precede the
   startup `main.wake`); warm failure keeps the core paused with the queue intact.
 - Client reducer test for `zarg.session`; view-tui banner rendering and refused-message test.
+- View behaviour tests: click on a table with a default row action resolves to that action (with `input` opening the
+  input first); tables without one, read-only, toggle and ticked rows keep their behavior; destructive actions never
+  resolve from a click. Sections render their hint lines.
 - J-0002 e2e gains a paused-start proof (fast tier). S-0037/S-0039 proofs may go stale from the warmup change;
   re-run their journeys via `mise run e2e`.
 

@@ -1,0 +1,27 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "ST-0033",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0145",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    }
+  ],
+  "id": "S-0127",
+  "props": {
+    "planned": true,
+    "title": "Operator clicks a model row to pick it",
+    "when": "the operator clicks a model row"
+  },
+  "type": "gherkin/scenario"
+}

@@ -1,0 +1,8 @@
+{
+  "edges": [],
+  "id": "ST-0145",
+  "props": {
+    "text": "the clicked row runs its default action"
+  },
+  "type": "gherkin/state"
+}
