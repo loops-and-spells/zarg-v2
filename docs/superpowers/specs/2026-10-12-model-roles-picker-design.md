@@ -19,9 +19,9 @@ config), and the only working path (⏎ on a row) was undiscoverable. The click-
 - ⏎/click on a role opens the model list scoped to that role; esc returns to the roles. A model
   without tool calls is refused for either role (S-0036's contract, both roles).
 - **✓ Save these roles** is enabled only when both roles are picked. It writes `roles.default` and
-  `roles.decision` at once, warms the default (post-resume; a pick while paused says it waits for
-  `/resume`), and closes the sheet — the only gesture that closes it. Esc anywhere before the save
-  changes nothing.
+  `roles.decision` at once, warms the default — immediately when the session is live, deferred while
+  paused (S-0126: the pick says it waits for `/resume`) — and closes the sheet — the only gesture that
+  closes it. Esc anywhere before the save changes nothing.
 - Existing behavior kept: models listed from every answering provider (ST-0033), search, click-acts.
 
 ## The vanish fix
