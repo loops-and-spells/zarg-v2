@@ -1,13 +1,13 @@
 {
   "scenario": "S-0017",
   "version": "a38f67b89edf",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "c3c0f567",
+  "run": "e2e-2026-10-12T03-26-27.419Z",
   "journey": "J-0001",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:00:30.871Z",
-  "ms": 258,
+  "at": "2026-10-12T03:26:48.576Z",
+  "ms": 273,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,14 +32,14 @@
       "caption": "the step as it played",
       "path": "media/S-0017/4-step.cast",
       "meta": {
-        "startAt": 18.7
+        "startAt": 20.2
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/agent-zarg/src/driver.ts": "85db6a5d1cb3875b3e7b6ca05bd196b9a4da927d",
-    "packages/agent-zarg/test/driver.test.ts": "34ed51f948202e919790d9b7c9eb350e8895c388",
-    "packages/e2e/journeys/J-0001.test.ts": "5ee1d99de53f0e73f4ab81e9335bc13ad211119b"
+    "packages/agent-zarg/src/driver.ts": "s:708c84dea344115834738fecc9f54ac11022dda5",
+    "packages/agent-zarg/test/driver.test.ts": "s:82ad8b9a9c12739f4e7602e8d837200a97390328",
+    "packages/e2e/journeys/J-0001.test.ts": "s:41562e2cf9d59a324fdcc874a5a6ce596a0419e4"
   }
 }

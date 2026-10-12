@@ -1,13 +1,13 @@
 {
   "scenario": "S-0108",
   "version": "54504fb8b42e",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "c3c0f567",
+  "run": "e2e-2026-10-12T03-40-00.094Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:03:44.610Z",
-  "ms": 2011,
+  "at": "2026-10-12T03:40:14.080Z",
+  "ms": 2008,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,15 +32,15 @@
       "caption": "the step as it played",
       "path": "media/S-0108/4-step.cast",
       "meta": {
-        "startAt": 7.5
+        "startAt": 10.4
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/plugin-backlog/src/index.ts": "e08763a3bee69a7c63349ad543548e6b200e2b58",
-    "packages/plugin-backlog/src/stages.ts": "ee838369aa272a7f192c546b348287ea693c252b",
-    "packages/plugin-backlog/test/plugin.test.ts": "4dd05cd9834ded975d756d128b20cf58efa1efd3",
-    "packages/plugin-backlog/test/stages.test.ts": "23193b0696d04132cdc31ae67f1282231872c3ed"
+    "packages/plugin-backlog/src/index.ts": "s:237db16b0ff9a8d8f095d3d571f50e725cc59049",
+    "packages/plugin-backlog/src/stages.ts": "s:09a7478f97a4f6dada85e9975188d61a4fb0692b",
+    "packages/plugin-backlog/test/plugin.test.ts": "s:9a047c422b78138b0585d504ab11892a7df83226",
+    "packages/plugin-backlog/test/stages.test.ts": "s:227ee38eff8b7bd3391986b60802247abb655d7c"
   }
 }

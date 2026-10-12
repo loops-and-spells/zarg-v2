@@ -1,10 +1,10 @@
 bun test v1.4.2 (744846f84)
 
 test/chores.test.ts:
-(pass) a chore is assigned [0.07ms]
-(pass) a chore leaves every list [0.10ms]
+(pass) a chore is assigned [0.08ms]
+(pass) a chore is removed [0.12ms]
 
  2 pass
  0 fail
- 3 expect() calls
-Ran 2 tests across 1 file. [10.00ms]
+ 4 expect() calls
+Ran 2 tests across 1 file. [7.00ms]

@@ -1,13 +1,13 @@
 {
   "scenario": "S-0020",
   "version": "145a67e9e54a",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-23-54.198Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:29:45.018Z",
-  "ms": 56320,
+  "at": "2026-10-12T04:24:22.707Z",
+  "ms": 4393,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,13 +32,13 @@
       "caption": "the step as it played",
       "path": "media/S-0020/4-step.cast",
       "meta": {
-        "startAt": 548.1
+        "startAt": 12.9
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/reconcile/src/reconciler.ts": "b:0f14388fc674b79316d7021a8630b3580abe02f9",
-    "packages/reconcile/test/trigger.test.ts": "b:fa58aee8d2a438b036c1816fd5caed1ef638c265"
+    "packages/reconcile/src/reconciler.ts": "s:71216f2f67ecab5e0f1dbeed3665547f5ebd32e1",
+    "packages/reconcile/test/trigger.test.ts": "s:64dd0141969281ce359dd7d4c0213c848a4d69bd"
   }
 }

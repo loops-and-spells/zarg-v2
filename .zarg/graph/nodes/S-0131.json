@@ -1,0 +1,31 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "ST-0145",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0037",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0038",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    }
+  ],
+  "id": "S-0131",
+  "props": {
+    "planned": true,
+    "title": "Operator resumes after a clicked pick",
+    "when": "the operator runs /resume"
+  },
+  "type": "gherkin/scenario"
+}

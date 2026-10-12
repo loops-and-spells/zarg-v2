@@ -1,13 +1,13 @@
 {
   "scenario": "S-0060",
   "version": "e47c5ba61aab",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:00:59.648Z",
-  "ms": 422,
+  "at": "2026-10-12T04:27:56.283Z",
+  "ms": 439,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,8 +38,8 @@
   ],
   "failure": null,
   "code": {
-    "packages/cli/src/commands.ts": "75bcf3f9f03e54ee419a833218aa4e72cce045bb",
-    "packages/plugin/src/server/install.ts": "2245666f3f335b637d348b6652c36150479bad53",
-    "packages/plugin/test/install.test.ts": "f2331b1a6ce7e4e00431a715ecdb2830d1e2cc09"
+    "packages/cli/src/commands.ts": "s:f431d6feaa44197ecf5001a0a01bfe2b8950d1a4",
+    "packages/plugin/src/server/install.ts": "s:e0ac4d06831cf87623d78790cf42fd94149385e1",
+    "packages/plugin/test/install.test.ts": "s:6543f5732203199fe7cc1a551e7375f39bc1be94"
   }
 }

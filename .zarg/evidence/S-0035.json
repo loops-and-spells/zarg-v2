@@ -1,13 +1,13 @@
 {
   "scenario": "S-0035",
   "version": "8528c392b00c",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:00:44.332Z",
-  "ms": 306,
+  "at": "2026-10-12T04:27:40.917Z",
+  "ms": 307,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,15 +32,15 @@
       "caption": "the step as it played",
       "path": "media/S-0035/4-step.cast",
       "meta": {
-        "startAt": 11.2
+        "startAt": 10.6
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/setup.ts": "c3bc9691d4ea53ca74dcd5108bfad7fbca63ec6b",
-    "packages/core/test/setup.test.ts": "fcfa91e0878b9fc9af0c85df72fe38941031b35b",
-    "packages/model/src/config.ts": "b459390de51e8d262f6d3fed0169a5c39f2fffcd",
-    "packages/model/test/config.test.ts": "612f2f26fe335db7b2dffc4996be849a9bfa8e1e"
+    "packages/core/src/setup.ts": "s:7fa56ae48579ec6e42b451c88fe2348b79730e7b",
+    "packages/core/test/setup.test.ts": "s:03b52a6e97929c6fd2a98515dcf4cad061d7703f",
+    "packages/model/src/config.ts": "s:342dd5d118747708521a3bccf21628d2e25e8e53",
+    "packages/model/test/config.test.ts": "s:0cc9f7578bc56a22b5c308d2ac2951770115afa5"
   }
 }

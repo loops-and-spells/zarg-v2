@@ -1,13 +1,13 @@
 {
   "scenario": "S-0061",
   "version": "4f05d32ad097",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:01:05.463Z",
-  "ms": 5814,
+  "at": "2026-10-12T04:28:02.503Z",
+  "ms": 6219,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,8 +38,8 @@
   ],
   "failure": null,
   "code": {
-    "packages/cli/src/commands.ts": "75bcf3f9f03e54ee419a833218aa4e72cce045bb",
-    "packages/plugin/src/server/host.ts": "653396600df024767ef7220d857ee100f0f4cf3d",
-    "packages/plugin/test/load-waiting.test.ts": "a244a36acf732e1a5e5044928c83a6b94efc8986"
+    "packages/cli/src/commands.ts": "s:cca73f1a622af5f302f8c5a4cc0e59ccacab49ef",
+    "packages/plugin/src/server/host.ts": "s:a27773a96386a39925a4efdfc84c03adadde0b6e",
+    "packages/plugin/test/load-waiting.test.ts": "s:dfe825eaec826cbf540ffc7bd138d31488a4c532"
   }
 }

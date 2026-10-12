@@ -19,7 +19,6 @@
   ],
   "id": "S-0127",
   "props": {
-    "planned": true,
     "title": "Operator clicks a model row to pick it",
     "when": "the operator clicks a model row"
   },

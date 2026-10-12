@@ -23,7 +23,6 @@
   ],
   "id": "S-0124",
   "props": {
-    "planned": true,
     "title": "Operator resumes zarg",
     "when": "the operator runs /resume"
   },

@@ -1,13 +1,13 @@
 {
   "scenario": "S-0091",
   "version": "5cba89ec1d55",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:00:46.970Z",
-  "ms": 815,
+  "at": "2026-10-12T04:27:43.575Z",
+  "ms": 840,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -30,9 +30,9 @@
   ],
   "failure": null,
   "code": {
-    "packages/cli/src/tui/run.tsx": "665433887f0ebdd3acf1447ee660ff0d8ac53c5e",
-    "packages/cli/test/tui.e2e.test.tsx": "b33576878f653613345cb7289ff6097f9096bf03",
-    "packages/client/src/connect.ts": "fed3357d855a62eb789ecee0bd38b9e25c6668fd",
-    "packages/client/test/connect.test.ts": "63ea61e76fdba70d651aeebaa54f677b3ff6d80b"
+    "packages/cli/src/tui/run.tsx": "s:b3da8a20fc336c71a2db080f511ecd4b1012c0f0",
+    "packages/cli/test/tui.e2e.test.tsx": "s:ba289c60f52848c95dc76aa630764d9b46bb4da9",
+    "packages/client/src/connect.ts": "s:6eadcf53070043b67a6853c30a01a79738b6c9e7",
+    "packages/client/test/connect.test.ts": "s:9739ef190e5b6ef2d8a021165938b37359ad5008"
   }
 }

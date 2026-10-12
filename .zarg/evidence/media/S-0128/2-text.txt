@@ -1,0 +1,40 @@
+                       │  inbox   0 open                                                                                
+ ◆ zarg                │  Nothing needs you.                                                                            
+   project · main      │                                                                                                
+                       │                                                                                                
+ VIEWS               3 │                                                                                                
+▍ ▤ Inbox              │                                                                                                
+  ▤ Journeys           │                                                                                                
+  ▤ Intents            │                                                                                                
+                       │                                                                                                
+ AGENTS              2 │                                                                                                
+  ● zarg           0/0 │                                                                                                
+  ⠴ setup          0/1 │                                                                                                
+                       │                                                                                                
+                       │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
+                       │     setup  setup   esc closes                                                                  
+                       │     1 provider ready · default: zarg-router:e2e-glm                                            
+                       │                                                                                                
+                       │     Providers                                                             ⏎ on a row log i     
+                       │      ▐ Log in ▌                                                                                
+                       │      provider     state                                                                        
+                       │     ▍zarg-router  ✓ reachable · 1 model                                                        
+                       │      openrouter   ◇ not set up                                                                 
+                       │                                                                                                
+                       │     ┃ zarg-router  state ✓ reachable · 1 model                                                 
+                       │                                                                                                
+                       │     Log in                                           ⏎ on a row set · space marks · d clea     
+                       │      ▐ Set ▌  ▐ Clear  d ▌  ▐ Check and save  c ▌                                              
+                       │      nothing yet                                                                               
+                       │                                                                                                
+                       │                                                                                                
+                       │     Default model                                ⏎ on a row use as default · type to searc     
+                       │      ▐ Use as default ▌                                                                        
+                       │      ⌕ search                                                                                  
+                       │      model                                                                                     
+                       │      zarg-router:e2e-glm  32k                                                                  
+                       │                                                                                                
+                       │                                                                                                
+                       │ · Setup: pick the default model                                                                
+                       │ › message zarg… (alt+m or /)                                                                   
+                       │ core child · idle · thread main · …   [ ] section   esc close   PgUp PgDn scroll   esc collapse

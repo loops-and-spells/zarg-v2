@@ -1,13 +1,13 @@
 {
   "scenario": "S-0001",
   "version": "78bc231850ba",
-  "commit": "d4843e9",
+  "commit": "50e2e61",
   "run": "e2e-world",
   "journey": "J-0001",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:03:50.187Z",
-  "ms": 1166,
+  "at": "2026-10-12T03:31:10.410Z",
+  "ms": 1179,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -33,6 +33,6 @@
   ],
   "failure": null,
   "code": {
-    "src/chores.ts": "ef557427246cb1fa3bd05838d59f41c68efd5f4b"
+    "src/chores.ts": "s:a4f0031cf75211b5ea1c6c0a771a9cf910207521"
   }
 }

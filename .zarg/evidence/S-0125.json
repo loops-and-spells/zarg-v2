@@ -1,0 +1,41 @@
+{
+  "scenario": "S-0125",
+  "version": "1bccbc36b999",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T04:28:57.377Z",
+  "ms": 6797,
+  "media": [
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "screen after the refused message",
+      "path": "media/S-0125/1-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0125/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0125/3-step.cast",
+      "meta": {
+        "startAt": 0
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/client/src/session.ts": "s:fe8bfa5196053436bc767986d56cd021931eff92",
+    "packages/core/src/server.ts": "s:9de776da03485d357a82e25222140eee58b9b018",
+    "packages/core/test/inbox-routes.test.ts": "s:cf920245ed62376310bc5c2fd7393423d39c0ab5",
+    "packages/view-tui/src/view.ts": "s:31a955fc3badb581511c99be07054361fb8c3d2e"
+  }
+}

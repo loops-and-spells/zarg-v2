@@ -1,13 +1,13 @@
 {
   "scenario": "S-0002",
   "version": "e7a780fe3f4b",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "c3c0f567",
+  "run": "e2e-2026-10-12T03-26-27.419Z",
   "journey": "J-0005",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:03:08.968Z",
-  "ms": 609,
+  "at": "2026-10-12T03:30:18.114Z",
+  "ms": 607,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -36,12 +36,13 @@
   ],
   "failure": null,
   "code": {
-    "packages/cli/test/cli.test.ts": "33681500bdb42de851e9e8a737c7fcd2a56148e1",
-    "packages/e2e/journeys/J-0008.test.ts": "6224f2d97ef1f017734052429932d56b5f25984f",
-    "packages/graph/src/store.ts": "6a7add2b82604519e018a0e9508e5fed285f2f34",
-    "packages/graph/test/store.test.ts": "b8a5211bd6fdc93752fa43bbe3750fef19fc6314",
-    "packages/plugin-gherkin/src/render.ts": "7aa271555c7ca158124a45724125d672d41dabd2",
-    "packages/plugin-gherkin/src/tools.ts": "4bdf3e7c4eb2bbaf787c856edfa94d542810e5b3",
-    "packages/plugin-gherkin/test/gherkin.test.ts": "b30aa0decc3e7628f4a8409b27be108e170b73de"
+    "packages/audit/test/evidence.test.ts": "s:b662d15cd6aba632055fe0f02f08cddffde1c84e",
+    "packages/cli/test/cli.test.ts": "s:bb1d21f01c501943d3e3c01439a94839feb65dfc",
+    "packages/e2e/journeys/J-0008.test.ts": "s:63122c72daa05e346948e3e83f82c07fae1f5489",
+    "packages/graph/src/store.ts": "s:12aaa0f67e7e0b62c9d6bccc86a7bb52b20ead83",
+    "packages/graph/test/store.test.ts": "s:15c2a2dd491ddeb7dc624c53b47d1fb35375393b",
+    "packages/plugin-gherkin/src/render.ts": "s:1eddec19b61785e30a34ecab9c48913d86c7b704",
+    "packages/plugin-gherkin/src/tools.ts": "s:2812d4d63351b8bc405ca3c97142396915515491",
+    "packages/plugin-gherkin/test/gherkin.test.ts": "s:cf702c16c2a597645968108980eef2d3e05a89bb"
   }
 }

@@ -28,7 +28,7 @@
                        │     you  Add it                                                                            █   
                        │     you  Add it                                                                            █   
                        │     zarg  Merged with another edit to P-0001 (text changed there meanwhile): both kept.    █   
-                       │     ·  answered                                                                            █   
+                       │     ·  zarg is resumed: warming the default model, then it takes its turns                 █   
                        │     Add this to the requirements?                                                              
                        │                                                                                                
                        │     Edit persona Guardian: a guardian who checks every chore.                                  

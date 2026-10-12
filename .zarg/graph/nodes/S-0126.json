@@ -19,7 +19,6 @@
   ],
   "id": "S-0126",
   "props": {
-    "planned": true,
     "title": "Operator picks a model while paused",
     "when": "the operator picks a model while paused"
   },

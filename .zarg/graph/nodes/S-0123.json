@@ -19,7 +19,6 @@
   ],
   "id": "S-0123",
   "props": {
-    "planned": true,
     "title": "Operator starts zarg paused",
     "when": "the operator starts zarg"
   },

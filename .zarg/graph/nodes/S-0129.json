@@ -1,0 +1,27 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "ST-0142",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0147",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    }
+  ],
+  "id": "S-0129",
+  "props": {
+    "planned": true,
+    "title": "Operator sends the held message again",
+    "when": "the operator sends the message again"
+  },
+  "type": "gherkin/scenario"
+}

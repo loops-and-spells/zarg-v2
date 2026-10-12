@@ -10,11 +10,11 @@
   ▤ Backlog            │  r Refine the entry that is on: a triage worker drafts the scenario changes, then the plan     
                        │  goes to the Backlog.                                                                          
  AGENTS              2 │                                                                                                
-  ● zarg           0/0 │   ⌕ search                                      f │ bug · high · off (your call: real)         
-  ⠴ setup          0/1 │      scenario             severity  kind  ✎   sta…│ Removing a chore asks nothing, so a        
-                       │  ▍[ ]◇ S-0002 Parent removes…  high        bug    │ slip deletes it.                           
-                       │   [●]◇ S-0001 Parent assigns…  high        bug    │ by Parent · in Assign chores · from        
-                       │                                                   │ rehearse r-e2e                             
+  ● zarg           0/0 │   ▐ Note  n ▌                                     │ bug · high · off (your call: real)         
+  ⠋ setup          0/1 │   ⌕ search                                      f │ Removing a chore asks nothing, so a        
+                       │      scenario             severity  kind  ✎   sta…│ slip deletes it.                           
+                       │  ▍[ ]◇ S-0002 Parent removes…  high        bug    │ by Parent · in Assign chores · from        
+                       │   [●]◇ S-0001 Parent assigns…  high        bug    │ rehearse r-e2e                             
                        │                                                   │                                            
                        │                                                   │ S-0002 Parent removes a chore              
                        │                                                   │   By    Parent  # P-0001                   
@@ -24,7 +24,7 @@
                        │                                                   │   When  the parent removes a chore         
                        │                                                   │   Then  the chore leaves every list  #     
                        │                                                   │ ST-0003                                    
-                       │   ▐ Note  n ▌                                     │                                            
+                       │                                                   │                                            
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
@@ -37,4 +37,4 @@
                        │                                                                                                
                        │ · 1 entry flipped                                                                              
                        │ › message zarg… (alt+m or /)                                                                   
-                       │ core child · error · thread main · driver model unknown   ␣ flip   [ ] section   esc back      
+                       │ core child · idle · thread main · driver model unknown   ␣ flip   [ ] section   esc back       

@@ -1,13 +1,13 @@
 {
   "scenario": "S-0004",
   "version": "12a496e62ed4",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "c3c0f567",
+  "run": "e2e-2026-10-12T03-26-27.419Z",
   "journey": "J-0005",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:03:09.829Z",
-  "ms": 419,
+  "at": "2026-10-12T03:30:18.930Z",
+  "ms": 405,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -28,7 +28,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/plugin-gherkin/src/tools.ts": "4bdf3e7c4eb2bbaf787c856edfa94d542810e5b3",
-    "packages/plugin-gherkin/test/gherkin.test.ts": "b30aa0decc3e7628f4a8409b27be108e170b73de"
+    "packages/plugin-gherkin/src/tools.ts": "s:93087437b3231a74fb55133ae22ced2e1746396b",
+    "packages/plugin-gherkin/test/gherkin.test.ts": "s:a4c0cc52f60ca2b1b03e2e3d752ee301cbbcc1cb"
   }
 }

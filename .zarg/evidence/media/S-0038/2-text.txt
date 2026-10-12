@@ -12,6 +12,9 @@
   └ ⠼ driver 1    1/25 │                                                                                                
   ✓ warmup        done │                                                                                                
                        │                                                                                                
+                       │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
+                       │     zarg   esc closes                                                                          
+                       │     ·  zarg is resumed: warming the default model, then it takes its turns                     
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
@@ -28,13 +31,10 @@
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
-                       │                                                                                                
-                       │                                                                                                
-                       │                                                                                                
-                       │                                                                                                
-                       │                                                                                                
-                       │                                                                                                
-                       │                                                                                                
-                       │ · answered                                                                                     
-                       │ ◆ zarg asks Who uses the tally first?   ⏎ answer   / chat                                      
-                       │ ◆ zarg asks: Who uses the tally first?   core…   ↑↓ move   ⏎ open   1-9 answer   ␣ mark   a all
+                       │     Who uses the tally first?                                                                  
+                       │     › Me (recommended)                                                                         
+                       │       My family                                                                                
+                       │       Something else…                                                                          
+                       │       Chat about this                                                                          
+                       │ answer zarg above, or / to chat about it                                                       
+                       │ ◆ zarg asks: Who uses the tally first?   core child · ◆ 1 blo…   ↑↓ pick   ⏎ answer   esc leave

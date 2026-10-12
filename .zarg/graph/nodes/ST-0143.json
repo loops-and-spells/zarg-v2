@@ -2,6 +2,7 @@
   "edges": [],
   "id": "ST-0143",
   "props": {
+    "terminal": true,
     "text": "the paused hint is shown"
   },
   "type": "gherkin/state"

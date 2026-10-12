@@ -19,7 +19,6 @@
   ],
   "id": "S-0128",
   "props": {
-    "planned": true,
     "title": "The setup sheet shows how to act",
     "when": "the operator opens the setup sheet"
   },

@@ -3,12 +3,12 @@
    project · main      │  ▍◆ zarg          What should we work on next?  question · waiting · 2 options  now            
                        │                                                                                                
  VIEWS               3 │                                                                                                
-▍ ◇ Inbox            1 │                                                                                                
+▍ ◆ Inbox            1 │                                                                                                
   ▤ Journeys           │                                                                                                
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS             ◆1 │                                                                                                
-  ◇ zarg          asks │                                                                                                
+  ◆ zarg          asks │                                                                                                
   └ ⠼ driver 1    5/25 │                                                                                                
                        │                                                                                                
                        │                                                                                                
@@ -30,7 +30,7 @@
                        │     you  it depends on the chore                                                           █   
                        │     zarg  (discussing: How often are chores due?)                                          █   
                        │     you  Yes, per chore                                                                    █   
-                       │     ·  answered                                                                            █   
+                       │     ·  zarg is resumed: warming the default model, then it takes its turns                 █   
                        │     What should we work on next?                                                               
                        │     › A failure case (recommended)                                                             
                        │       Another journey                                                                          

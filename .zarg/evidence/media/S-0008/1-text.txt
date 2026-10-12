@@ -13,7 +13,7 @@
                        │                                                                                                
                        │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
                        │     zarg   esc closes                                                                          
-                       │     ·  answered                                                                                
+                       │     ·  zarg is resumed: warming the default model, then it takes its turns                     
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
@@ -35,6 +35,6 @@
                        │       A child                                                                                  
                        │       Something else…                                                                          
                        │       Chat about this                                                                          
-                       │ · answered                                                                                     
+                       │ · zarg is resumed: warming the default model, then it takes its turns                          
                        │ answer zarg above, or / to chat about it                                                       
-                       │ ◆ zarg asks: Who uses the chore tracker first?   core child ·…   ↑↓ pick   ⏎ answer   esc leave
+                       │ ◆ zarg asks: Who uses the chore tracker…   ↑↓ pick   ⏎ answer   PgUp PgDn scroll   esc collapse

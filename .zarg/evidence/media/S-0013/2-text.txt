@@ -3,12 +3,12 @@
    project · main      │  ▍◆ zarg          Should each chore have its own sch…  question · waiting · 2 options  now     
                        │                                                                                                
  VIEWS               3 │                                                                                                
-▍ ◇ Inbox            1 │                                                                                                
+▍ ◆ Inbox            1 │                                                                                                
   ▤ Journeys           │                                                                                                
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS             ◆1 │                                                                                                
-  ◇ zarg          asks │                                                                                                
+  ◆ zarg          asks │                                                                                                
   └ ⠼ driver 1    4/25 │                                                                                                
                        │                                                                                                
                        │                                                                                                
@@ -30,7 +30,7 @@
                        │     you  Use mine                                                                          █   
                        │     you  it depends on the chore                                                           █   
                        │     zarg  (discussing: How often are chores due?)                                          █   
-                       │     ·  answered                                                                            █   
+                       │     ·  zarg is resumed: warming the default model, then it takes its turns                 █   
                        │     Should each chore have its own schedule?                                                   
                        │     › Yes, per chore (recommended)                                                             
                        │       No, one for all                                                                          

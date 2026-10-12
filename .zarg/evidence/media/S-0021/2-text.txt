@@ -1,19 +1,18 @@
 diff --git a/src/chores.ts b/src/chores.ts
-index 8e78d42..ed60142 100644
+index 8e78d42..57603fd 100644
 --- a/src/chores.ts
 +++ b/src/chores.ts
-@@ -1 +1,6 @@
+@@ -1 +1,5 @@
 +// @scenario S-0001
  export const assign = (chores: ReadonlyArray<string>, chore: string) => [...chores, chore]
 +
 +// @scenario S-0002
-+export const remove = (choresByChild: ReadonlyArray<string>, chore: string) =>
-+  choresByChild.filter((each) => each !== chore)
++export const remove = (chores: ReadonlyArray<string>, chore: string) => chores.filter((c) => c !== chore)
 diff --git a/test/chores.test.ts b/test/chores.test.ts
-index 1596ebe..bde3ad5 100644
+index 1596ebe..3884713 100644
 --- a/test/chores.test.ts
 +++ b/test/chores.test.ts
-@@ -1,6 +1,15 @@
+@@ -1,6 +1,14 @@
  import { expect, test } from "bun:test"
 -import { assign } from "../src/chores"
 +import { assign, remove } from "../src/chores"
@@ -24,9 +23,8 @@ index 1596ebe..bde3ad5 100644
  })
 +
 +// @scenario S-0002
-+test("a chore leaves every list", () => {
-+  const familyList = assign([], "dishes")
-+  const childList = familyList
-+  expect(remove(familyList, "dishes")).toEqual([])
-+  expect(remove(childList, "dishes")).toEqual([])
++test("a chore is removed", () => {
++  expect(remove(["dishes", "laundry", "dishes"], "dishes")).toEqual(["laundry"])
++  expect(remove(["dishes"], "laundry")).toEqual(["dishes"])
++  expect(remove([], "dishes")).toEqual([])
 +})

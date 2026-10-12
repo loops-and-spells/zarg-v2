@@ -1,13 +1,13 @@
 {
   "scenario": "S-0014",
   "version": "3a445c457242",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "c3c0f567",
+  "run": "e2e-2026-10-12T03-26-27.419Z",
   "journey": "J-0001",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:00:31.700Z",
-  "ms": 6,
+  "at": "2026-10-12T03:26:49.425Z",
+  "ms": 7,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,15 +32,15 @@
       "caption": "the step as it played",
       "path": "media/S-0014/4-step.cast",
       "meta": {
-        "startAt": 19.8
+        "startAt": 21.3
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/agent-zarg/src/intent.ts": "6342549ae306f8b5bffe0ebd06bfbf27ebdea928",
-    "packages/agent-zarg/src/thread.ts": "1aa0f6554d4212244252ac106595dfe26ea44415",
-    "packages/agent-zarg/test/intent.test.ts": "47e95d5752164e0b51f7fa8590e90275863555dd",
-    "packages/agent-zarg/test/thread.test.ts": "b3e70a330c1d2ae877eeb56366a30d3f2471a7d2"
+    "packages/agent-zarg/src/intent.ts": "s:fe6f5a9cdb1ef37fdb6e3eeb44d1079d98c24d2b",
+    "packages/agent-zarg/src/thread.ts": "s:a8cac0be4cf008efab0effdf03b13fa8aa4dde62",
+    "packages/agent-zarg/test/intent.test.ts": "s:cb506f82891f1b085df5ba2abd2284c4214ccf70",
+    "packages/agent-zarg/test/thread.test.ts": "s:fc8880747ae0f93509c9cd881a4e270976664661"
   }
 }

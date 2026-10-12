@@ -1,0 +1,38 @@
+{
+  "scenario": "S-0126",
+  "version": "ddb8a46e1aee",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T04:29:05.766Z",
+  "ms": 8140,
+  "media": [
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "screen after the pick",
+      "path": "media/S-0126/1-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0126/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0126/3-step.cast",
+      "meta": {
+        "startAt": 0
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/core/src/setup.ts": "s:3215b82bc6c59d5398d01dd18ac664d1dfabac81"
+  }
+}

@@ -8,7 +8,7 @@
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS              1 │                                                                                                
-  ⠋ zarg           0/0 │                                                                                                
+  ⠧ zarg           0/0 │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
@@ -19,22 +19,22 @@
                        │     you  the chores board                                                                      
                        │     you  Add it                                                                                
                        │     zarg  Saved                                                                                
+                       │                                                                                                
+                       │                                                                                                
                        │           - Parent starts at: the chores board                                                 
                        │                                                                                                
                        │           step  state                                                                          
                        │           1     saved                                                                          
                        │                                                                                                
                        │           zarg keeps it.                                                                       
-                       │     ·  answered                                                                                
-                       │     ⠋ zarg is preparing a reply · 0:00                                                         
+                       │     ·  zarg is resumed: warming the default model, then it takes its turns                     
+                       │     ⠧ zarg is preparing a reply · 0:00                                                         
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                
-                       │                                                                                                
-                       │                                                                                                
-                       │ · answered                                                                                     
+                       │ · zarg is resumed: warming the default model, then it takes its turns                          
                        │ › type a message, Enter to send                                                                
                        │ core child · running · thread main · stub:scripted   ⏎ send   esc leave                        

@@ -1,0 +1,41 @@
+{
+  "scenario": "S-0123",
+  "version": "641ceff8b7c1",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T04:28:50.413Z",
+  "ms": 5753,
+  "media": [
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "screen at start (paused banner)",
+      "path": "media/S-0123/1-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0123/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0123/3-step.cast",
+      "meta": {
+        "startAt": 0
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/core/src/live.ts": "s:665b3421228eeab9becb6ae833462b74090e12ce",
+    "packages/core/src/session-gate.ts": "s:5affb3a83b94e8b75f46b32aa40b3e9b0cf5a2b0",
+    "packages/core/test/session-gate.test.ts": "s:3de10e94308ad0d4394c2460f480edb1321be1b8",
+    "packages/view-tui/src/app.tsx": "s:100ae93d90eea8291a80a7eef952cbe92008fa35"
+  }
+}

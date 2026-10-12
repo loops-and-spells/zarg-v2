@@ -1,13 +1,13 @@
 {
   "scenario": "S-0038",
   "version": "db50877db9d1",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:01:26.409Z",
-  "ms": 156,
+  "at": "2026-10-12T04:28:38.223Z",
+  "ms": 163,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,12 +32,12 @@
       "caption": "the step as it played",
       "path": "media/S-0038/4-step.cast",
       "meta": {
-        "startAt": 10.9
+        "startAt": 25.6
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/agent-zarg/src/zarg.ts": "d38b0d4c99998249606366779b92722efd74c8ae"
+    "packages/agent-zarg/src/zarg.ts": "s:e24a534f94d63e389107d3e273b820e7853ac58f"
   }
 }

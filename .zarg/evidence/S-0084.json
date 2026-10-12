@@ -1,13 +1,13 @@
 {
   "scenario": "S-0084",
   "version": "55af1d6927bb",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:00:33.863Z",
-  "ms": 1217,
+  "at": "2026-10-12T04:27:30.997Z",
+  "ms": 1247,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -25,7 +25,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/setup.ts": "c3bc9691d4ea53ca74dcd5108bfad7fbca63ec6b",
-    "packages/core/test/setup.test.ts": "fcfa91e0878b9fc9af0c85df72fe38941031b35b"
+    "packages/core/src/setup.ts": "s:dff904205c31e1e6518ad6fec21e5ae81f98e0b0",
+    "packages/core/test/setup.test.ts": "s:e4a63c2e174ff47a1c5d053f4e21acccf4baa673"
   }
 }

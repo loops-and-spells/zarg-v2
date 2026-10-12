@@ -1,13 +1,13 @@
 {
   "scenario": "S-0021",
   "version": "1b0d2bacb789",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-23-54.198Z",
   "journey": "J-0004",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:28:48.672Z",
-  "ms": 7,
+  "at": "2026-10-12T04:24:18.245Z",
+  "ms": 104,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,18 +32,18 @@
       "caption": "the step as it played",
       "path": "media/S-0021/4-step.cast",
       "meta": {
-        "startAt": 548.1
+        "startAt": 12.8
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/phases.ts": "b:5b75d933d8af28e1804ee1d0801b74a93c4fae00",
-    "packages/core/src/plugin-topics.ts": "b:e763734c7821de775d7cc4e430fdd7b418784042",
-    "packages/core/test/phase-checks.test.ts": "b:bee83827c315326e37c9971bbfeb0c901007b785",
-    "packages/core/test/plan-task.test.ts": "b:2b9ed78fccf1f0aa2aff98fee1f9cd207d0f430d",
-    "packages/core/test/plugin-topics.test.ts": "b:b292fd79fe42e1ec7ecd1ecaee362cee484fe41f",
-    "packages/rlm/src/services/core.ts": "b:e1382d025f543dd7e579ae7735d1609abb9fdbeb",
-    "packages/rlm/test/fs.test.ts": "b:d1c010fbff605e8cb0ed0838b5d0b87ac30708c5"
+    "packages/core/src/phases.ts": "s:e8b7db5a21788060a4acc57ab77492cf9bdf9306",
+    "packages/core/src/plugin-topics.ts": "s:b105a4044d1cba9ac3ff36c3cf4661904080b6d7",
+    "packages/core/test/phase-checks.test.ts": "s:1e228dba5eb98620f3ce4e39c58ea0ad850a1392",
+    "packages/core/test/plan-task.test.ts": "s:c3f498126c64fa11ac7d9545a42f342abb9db3e6",
+    "packages/core/test/plugin-topics.test.ts": "s:16eb1858b1e92ef5dd3420835a3dea7c5d3c3d08",
+    "packages/rlm/src/services/core.ts": "s:39ed2fabd2716d110400513563e3d6e88aff22e3",
+    "packages/rlm/test/fs.test.ts": "s:c8d465d905de57050faddf123baad53c5d950ea9"
   }
 }

@@ -1,0 +1,44 @@
+{
+  "scenario": "S-0128",
+  "version": "8cd43e24202c",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T04:29:13.659Z",
+  "ms": 106,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0128/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "the setup sheet's hints",
+      "path": "media/S-0128/2-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0128/3-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0128/4-step.cast",
+      "meta": {
+        "startAt": 7.5
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/view-tui/src/sections.tsx": "s:821e124cc4d8a340fd80a48f0c7a658c44096218",
+    "packages/view-tui/test/sections.test.tsx": "s:219fbbd851321dcd702b2c9fa347b4dd132546b5"
+  }
+}

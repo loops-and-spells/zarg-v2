@@ -1,13 +1,13 @@
 {
   "scenario": "S-0067",
   "version": "88a7b53705d3",
-  "commit": "3c3777de",
-  "run": "e2e-2026-10-07T02-00-11.134Z",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T02:00:36.452Z",
-  "ms": 105,
+  "at": "2026-10-12T04:27:33.582Z",
+  "ms": 107,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -30,11 +30,11 @@
   ],
   "failure": null,
   "code": {
-    "packages/client/src/session.ts": "835d271da75de2c15d93bbfa50b3344acb93fd69",
-    "packages/client/test/session.test.ts": "e1ea13e5faac8f0fe8cef41ffd8f60c0cada5620",
-    "packages/core/test/yolo.test.ts": "33987002434e4ead223f8cc2d71e256aa4a12a91",
-    "packages/plugin/src/runtime/powers.ts": "95554bbe03ab80664107fbc8b75a736bcac01281",
-    "packages/plugin/test/load-waiting.test.ts": "a244a36acf732e1a5e5044928c83a6b94efc8986",
-    "packages/view-tui/src/view.ts": "ecdb1c1ab4ca8f6d15a342d0c95641caf07c7dde"
+    "packages/client/src/session.ts": "s:d91d6fc47e1d6319801d7ca433d23bac95e0730c",
+    "packages/client/test/session.test.ts": "s:48f4cd9513f953928edd9fc1a3107aa61aacbb32",
+    "packages/core/test/yolo.test.ts": "s:e8cfa531c59103f60111340d8999b67a0d8c5192",
+    "packages/plugin/src/runtime/powers.ts": "s:a614dd2705c640b2b6a104bf3c7e2f878613f667",
+    "packages/plugin/test/load-waiting.test.ts": "s:ed3b99ee2e4ddc1aff99c41d0b4c56458c3b2ffc",
+    "packages/view-tui/src/view.ts": "s:25ee0ce29f8013daa6bcb2536f2ccc7cf55a1edd"
   }
 }

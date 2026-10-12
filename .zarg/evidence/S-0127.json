@@ -1,0 +1,39 @@
+{
+  "scenario": "S-0127",
+  "version": "f4418b4757c9",
+  "commit": "722dc14a",
+  "run": "e2e-2026-10-12T04-27-29.681Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T04:29:13.550Z",
+  "ms": 7744,
+  "media": [
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "screen after the click",
+      "path": "media/S-0127/1-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0127/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0127/3-step.cast",
+      "meta": {
+        "startAt": 0
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/view/src/behaviour.ts": "s:292ffe38700c1d903b1f2e4a49fdbfe464f9adc5",
+    "packages/view/test/behaviour.test.ts": "s:d2952f9a8273581b447dc875e1b21a73ab0aefbe"
+  }
+}
