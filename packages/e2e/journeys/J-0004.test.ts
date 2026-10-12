@@ -4,7 +4,7 @@ import { scenarioVersion } from "@zarg/audit/version"
 import { Snapshot } from "@zarg/graph/pure"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { answerLoads, choresGraph, command, journey, liveModel, quit, type Step, type World } from "../src"
+import { answerLoads, choresGraph, command, journey, liveModel, quit, resume, type Step, type World } from "../src"
 
 // A tiny project: one module, its test, and its own check. Reconcile is in the config, turned off (S-0058 turns it on).
 const BUN = process.execPath
@@ -34,6 +34,8 @@ const turnOn = async (s: Step) => {
   await quit(s.term)
   const t = await s.open()
   await answerLoads(t)
+  // Every core starts paused: reconcile's pass starts once the session is live.
+  await resume(t)
   t.press("esc")
   await Bun.sleep(500)
   await command(t, "/reconcile")

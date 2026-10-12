@@ -2,7 +2,7 @@ import { expect } from "bun:test"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { answerLoads, command, journey, PROBE, quit, type Term, type World } from "../src"
+import { answerLoads, command, journey, PROBE, quit, resume, type Term, type World } from "../src"
 
 // zarg on scripted cells (the core's stub mode): each model turn runs the next cell, the last one repeats.
 // Only zarg's driver asks the model here: the plugins that would (rehearse, triage, intent) are not loaded.
@@ -88,6 +88,8 @@ journey("J-0001", { tier: "fast", env: { ZARG_CORE_STUB: STUB } }, (proves) => {
     writeFileSync(join(s.w.project, ".zarg", "config.toml"), `[plugins.probe]\nsource = ${JSON.stringify(join(PROBE, "dist"))}\n`)
     const t = await s.open()
     await answerLoads(t, "probe")
+    // Every core starts paused: /resume starts the driver on its scripted turns.
+    await resume(t)
     await t.waitFor("Who uses the chore tracker first?", 30_000)
     s.note("buffer", "the question", t.screen())
     expect(t.screen()).toMatch(/›\s*A parent \(recommended\)/)

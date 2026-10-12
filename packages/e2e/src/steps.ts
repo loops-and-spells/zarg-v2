@@ -39,10 +39,17 @@ export const answerLoads = async (t: Term, allow?: string) => {
 /** The fixture plugin's source (`zarg plugin build` it, then `zarg plugin add` its dist). */
 export const PROBE = join(import.meta.dir, "..", "fixtures", "probe")
 
-/** Every core starts paused: /resume starts it (the default model warms on a live core; a stub has nothing to warm). */
+/** Every core starts paused: /resume starts it (the default model warms on a live core; a stub has nothing to warm).
+ * Leaves zarg's sheet open: answering grant questions navigates home, and the session's first turn shows there. */
 export const resume = async (t: Term) => {
   await command(t, "/resume")
   await t.waitGone("zarg is paused", 30_000)
+  t.press("esc")
+  await Bun.sleep(300)
+  t.press("alt+m")
+  await Bun.sleep(300)
+  if (!t.screen().includes("esc closes")) t.press("alt+m")
+  await t.waitFor("esc closes", 5_000)
 }
 
 /** The terminal an earlier step opened (a step that goes on in the same session). */

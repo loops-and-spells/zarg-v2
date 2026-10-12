@@ -2,7 +2,7 @@ import { expect } from "bun:test"
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { answerLoads, journey, quit, type World } from "../src"
+import { answerLoads, journey, quit, resume, type World } from "../src"
 
 // zarg on scripted cells (the core's stub mode): each model turn runs the next cell, the last one repeats.
 const SECRET = "zt-e2e-hush-4417"
@@ -44,6 +44,8 @@ journey("J-0003", { tier: "fast", seed: SEED, env: { ZARG_CORE_STUB: STUB } }, (
   proves("S-0045", async (s) => {
     const t = await s.open()
     await answerLoads(t)
+    // Every core starts paused: /resume starts the driver on its scripted turns.
+    await resume(t)
     expect(await until(() => cells(s.w).some((c) => c.code.includes("console.log")))).toBe(true)
     const printed = cells(s.w).find((c) => c.code.includes("console.log"))!
     s.note("buffer", "the cell's output, as kept", printed.output)
