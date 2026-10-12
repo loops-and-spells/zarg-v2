@@ -95,7 +95,7 @@ export const makeClient = (info: Pick<CoreInfo, "socket" | "token">) => {
       request("/resume", { method: "POST", body: "{}" }).pipe(
         Effect.flatMap((res) => Effect.promise(() => res.json() as Promise<{ paused?: boolean }>)),
       ),
-    /** Open the Setup view (\`/login\`: at the providers; \`/models\`: at the default model). */
+    /** Open the Setup view (\`/providers\`: at the providers; \`/models\`: at the model roles). */
     setup: (at: "providers" | "models", opts: { readonly ifNeeded?: boolean } = {}) =>
       request("/setup/open", { method: "POST", body: JSON.stringify({ at, ...(opts.ifNeeded === true ? { ifNeeded: true } : {}) }) }).pipe(
         Effect.flatMap((res) => Effect.promise(() => res.json() as Promise<{ readonly notice: string }>)),

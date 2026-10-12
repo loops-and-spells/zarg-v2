@@ -15,6 +15,21 @@ const view = (open: boolean): ViewState => ({
 const state = (v: ViewState): SessionState => ({ core: "up", thread: { ...initial("main"), views: { "core:setup": v } } })
 const ui = (v: ViewState) => ({ ...initialUi, focus: "tile" as const, sheet: true, sheetOf: "core:setup", sheetView: startUi(v) })
 
+// @scenario S-0086 S-0026
+test("Esc leaves provider settings at providers root, then dismisses root", () => {
+  const base = view(false)
+  const settings: ViewState = { ...base, layout: { ...base.layout, sections: [
+    ...base.layout.sections,
+    { id: "providers", kind: "table", role: "primary", actions: [{ id: "login", label: "Configure", on: "row", default: true }] },
+    { id: "fields", kind: "table", role: "primary" },
+  ] }, data: { ...base.data, roles: { hidden: true, rows: [] }, providers: { hidden: true, rows: [{ id: "p", cells: {} }] }, fields: { hidden: false, rows: [] } } }
+  const back = onKey(ui(settings), state(settings), { name: "escape" }, 0)
+  expect(back.ui.sheet).toBe(true)
+  expect(back.action).toMatchObject({ action: "back" })
+  const root = { ...settings, data: { ...settings.data, fields: { hidden: true, rows: [] }, providers: { hidden: false, rows: [{ id: "p", cells: {} }] } } }
+  expect(onKey(ui(root), state(root), { name: "escape" }, 0).ui.sheet).toBe(false)
+})
+
 // @scenario S-0132
 test("Esc in the model list returns to roles; Esc on roles discards the draft and dismisses", () => {
   const open = view(true)

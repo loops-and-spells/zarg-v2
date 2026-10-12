@@ -321,12 +321,17 @@ export const SHELL: ReadonlyArray<Layer> = [
       if (k.name === "escape" && ui.sheetView?.menu !== undefined) return { ui: { ...ui, sheetView: closeMenu(ui.sheetView) } }
       if (k.name === "escape" && !busyView(ui.sheetView)) {
         const v = w.s.thread.views?.[ui.sheetOf!]
-        // @scenario S-0132
-        // Setup's nested picker returns to review; dismissal discards its staged pair.
+        // @scenario S-0132 S-0086 S-0026
+        // Each workflow returns from its nested screen to its own root before dismissing.
         if (v?.agent.split("@")[0] === "core:setup") {
-          const open = (v.data.models as { hidden?: boolean } | undefined)?.hidden === false
-          const action: Action = { type: "act", agent: "core:setup", view: v.agent, section: undefined, action: open ? "back" : "cancel", rows: [] }
-          if (open) return { ui: { ...ui, sheetView: startUi({ ...v, data: { ...v.data, models: { hidden: true, rows: [] } } }) }, action }
+          const nested = (v.data.fields as { hidden?: boolean } | undefined)?.hidden === false ? "fields"
+            : (v.data.models as { hidden?: boolean } | undefined)?.hidden === false ? "models" : undefined
+          const action: Action = { type: "act", agent: "core:setup", view: v.agent, section: undefined, action: nested !== undefined ? "back" : "cancel", rows: [] }
+          if (nested !== undefined) {
+            const root = nested === "fields" ? "providers" : "roles"
+            const data = { ...v.data, [nested]: { ...(v.data[nested] as object), hidden: true }, [root]: { ...(v.data[root] as object), hidden: false } }
+            return { ui: { ...ui, sheetView: startUi({ ...v, data }) }, action }
+          }
           const { sheetOf: _, sheetView: __, ...rest } = ui
           return { ui: { ...rest, sheet: false }, action }
         }

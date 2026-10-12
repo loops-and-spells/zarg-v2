@@ -9,11 +9,11 @@
                        │                                                                                                
  AGENTS              2 │                                                                                                
   ● zarg           0/0 │                                                                                                
-  ⠦ setup          0/1 │                                                                                                
+  ⠏ setup          0/1 │                                                                                                
                        │                                                                                                
                        │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
                        │     setup  setup   esc closes                                                                  
-                       │     1 provider ready · default: not chosen · decisions: not chosen                             
+                       │     default: not chosen · decisions: not chosen                                                
                        │     Choose the default model · Esc back to roles · warming waits for /resume                   
                        │                                                                                                
                        │     Choose a model               ⏎ on a row choose model · type to search · b back to role     
@@ -24,11 +24,11 @@
                        │                                                                                                
                        │     ┃ zarg-router:e2e-glm   32k                                                                
                        │                                                                                                
-                       │     Providers                                                             ⏎ on a row log i     
-                       │      ▐ Log in ▌                                                                                
-                       │      provider     state                                                                        
-                       │      zarg-router  ✓ reachable · 1 model                                                        
-                       │      openrouter   ◇ not set up                                                                 
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                

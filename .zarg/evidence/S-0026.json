@@ -1,13 +1,13 @@
 {
   "scenario": "S-0026",
-  "version": "ad90aedc78c5",
-  "commit": "c8f38419",
-  "run": "e2e-2026-10-12T06-42-52.279Z",
+  "version": "aae8ab956104",
+  "commit": "a3975e63",
+  "run": "e2e-2026-10-12T07-13-39.894Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T06:43:02.029Z",
-  "ms": 1058,
+  "at": "2026-10-12T07:13:58.384Z",
+  "ms": 1961,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -24,15 +24,17 @@
       "caption": "the step as it played",
       "path": "media/S-0026/3-step.cast",
       "meta": {
-        "startAt": 8.4
+        "startAt": 15.1
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/setup.ts": "s:5f9930aad1a279f02859259832736d313874eaae",
-    "packages/core/test/setup.test.ts": "s:dc8523e58a69f43abe0ca3eb654e1aef93d7cd4f",
+    "packages/core/src/setup.ts": "s:8b40819ab9186ea712501f27482a08f09d9e1b11",
+    "packages/core/test/setup.test.ts": "s:034da8054167cc4c0586459e11a6acfadcae9bc0",
+    "packages/view-tui/src/layers.ts": "s:33697ecbe759dd0453ee01815a3dbf5a242156c6",
     "packages/view-tui/src/sections.tsx": "s:e028466da32b790ce30cb81799f4c0cbd4b209c3",
-    "packages/view-tui/test/sections.test.tsx": "s:254527b4c74613eb49afad14b15e9cc3d68ff89d"
+    "packages/view-tui/test/sections.test.tsx": "s:254527b4c74613eb49afad14b15e9cc3d68ff89d",
+    "packages/view-tui/test/setup-keys.test.ts": "s:1ffb054a4d6bf82cdda0436bcfd56822a40d8e59"
   }
 }

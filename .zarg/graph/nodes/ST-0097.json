@@ -2,7 +2,7 @@
   "edges": [],
   "id": "ST-0097",
   "props": {
-    "text": "the Setup sheet lists each provider and whether it answers"
+    "text": "the providers list shows whether each provider answers"
   },
   "type": "gherkin/state"
 }

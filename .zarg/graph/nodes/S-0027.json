@@ -19,6 +19,10 @@
     {
       "to": "P-0001",
       "type": "gherkin/by"
+    },
+    {
+      "to": "ST-0097",
+      "type": "gherkin/then"
     }
   ],
   "id": "S-0027",

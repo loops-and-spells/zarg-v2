@@ -127,7 +127,7 @@ describe("session", () => {
     expect(f.reconciles).toHaveLength(1)
     expect(s.state().notice).toBe("Reconcile is on; a pass is starting (2 scenarios).")
     s.command("/nope")
-    expect(s.state().notice).toBe("unknown command: /nope (try /reconcile, /yolo, /login or /models)")
+    expect(s.state().notice).toBe("unknown command: /nope (try /reconcile, /yolo, /providers or /models)")
     const off = fakeClient({ reconcileResult: { on: false, reason: "set roles.plan in .zarg/config.toml" } })
     const s2 = makeSession({ client: off.client, threadId: "main" })
     s2.command("/reconcile")
@@ -262,14 +262,18 @@ test("inbox: answer, batch, snooze and read reach the core; each shows its notic
   session.close()
 })
 
-describe("/login and /models", () => {
+describe("/providers and /models", () => {
   // @scenario S-0086 S-0087
   test("open the Setup view at the providers or at the default model", async () => {
     const f = fakeClient()
     const s = makeSession({ client: f.client, threadId: "main", focus: [] })
-    s.command("/login")
+    s.command("/providers")
     s.command("/models")
     await tick()
+    expect(f.setups).toEqual(["providers", "models"])
+    s.command("/login")
+    await tick()
+    expect(s.state().notice).toContain("unknown command: /login")
     expect(f.setups).toEqual(["providers", "models"])
   })
 })

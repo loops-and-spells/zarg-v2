@@ -178,10 +178,10 @@ export const makeSession = (opts: { readonly client: Client; readonly threadId: 
         return
       }
       // @scenario S-0086 S-0087
-      if (name === "/login" || name === "/models") {
+      if (name === "/providers" || name === "/models") {
         fork(
-          opts.client.setup(name === "/login" ? "providers" : "models").pipe(
-            Effect.map(() => (name === "/login" ? "Setup: log in to a provider" : "Setup: pick the default model")),
+          opts.client.setup(name === "/providers" ? "providers" : "models").pipe(
+            Effect.map(() => (name === "/providers" ? "Providers: manage connections" : "Models: review and save model roles")),
             Effect.catch((e) => Effect.succeed(e.message)),
             Effect.flatMap((notice) => Effect.sync(() => set({ ...state, notice }))),
           ),
@@ -211,7 +211,7 @@ export const makeSession = (opts: { readonly client: Client; readonly threadId: 
         return
       }
       if (name !== "/reconcile") {
-        set({ ...state, notice: `unknown command: ${name} (try /reconcile, /yolo, /login or /models)` })
+        set({ ...state, notice: `unknown command: ${name} (try /reconcile, /yolo, /providers or /models)` })
         return
       }
       fork(

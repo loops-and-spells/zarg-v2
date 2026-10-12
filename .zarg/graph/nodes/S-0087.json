@@ -9,12 +9,12 @@
       "type": "gherkin/arrives"
     },
     {
-      "to": "ST-0033",
-      "type": "gherkin/then"
-    },
-    {
       "to": "J-0002",
       "type": "gherkin/in"
+    },
+    {
+      "to": "ST-0150",
+      "type": "gherkin/then"
     }
   ],
   "id": "S-0087",

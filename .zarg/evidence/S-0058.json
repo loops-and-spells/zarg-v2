@@ -39,6 +39,11 @@
   "failure": null,
   "code": {
     "packages/core/src/live.ts": "s:6ee992b512d61a77dff30f3569e335f8cefc0054",
-    "packages/view-tui/src/commands.ts": "s:9bbd030e4fe1a8fdf6beb9b351b5d3623c8c0021"
+    "packages/view-tui/src/commands.ts": "s:e02b472ce14113ce41d96888db32d8ae700bda33"
+  },
+  "carried": {
+    "from": "984c7b52b22261b8cf7280de513b2715d82e2cd0",
+    "why": "In-session review: /reconcile registration and handling are unchanged; only the neighboring /login→/providers entry and /models description changed. Earlier live.ts changes affect explicit setup Save only; the unchanged no-argument warm path is used by this journey, which never saves setup roles. Retain the original passing live execution; not rerun.",
+    "at": "2026-10-12T07:11:41.756Z"
   }
 }

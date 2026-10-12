@@ -7,7 +7,7 @@ import { answerLoads, command, fakeProvider, fakeRouter, journey, PROBE, type Te
 const KEY = `sk-or-e2e-${crypto.randomUUID()}`
 const provider = fakeProvider({ key: KEY, models: ["e2e/one", "e2e/two", "e2e/decision"], noTools: ["e2e/two"] })
 
-/** Sets the highlighted setting of the Log in table to `value` (its old value cleared). */
+/** Sets the highlighted connection setting to `value` (its old value cleared). */
 const setValue = async (t: Term, value: string) => {
   t.press("enter")
   await t.waitFor("⏎ save", 5_000)
@@ -32,10 +32,9 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     const t = await s.open()
     // First run, no model: the Setup sheet, every provider and whether it answers.
     await t.waitFor("not set up", 30_000)
-    // (The sheet's scroll mark can sit over the count's first cell.)
-    expect(t.screen()).toContain("providers ready · default: not chosen")
-    expect(t.screen()).toContain("1 · default")
-    expect(t.screen()).toContain("2 · decisions")
+    expect(t.screen()).toContain("providers ready")
+    expect(t.screen()).toContain("Providers")
+    expect(t.screen()).not.toContain("Model roles")
     expect(t.screen()).not.toContain("Choose a model")
     expect(t.screen()).not.toContain("✓ Save these roles")
   })
@@ -93,15 +92,25 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
 
   proves("S-0086", async (s) => {
     const t = termOf(s.term, "S-0086")
-    await command(t, "/login")
+    await command(t, "/providers")
     await t.waitFor("providers ready", 10_000)
     expect(t.screen()).toContain("Providers")
+    expect(t.screen()).not.toContain("Model roles")
+    // Provider rows take the keys immediately. Esc goes settings → providers → closed.
+    t.press("enter")
+    await t.waitFor("Connection settings", 10_000)
+    t.press("esc")
+    await t.waitGone("Connection settings", 10_000)
+    await t.waitFor("Providers", 10_000)
+    t.press("esc")
+    await t.waitGone("esc closes", 10_000)
+    await command(t, "/providers")
+    await t.waitFor("providers ready", 10_000)
   })
 
   proves("S-0026", async (s) => {
     const t = termOf(s.term, "S-0026")
-    // Roles lead the sheet; ] focuses Providers, then openrouter is one row down.
-    t.press("]")
+    // The standalone providers list has the keys; openrouter is one row down.
     await Bun.sleep(200)
     for (let k = 0; k < 4 && !/┃ openrouter/.test(t.screen()); k++) {
       t.press("down")
@@ -110,7 +119,7 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     t.press("enter")
     await t.waitFor("OPENROUTER_API_KEY", 10_000)
     expect(t.screen()).toContain("OPENROUTER_URL")
-    // Login replaces the roles table, leaving its fields focused; only dots show.
+    // Connection settings replace the providers list, with fields focused; only dots show.
     await Bun.sleep(300)
     t.press("enter")
     await t.waitFor("⏎ save", 5_000)
@@ -137,7 +146,7 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     s.note("buffer", "screen", t.screen())
     expect(t.screen()).toMatch(/OPENROUTER_URL[^\n]*✗/)
     // The settings stay listed to fill in.
-    expect(t.screen()).toMatch(/Log in [\s\S]*OPENROUTER_API_KEY/)
+    expect(t.screen()).toMatch(/Connection settings [\s\S]*OPENROUTER_API_KEY/)
   })
 
   proves("S-0028", async (s) => {
@@ -148,7 +157,7 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     t.press("c")
     await t.waitFor("✗ the key was refused", 15_000)
     // The settings stay listed to fix.
-    expect(t.screen()).toMatch(/Log in [\s\S]*OPENROUTER_URL/)
+    expect(t.screen()).toMatch(/Connection settings [\s\S]*OPENROUTER_URL/)
   })
 
   proves("S-0027", async (s) => {
@@ -158,6 +167,11 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     await setValue(t, KEY)
     t.press("c")
     await t.waitFor("✓ reachable · 3 models", 15_000)
+    await t.waitFor("1 provider ready", 10_000)
+    await t.waitGone("the key was refused", 10_000)
+    await t.waitGone("Connection settings", 10_000)
+    expect(t.screen()).toContain("Providers")
+    expect(t.screen()).not.toContain("Model roles")
     // The key is kept outside the project, and never as it was typed.
     const local = join(s.w.userDir, ".env.local")
     expect(existsSync(local)).toBe(true)
@@ -169,7 +183,10 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
 
   proves("S-0034", async (s) => {
     const t = termOf(s.term, "S-0034")
-    await chooseRole(t, "default")
+    await command(t, "/models")
+    await t.waitFor("Model roles", 10_000)
+    t.press("enter")
+    await t.waitFor("Choose a model", 10_000)
     await t.waitFor("openrouter:e2e/one", 10_000)
     // The scoped list shows every answering provider's models.
     for (let k = 0; k < 6 && !/[┃▍] ?openrouter:e2e\/two/.test(t.screen()); k++) {
@@ -230,6 +247,8 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     await t.waitFor("Model roles", 10_000)
     await t.waitFor("decisions: openrouter:e2e/one", 10_000)
     expect(t.screen()).toContain("default: openrouter:e2e/one")
+    expect(t.screen()).not.toContain("Providers")
+    expect(t.screen()).not.toContain("Connection settings")
     t.press("esc")
     await t.waitGone("Model roles", 10_000)
   })
@@ -276,8 +295,8 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     const t = await s.open()
     // The default is set, yet no provider answers: Setup is back.
     await t.waitFor("0 providers ready", 30_000)
-    expect(t.screen()).toContain("Model roles")
-    expect(t.screen()).toContain("default: openrouter:e2e/one")
+    expect(t.screen()).toContain("Providers")
+    expect(t.screen()).not.toContain("Model roles")
   })
 
   proves("S-0090", async (s) => {
@@ -407,10 +426,9 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
 
   proves("S-0032", async (s) => {
     const t = termOf(s.term, "S-0032")
-    // /login opens roles; ] focuses Providers, then the key's field and d clear it.
-    await command(t, "/login")
+    // /providers focuses its root list, then the key's field and d clear it.
+    await command(t, "/providers")
     await t.waitFor("Providers", 10_000)
-    t.press("]")
     await Bun.sleep(200)
     for (let k = 0; k < 4 && !/┃ openrouter/.test(t.screen()); k++) {
       t.press("down")

@@ -15,6 +15,10 @@
     {
       "to": "ST-0026",
       "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0150",
+      "type": "gherkin/given"
     }
   ],
   "id": "S-0034",

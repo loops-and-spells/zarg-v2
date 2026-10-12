@@ -2,7 +2,7 @@ import { Cause, Effect, Redacted, Semaphore } from "effect"
 import { defineView, type Layout, layoutOf, type Surface } from "@zarg/view"
 import { type Config, type Env, type Model, ModelError, type Provider, type Secrets } from "@zarg/model"
 
-/** The Setup view (agent `core:setup`): review both model roles, providers and login. */
+/** The core setup sheet hosts two separate workflows: provider connections or model roles. */
 const SetupView = defineView("setup", {
   summary: { kind: "text", role: "summary", title: "" },
   models: {
@@ -32,17 +32,18 @@ const SetupView = defineView("setup", {
     role: "primary",
     title: "Providers",
     columns: [{ id: "provider", label: "provider", filter: "none" }, { id: "state", label: "state", filter: "none" }],
-    actions: [{ id: "login", label: "Log in", on: "row", default: true }],
+    actions: [{ id: "login", label: "Configure", on: "row", default: true }],
   },
   fields: {
     kind: "table",
     role: "primary",
-    title: "Log in",
+    title: "Connection settings",
     columns: [{ id: "name", label: "setting", filter: "none" }, { id: "about", label: "", filter: "none" }],
     actions: [
       { id: "set", label: "Set", on: "row", default: true, input: "the value" },
       { id: "clear", label: "Clear", key: "d", on: "row" },
       { id: "done", label: "Check and save", key: "c", on: "none" },
+      { id: "back", label: "Back to providers", key: "b", on: "none" },
     ],
   },
 
@@ -86,6 +87,7 @@ const k = (n: number) => (n >= 1024 ? `${Math.round(n / 1024)}k` : String(n))
 export const makeSetup = (d: SetupDeps) => {
   const AGENT = "setup"
   let started = false
+  let mode: "providers" | "models" = "models"
   let selected: string | undefined
   // @scenario S-0132 S-0133
   // Only explicit roles seed the draft: the config's fallback is not an operator's decision choice.
@@ -115,15 +117,19 @@ export const makeSetup = (d: SetupDeps) => {
     if (unchecked.length > 0) yield* check(unchecked)
     const states = d.providers.map((p) => ({ p, s: known.get(p.name)! }))
     const ready = states.filter((x) => x.s.ok)
+    const providerSummary = selected === undefined
+      ? `${ready.length} provider${ready.length === 1 ? "" : "s"} ready\nChoose a provider to manage its connection · /models to assign model roles`
+      : `${selected} · ${known.get(selected)?.text ?? "not checked"}\nSet the connection values this provider needs, then c to check and save · Esc back to providers`
     // @scenario S-0039
-    set("summary", { markdown: `${failure !== undefined ? `✗ ${failure}. Choose a role to pick another model.\n\n` : ""}${ready.length} provider${ready.length === 1 ? "" : "s"} ready · default: ${pending.default ?? "not chosen"} · decisions: ${pending.decisions ?? "not chosen"}\n${openRole !== undefined ? `Choose ${openRole === "default" ? "the default model" : "the decision model"} · Esc back to roles` : pending.default === undefined || pending.decisions === undefined ? "Choose both roles to enable Save" : "Review both choices, then s to save"}${d.paused?.() === true ? " · warming waits for /resume" : ""}${ready.length === 0 ? "\nLog in to a provider first (⏎ on it)." : ""}` })
+    const rolesSummary = `${failure !== undefined ? `✗ ${failure}. Choose a role to pick another model.\n\n` : ""}default: ${pending.default ?? "not chosen"} · decisions: ${pending.decisions ?? "not chosen"}\n${openRole !== undefined ? `Choose ${openRole === "default" ? "the default model" : "the decision model"} · Esc back to roles` : pending.default === undefined || pending.decisions === undefined ? "Choose both roles to enable Save" : "Review both choices, then s to save"}${d.paused?.() === true ? " · warming waits for /resume" : ""}${ready.length === 0 ? "\nNo providers ready. Use /providers to configure a connection first." : ""}`
+    set("summary", { markdown: mode === "providers" ? providerSummary : rolesSummary })
     // @scenario S-0132 S-0133
     set("roles", {
-      hidden: selected !== undefined || openRole !== undefined,
+      hidden: mode !== "models" || openRole !== undefined,
       rows: (["default", "decisions"] as const).map((role, i) => ({ id: role, cells: { role: `${i + 1} · ${role}`, model: `${pending[role] ?? "not chosen"}${pending[role] !== own(role === "decisions" ? "decision" : role) ? " ⚠ pending" : ""}` } })),
       actions: pending.default !== undefined && pending.decisions !== undefined && openRole === undefined ? ["role", "save"] : ["role"],
     })
-    set("providers", { rows: states.map(({ p, s }) => ({ id: p.name, cells: { provider: p.name, state: s.text } })) })
+    set("providers", { hidden: mode !== "providers" || selected !== undefined, rows: states.map(({ p, s }) => ({ id: p.name, cells: { provider: p.name, state: s.text } })) })
     const sel = d.providers.find((p) => p.name === selected)
     const fields = sel === undefined ? [] : yield* d.env.fields(sel.envKeys).pipe(Effect.orElseSucceed(() => []))
     const rows = yield* Effect.forEach(fields, (f) =>
@@ -134,19 +140,20 @@ export const makeSetup = (d: SetupDeps) => {
         ...(f.sensitive ? { secret: true } : v !== undefined && !Redacted.isRedacted(v) ? { text: v } : {}),
       })),
     )
-    set("fields", { hidden: sel === undefined, rows })
-    set("models", { hidden: openRole === undefined, actions: openRole === undefined ? [] : ["pick", "back"], rows: ready.flatMap(({ p, s }) => (s.ok ? s.models.map((m) => ({ id: `${p.name}:${m.id}`, cells: { model: `${p.name}:${m.id}`, about: [m.contextLength > 0 ? k(m.contextLength) : "", ...m.capabilities].filter((x) => x !== "").join(" · ") } })) : [])) })
+    set("fields", { hidden: mode !== "providers" || sel === undefined, rows })
+    set("models", { hidden: mode !== "models" || openRole === undefined, actions: openRole === undefined ? [] : ["pick", "back"], rows: ready.flatMap(({ p, s }) => (s.ok ? s.models.map((m) => ({ id: `${p.name}:${m.id}`, cells: { model: `${p.name}:${m.id}`, about: [m.contextLength > 0 ? k(m.contextLength) : "", ...m.capabilities].filter((x) => x !== "").join(" · ") } })) : [])) })
   })
   // @scenario S-0084 S-0030 S-0086 S-0087
-  const open = (_at?: "providers" | "models") =>
+  const open = (at: "providers" | "models" = "models") =>
     Effect.gen(function* () {
+      mode = at
       pending = { default: own("default"), decisions: own("decision") }
       openRole = undefined
       selected = undefined
       yield* check(d.providers.map((p) => p.name))
       if (!started) {
         started = true
-        d.agentEvents("core", { event: "start", id: AGENT, title: "setup", task: "Set up providers, then review and save both model roles", view: "setup" })
+        d.agentEvents("core", { event: "start", id: AGENT, title: "setup", task: "Manage provider connections or model roles", view: "setup" })
       }
       yield* render
       d.agentEvents("core", { event: "open", surfaces: [{ surface: "setup", agent: AGENT, focus: true }], gesture: true })
@@ -170,6 +177,7 @@ export const makeSetup = (d: SetupDeps) => {
       }
       // @scenario S-0026
       if (action === "login") {
+        mode = "providers"
         selected = rows[0]
         openRole = undefined
         yield* render
@@ -216,17 +224,19 @@ export const makeSetup = (d: SetupDeps) => {
         yield* render
         return { notice: s.ok ? `${p.name}: reachable, ${s.models.length} model${s.models.length === 1 ? "" : "s"}` : `${p.name}: ${s.text.replace(/^[✗◇] /, "")}` }
       }
-      // @scenario S-0132
+      // @scenario S-0132 S-0086 S-0026
       if (action === "back" || action === "cancel") {
+        selected = undefined
         if (action === "cancel") pending = { default: own("default"), decisions: own("decision") }
         openRole = undefined
         yield* render
-        return { notice: action === "cancel" ? "model choices discarded" : "review both roles, then s to save" }
+        return { notice: mode === "providers" ? "provider connections · /models to assign model roles" : action === "cancel" ? "model choices discarded" : "review both roles, then s to save" }
       }
       // @scenario S-0132 S-0133
       if (action === "role") {
         const role = rows[0]
         if (role !== "default" && role !== "decisions") return { notice: "pick a role" }
+        mode = "models"
         openRole = role
         selected = undefined
         yield* render
@@ -250,6 +260,7 @@ export const makeSetup = (d: SetupDeps) => {
       }
       // @scenario S-0132 S-0085
       if (action === "save") {
+        if (mode !== "models") return { notice: "use /models to save model roles" }
         if (pending.default === undefined || pending.decisions === undefined) return { notice: `both roles are needed: ${pending.default === undefined ? "default" : "decisions"} is not chosen` }
         const before = yield* d.writeUserConfig({ default: pending.default, decision: pending.decisions })
         yield* d.reloadConfig.pipe(Effect.catch((e) => Effect.andThen(Effect.andThen(d.restoreUserConfig(before), Effect.ignore(d.reloadConfig)), Effect.fail(e))))

@@ -19,8 +19,8 @@
   ],
   "id": "S-0086",
   "props": {
-    "title": "Operator reopens setup with /login",
-    "when": "the operator runs /login"
+    "title": "Operator opens provider management",
+    "when": "the operator runs /providers"
   },
   "type": "gherkin/scenario"
 }

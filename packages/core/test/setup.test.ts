@@ -90,6 +90,64 @@ const setupIn = async (w: ReturnType<typeof world>, opts: Partial<Pick<SetupDeps
 const run = <A>(e: Effect.Effect<A, unknown>) => Effect.runPromise(e as Effect.Effect<A>)
 const sectionData = (events: ReadonlyArray<Record<string, unknown>>, section: string) => events.filter((e) => e.event === "set" && e.section === section).at(-1)?.data as { rows?: ReadonlyArray<{ id: string; cells: Record<string, string>; secret?: boolean }>; markdown?: string; actions?: ReadonlyArray<string>; hidden?: boolean } | undefined
 
+// @scenario S-0086 S-0087 S-0026 S-0027
+describe("separate provider and model workflows", () => {
+  const seed = '[providers.fake]\nbase_url = "x"\n[roles]\ndefault = "fake:big"\ndecision = "fake:big"\n'
+  test("each command shows only its workflow, including after reopening", async () => {
+    const { s, events } = await setupIn(world({ userConfig: seed, values: { [KEY]: "good" } }))
+    await run(s.open("providers"))
+    expect(sectionData(events, "providers")?.hidden).toBe(false)
+    expect(sectionData(events, "roles")?.hidden).toBe(true)
+    expect(sectionData(events, "summary")?.markdown).not.toContain("Save")
+    await run(s.open("models"))
+    expect(sectionData(events, "providers")?.hidden).toBe(true)
+    expect(sectionData(events, "roles")?.hidden).toBe(false)
+    await run(s.act("role", ["default"], undefined))
+    expect(sectionData(events, "models")?.hidden).toBe(false)
+    expect(sectionData(events, "providers")?.hidden).toBe(true)
+    await run(s.open("providers"))
+    expect(sectionData(events, "models")?.hidden).toBe(true)
+    expect(sectionData(events, "providers")?.hidden).toBe(false)
+  })
+  test("provider settings return to the providers root on Back and successful check without changing roles or warming", async () => {
+    let warms = 0
+    const { s, events, config, writes } = await setupIn(world({ userConfig: seed, values: { [KEY]: "good" } }), { paused: () => true, onDefault: Effect.sync(() => { warms++; return true }) })
+    await run(s.open("providers"))
+    await run(s.act("login", ["fake"], undefined))
+    expect(sectionData(events, "providers")?.hidden).toBe(true)
+    expect(sectionData(events, "fields")?.hidden).toBe(false)
+    await run(s.act("back", [], undefined))
+    expect(sectionData(events, "fields")?.hidden).toBe(true)
+    expect(sectionData(events, "providers")?.hidden).toBe(false)
+    await run(s.act("login", ["fake"], undefined))
+    await run(s.act("done", [], undefined))
+    expect(sectionData(events, "fields")?.hidden).toBe(true)
+    expect(sectionData(events, "providers")?.hidden).toBe(false)
+    expect(sectionData(events, "roles")?.hidden).toBe(true)
+    expect(writes.every((edit) => edit.default === undefined && edit.decision === undefined)).toBe(true)
+    expect(config.roles.default).toBe("fake:big")
+    expect(warms).toBe(0)
+    expect(events.some((e) => e.event === "close")).toBe(false)
+  })
+  test("a provider without credential fields has no invented login inputs", async () => {
+    const w = world({ userConfig: seed, values: { [KEY]: "good" } })
+    w.provider = { ...w.provider, envKeys: [], settings: { base_url: "http://local.invalid" } }
+    const { s, events } = await setupIn(w)
+    await run(s.open("providers"))
+    await run(s.act("login", ["fake"], undefined))
+    expect(sectionData(events, "fields")?.rows).toEqual([])
+    await run(s.act("done", [], undefined))
+    expect(sectionData(events, "providers")?.hidden).toBe(false)
+    expect(sectionData(events, "roles")?.hidden).toBe(true)
+  })
+  test("models with no answering provider points to /providers without embedding its settings", async () => {
+    const { s, events } = await setupIn(world())
+    await run(s.open("models"))
+    expect(sectionData(events, "summary")?.markdown).toContain("/providers")
+    expect(sectionData(events, "providers")?.hidden).toBe(true)
+  })
+})
+
 describe("first-run setup", () => {
   // @scenario S-0084
   test("not set up: needed, and open starts the core:setup agent, fills its sections and opens its sheet", async () => {
