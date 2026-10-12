@@ -4,6 +4,7 @@ import { Backlog } from "@zarg/plugin-backlog/contract"
 import { Gherkin } from "@zarg/plugin-gherkin/contract"
 import { Agents, Clock, Config, Decisions, definePlugin, Entities, Models, Views } from "@zarg/plugin-sdk"
 import { makeTriage } from "./triage"
+import { makeRefinementWorker } from "./review"
 import { rollupView, workerView } from "./view"
 import { RollupView, WorkerView } from "./views"
 
@@ -116,8 +117,22 @@ export default definePlugin({
       workers,
       config?.reasoning === true,
     )
+    const reviewWorker = makeRefinementWorker({
+      work: () => backlog.reviewWork({}),
+      complete: messages => models.complete({ role: "driver", messages, maxTokens: 2048, reasoning: { enabled: false } }),
+      revised: r => backlog.revised(r),
+      status: text => log("triage", text),
+      enabled: () => !t.state().paused,
+    }, workers)
     return {
-      tick: () => Effect.as(t.tick, null),
+      tick: () => Effect.gen(function* () {
+        // Work is durable in backlog; the core calls tick only through its paused-session gate.
+        // Queue accepted batches before t.tick looks for them. Refinements run in the background.
+        yield* backlog.reviewWork({})
+        yield* Effect.forkDetach(Effect.ignore(reviewWorker.tick))
+        yield* t.tick
+        return null
+      }),
       act: ({ agent, action, rows }: { agent: string; action: string; rows: ReadonlyArray<string> }) =>
         Effect.gen(function* () {
           if (action === "pause") {

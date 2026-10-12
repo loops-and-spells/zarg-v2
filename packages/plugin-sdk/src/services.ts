@@ -85,6 +85,7 @@ export class Attention extends Context.Service<Attention, {
 }>()("@zarg/plugin-sdk/Attention") {}
 /** A topic for the operator's inbox: what it is, who it blocks, the answers it takes, the evidence. */
 export interface TopicInput {
+  readonly review?: ReadonlyArray<import("@zarg/entities").ReviewEntry>
   readonly kind: string
   readonly title: string
   readonly why: string

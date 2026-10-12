@@ -1,0 +1,44 @@
+{
+  "scenario": "S-0134",
+  "version": "04fd239c1d31",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T09-04-02.162Z",
+  "journey": "J-0006",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T09:04:21.551Z",
+  "ms": 1455,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0134/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0134/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0134/3-step.cast",
+      "meta": {
+        "startAt": 3.8
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/client/src/inbox-review.ts": "s:b0566fdbdaaf51e3228c7488643609e09ec13178",
+    "packages/client/test/inbox-review.test.ts": "s:a3ed75ba4911ec4ca143fd748e996dcf44a6b906",
+    "packages/core/src/inbox.ts": "s:b560aa5c10d3f8d4c5097d2170dfea108f6d16db",
+    "packages/core/test/inbox-review.test.ts": "s:b5f4b368fb6a61bbc208ac65b5576f9629d54b8e",
+    "packages/core/test/inbox-routes.test.ts": "s:f3d2d7bbf363f53e344ad7d505c7698fe889838c",
+    "packages/plugin-backlog/src/review.ts": "s:80c4aa74b6155790cf8aba93baf4515689805331",
+    "packages/view-tui/src/inbox-review-keys.ts": "s:e1d919289315441b757c17cfe9061bb11c5b7ea5",
+    "packages/view-tui/src/inbox-review.tsx": "s:9f33f725710bbcf2a1852b7482b403dad933d3fa",
+    "packages/view-tui/test/inbox-review-render.test.tsx": "s:2065d0257ddb94869c6eeed78155782008b199c6",
+    "packages/view-tui/test/inbox-review.test.ts": "s:84d0d031554e1a386bbe1cc0f49f02b825caa19b"
+  }
+}

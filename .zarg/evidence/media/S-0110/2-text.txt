@@ -1,25 +1,36 @@
-{
-  "id": "B-03",
-  "status": "backlog",
-  "title": "Undo a removal",
-  "journey": "Assign chores",
-  "scenarios": [
-    {
-      "ref": "gherkin/scenario:S-0002@000000000000"
-    }
-  ],
-  "changes": [
-    {
-      "tool": "edit-scenario",
-      "params": {
-        "id": "S-0002",
-        "title": "Parent removes a chore and can undo it"
+[
+  {
+    "title": "Keep the reason visible",
+    "journey": "Inbox review fixture",
+    "scenarios": [
+      {
+        "ref": "gherkin/scenario:S-0001@b5bf6754bdb7"
       }
-    }
-  ],
-  "feedback": [],
-  "steps": [
-    "Retitle S-0002"
-  ],
-  "events": []
-}
+    ],
+    "changes": [
+      {
+        "tool": "edit-scenario",
+        "params": {
+          "id": "S-0001",
+          "title": "Operator reviews a finding with a visible reason"
+        }
+      }
+    ],
+    "feedback": [
+      "F-00000001"
+    ],
+    "steps": [
+      "Show the reason beside the finding."
+    ],
+    "persona": "Operator",
+    "severity": "high",
+    "id": "B-01",
+    "status": "backlog",
+    "events": [
+      {
+        "what": "planned",
+        "by": "Triage Agent"
+      }
+    ]
+  }
+]

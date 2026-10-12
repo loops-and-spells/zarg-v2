@@ -1,0 +1,48 @@
+{
+  "scenario": "S-0138",
+  "version": "6ba5e2be790f",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T09-04-02.162Z",
+  "journey": "J-0006",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T09:04:21.961Z",
+  "ms": 408,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0138/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "whole draft including hidden choices",
+      "path": "media/S-0138/2-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0138/3-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0138/4-step.cast",
+      "meta": {
+        "startAt": 1.1
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/client/src/inbox-review.ts": "s:eaf12a70622bbc4eb5b387f1a37c171caf105e21",
+    "packages/client/test/inbox-review.test.ts": "s:6f0fa090329301c3976e0bca4137bf88cba2ec3f",
+    "packages/view-tui/src/inbox-review-keys.ts": "s:e1d919289315441b757c17cfe9061bb11c5b7ea5",
+    "packages/view-tui/src/inbox-review.tsx": "s:9f33f725710bbcf2a1852b7482b403dad933d3fa",
+    "packages/view-tui/test/inbox-review-render.test.tsx": "s:2065d0257ddb94869c6eeed78155782008b199c6",
+    "packages/view-tui/test/inbox-review.test.ts": "s:5b30a0b44982e9dcf7db68f417e19acf7956dda0"
+  }
+}

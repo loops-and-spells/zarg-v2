@@ -1,13 +1,13 @@
 {
   "scenario": "S-0093",
   "version": "37258e23ad70",
-  "commit": "722dc14a",
-  "run": "e2e-2026-10-12T04-10-00.675Z",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T09-04-02.162Z",
   "journey": "J-0006",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T04:10:07.829Z",
-  "ms": 57,
+  "at": "2026-10-12T09:04:09.277Z",
+  "ms": 58,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -30,10 +30,10 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/inbox.ts": "s:6f74bfe42313be49d442496746cbc3638a56f536",
+    "packages/core/src/inbox.ts": "s:c5fb1445a7ef068a02c0f82a95d57b1a962faad5",
     "packages/core/test/inbox-routes.test.ts": "s:83b5c9cf90dfeb29a33d660df1fed54d90e61b91",
     "packages/core/test/inbox.test.ts": "s:285c679ef4b4bd1ac37dc2b568a2111527e4bf2f",
-    "packages/view-tui/src/inbox-keys.ts": "s:846f78c9015db74b40665d5c16611f758f80bad7",
+    "packages/view-tui/src/inbox-keys.ts": "s:484f592a1a4ae2cb5287c0f81c074e43868c95c0",
     "packages/view-tui/test/inbox.test.ts": "s:92d59ce9e7d6b4f0d273540715ec07fdd10f7a36"
   }
 }

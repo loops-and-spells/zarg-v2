@@ -1,0 +1,8 @@
+{
+  "edges": [],
+  "id": "ST-0156",
+  "props": {
+    "text": "findings marked Refine wait for revision with their comments"
+  },
+  "type": "gherkin/state"
+}

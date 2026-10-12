@@ -1,0 +1,40 @@
+                       │ ← Inbox · Inbox review fixture: 3 feedback entries want your call                              
+ ◆ zarg                │ Accept approves planning, never code changes.                                                  
+   project · main      │                                                                                                
+                       │ v Needs review  s Priority first  p Severity: All  k Type: All                                 
+ VIEWS               5 │ f Search: scenario or text  0 Reset                                                            
+▍ ▤ Inbox            2 │                                                                                                
+  ▤ Feedback           │ 1 / 3 findings                 Concrete revision: show the denial reason beside the finding.   
+  ▤ Backlog            │ S-0001 · low                   Concrete revision: show the denial reason beside the            
+  ▤ Journeys           │ Concrete revision: show the d… finding.                                                        
+  ▤ Intents            │ pending                                                                                        
+                       │                                Earlier finding · refine                                        
+ AGENTS              5 │                                Refine target needs concrete wording.                           
+  ▾ zarg           0/0 │                                Your comment: Show the denial reason beside this finding.       
+  └ ✓ driver 1    done │                                                                                                
+  ▾ triage        done │                                                                                                
+  └ ✓ triage      done │                                                                                                
+  ✓ intent        done │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                c Comment · required for Refine                                 
+                       │                                Add context before choosing an action.                          
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                a Accept →  x Reject →  r Refine →                              
+                       │                                Backspace clears a draft decision                               
+                       │                                                                                                
+                       │ 0 accept · 0 reject · 0 refine · 1 pending                                                     
+                       │ Enter Submit review   d Review all drafts                                                      
+                       │ · zarg is resumed: warming the default model, then it takes its turns                          
+                       │ zarg Noted.                                                                                    
+                       │   c comment   a/x/r accept/reject/refine   ⏎ Submit review   v/s/f filter/sort/search   esc bac

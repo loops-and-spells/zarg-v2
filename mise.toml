@@ -44,6 +44,11 @@ description = "End-to-end proof, fast tier: journeys with no model turns, each o
 depends = ["build:plugins"]
 run = "mise x -- bun packages/e2e/src/run.ts"
 
+[tasks."e2e:inbox-review"]
+description = "Inbox review and legacy inbox terminal proofs in disposable projects with scripted models (no live inference)"
+depends = ["build:plugins"]
+run = "E2E_TIER=fast mise x -- bun test packages/e2e/journeys/J-0006.test.ts"
+
 [tasks."e2e:full"]
 description = "End-to-end proof, every journey, on the live zarg-router models (deepseek-v4.1-flash-exl3, h2o-lightning-4b; never started or loaded by the suite)"
 depends = ["build:plugins"]

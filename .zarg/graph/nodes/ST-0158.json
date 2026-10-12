@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0158",
+  "props": {
+    "terminal": true,
+    "text": "the revised finding awaits a fresh decision beside its earlier comments"
+  },
+  "type": "gherkin/state"
+}

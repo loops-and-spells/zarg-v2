@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0165",
+  "props": {
+    "terminal": true,
+    "text": "comments survive changing filters or topics"
+  },
+  "type": "gherkin/state"
+}

@@ -64,6 +64,19 @@ test("POST /inbox/:id/answer answers; a second answer is 409 with the topic's st
   expect((await post(`/inbox/${q}/reply`, {}))[0]).toBe(409)
 })
 
+// @scenario S-0134 S-0135
+test("review routes preserve drafts on conflicts and unavailable owners, including malformed submit bodies", async () => {
+  const { inbox, post } = await setup()
+  const entry = { id: "F-1", version: "v1", ref: "gherkin/scenario:S-1", title: "Finding", note: "Finding", kind: "gap", severity: "high" as const, status: "pending" as const, created: 1, updated: 1, history: [] }
+  const id = await Effect.runPromise(inbox.post({ plugin: "backlog" }, { kind: "feedback", title: "Review", why: "review", review: [entry] }))
+  const entries = [{ id: entry.id, version: entry.version, decision: "accept" as const, comment: "Keep this." }]
+  expect((await post(`/inbox/${id}/review-draft`, { revision: 0, entries }))[0]).toBe(200)
+  expect((await post(`/inbox/${id}/review-draft`, { revision: 0, entries: [] }))[0]).toBe(409)
+  expect((await post(`/inbox/${id}/review-submit`, { revision: 1 }))[0]).toBe(409)
+  expect((await post(`/inbox/${id}/review-submit`, null))[0]).toBe(409)
+  expect(inbox.list()[0]?.reviewDraft?.entries).toEqual(entries)
+})
+
 // @scenario S-0125
 const message = (id: string) => ({ id, role: "user", content: "hello" })
 test("POST /runs refuses a message run while paused; a resume-only run proceeds; a retry after resume carries the message", async () => {

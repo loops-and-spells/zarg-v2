@@ -1,4 +1,5 @@
-import { openTopics, type SessionState, sortTopics, type Topic } from "@zarg/client"
+import { topicRows, TOPIC_DEFAULTS, type SessionState, type Topic } from "@zarg/client"
+import { reviewKey } from "./inbox-review-keys"
 import { type Action, goTo, type Ui } from "./view"
 
 type Key = { readonly name: string; readonly sequence?: string; readonly ctrl?: boolean; readonly meta?: boolean; readonly shift?: boolean }
@@ -7,7 +8,7 @@ type Out = { readonly ui: Ui; readonly action?: Action }
 // @scenario S-0092
 /** The inbox's rows: open topics, most urgent first (`a`: every topic, answered and moot ones too). */
 export const inboxRows = (ui: Ui, s: SessionState): ReadonlyArray<Topic> =>
-  ui.inbox.all ? sortTopics(Object.values(s.thread.inbox ?? {}), Date.now()) : openTopics(s.thread)
+  topicRows(Object.values(s.thread.inbox ?? {}), { ...TOPIC_DEFAULTS, ...ui.inbox.filters, ...(ui.inbox.all ? { status: "all" } : {}) })
 
 /** The highlighted row: the topic it was on, wherever the list moved it (topics settle, others arrive); else the same place. */
 export const inboxCursor = (ui: Ui, rows: ReadonlyArray<Topic>) => {
@@ -27,11 +28,13 @@ const answersOf = (t: Topic | undefined) => t?.answers ?? []
 /** Opening a topic (Enter or a click): the keys to the inbox, its recommended answer highlighted; a report (nothing to answer) is read by being opened. */
 export const openTopicUi = (ui: Ui, t: Topic): Out => ({
   ui: { ...withInbox(ui, { open: t.id, at: t.id, pick: Math.max(0, answersOf(t).findIndex((a) => a.recommended === true)), typing: undefined }), focus: "tile", seen: { ...ui.seen, [`inbox:${t.id}`]: 1 } },
-  ...(t.state === "open" && !t.blocking && answersOf(t).length === 0 ? { action: { type: "read-topic" as const, id: t.id } } : {}),
+  ...(t.state === "open" && t.review === undefined && !t.blocking && answersOf(t).length === 0 ? { action: { type: "read-topic" as const, id: t.id } } : {}),
 })
 
 /** A key in the inbox: the list (move, open, mark, batch, snooze) or the open topic (answer, reason, snooze, back). */
 export const inboxKey = (ui: Ui, s: SessionState, k: Key): Out => {
+  const reviewed = reviewKey(ui, s, k)
+  if (reviewed !== undefined) return reviewed
   const rows = inboxRows(ui, s)
   const typing = ui.inbox.typing
   // A reason being typed: printable keys, Backspace, Enter sends it with the highlighted answer, Esc drops it.
@@ -80,6 +83,7 @@ export const inboxKey = (ui: Ui, s: SessionState, k: Key): Out => {
   if (k.name === "a") return { ui: withInbox(ui, { all: !ui.inbox.all, cursor: 0, at: undefined }) }
   if (k.name === "escape" && ui.inbox.marked.length > 0) return { ui: withInbox(ui, { marked: [] }) }
   if (here === undefined) return { ui }
+  if (here.review !== undefined && (digit(k) !== undefined || k.name === "space")) return { ui }
   if (k.name === "return") return openTopicUi(ui, here)
   // @scenario S-0095
   if (k.name === "space") {

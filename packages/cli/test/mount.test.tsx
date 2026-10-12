@@ -17,6 +17,8 @@ const opened = (state: SessionState) => {
     pluginCommands: () => [],
     act: () => Promise.resolve(),
     answerAgent: () => Promise.resolve(),
+    draftReview: async () => ({ ok: true, notice: "saved" }),
+    submitReview: async () => ({ ok: true, notice: "submitted" }),
     answerPrompt: () => Promise.resolve(), answerTopic: () => Promise.resolve(), answerTopics: () => Promise.resolve(), snoozeTopic: () => Promise.resolve(), readTopic: () => Promise.resolve(), replyTopic: () => Promise.resolve(),
     closePrompt: () => Promise.resolve(),
     archive: () => Promise.resolve(),

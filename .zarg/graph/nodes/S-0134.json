@@ -1,0 +1,34 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "J-0006",
+      "type": "gherkin/in"
+    },
+    {
+      "to": "ST-0106",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0151",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0152",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0153",
+      "type": "gherkin/then"
+    }
+  ],
+  "id": "S-0134",
+  "props": {
+    "title": "Operator stages a finding decision",
+    "when": "the operator chooses a finding review action"
+  },
+  "type": "gherkin/scenario"
+}

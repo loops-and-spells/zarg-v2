@@ -45,13 +45,13 @@
   "code": {
     "packages/agent-zarg/src/thread.ts": "s:08eb8096536991f52a7f0cf8dfbe6255461a165b",
     "packages/agent-zarg/test/thread.test.ts": "s:0cc0ede3d55e4f14a4b7187a123fccc508605ee8",
-    "packages/core/src/inbox.ts": "s:dae468d84f89ec134eec28e96dc3bba2932f1ef7",
+    "packages/core/src/inbox.ts": "s:6d93890e2f2ee730873c19e74981da76110a13ae",
     "packages/core/src/live.ts": "s:ec3a45966c1f368b48463683176bf73f56e136f6",
     "packages/core/test/inbox.test.ts": "s:fa4454be1ec37d7a7fe853ab00e9e9a36981ccb8"
   },
   "carried": {
-    "from": "984c7b52b22261b8cf7280de513b2715d82e2cd0",
-    "why": "In-session code review: only setup Save warm callback and optional newWarmup(defaultOnly=false) changed in live.ts. This journey never saves setup roles; existing no-argument startup/resume warm behavior is identical. Durable question persistence, restart replay and answer delivery are unchanged. Original passing execution retained; not rerun.",
-    "at": "2026-10-12T06:39:36.842Z"
+    "from": "eab0e90efed3d4869b23e407e2b31d80989e9999",
+    "why": "Inline exact-diff review: review fields, serialized review routes and the reviewed callback are additive. Durable zarg questions have no review field; load/replay, raise, ordinary answer delivery and thread restart handling are unchanged. Current inbox/thread tests pass. Original live question/restart execution retained, not rerun.",
+    "at": "2026-10-12T08:57:07.172Z"
   }
 }

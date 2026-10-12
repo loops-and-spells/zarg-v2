@@ -2,12 +2,12 @@
 
 exports[`tui frames an inquiry: picker with the recommended option preselected and its why; agents pane; status line 1`] = `
 "                       │  inbox   0 open                                                                      
- ◆ zarg                │  Nothing needs you.                                                                  
-   zarg-v2 · main      │                                                                                      
-                       │                                                                                      
- VIEWS               1 │                                                                                      
+ ◆ zarg                │                                                                                      
+   zarg-v2 · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All          
+                       │  f Search: topic or source                                                           
+ VIEWS               1 │  0 Reset filters · click a control to cycle its options                              
 ▍ ▤ Inbox              │                                                                                      
- AGENTS              2 │                                                                                      
+ AGENTS              2 │  Nothing needs you.                                                                  
   ▾ driver 1      3/25 │                                                                                      
   └ ✓ research 2  done │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
                        │     zarg   esc closes                                                                
@@ -30,12 +30,12 @@ exports[`tui frames an inquiry: picker with the recommended option preselected a
 
 exports[`tui frames a run error shows its kind and message in the conversation 1`] = `
 "                       │  inbox   0 open                                                                      
- ◆ zarg                │  Nothing needs you.                                                                  
-   zarg-v2 · main      │                                                                                      
-                       │                                                                                      
- VIEWS               1 │                                                                                      
+ ◆ zarg                │                                                                                      
+   zarg-v2 · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All          
+                       │  f Search: topic or source                                                           
+ VIEWS               1 │  0 Reset filters · click a control to cycle its options                              
 ▍ ▤ Inbox              │                                                                                      
- AGENTS              0 │                                                                                      
+ AGENTS              0 │  Nothing needs you.                                                                  
   no agents yet        │                                                                                      
                        │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
                        │     zarg   esc closes                                                                

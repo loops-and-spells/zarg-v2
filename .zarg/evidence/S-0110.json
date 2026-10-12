@@ -1,13 +1,13 @@
 {
   "scenario": "S-0110",
   "version": "43e0a0748119",
-  "commit": "b2acbc8c",
-  "run": "e2e-2026-10-07T00-17-38.520Z",
-  "journey": "J-0008",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T09-04-02.162Z",
+  "journey": "J-0006",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-07T00:42:32.779Z",
-  "ms": 6,
+  "at": "2026-10-12T09:04:26.242Z",
+  "ms": 3261,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -16,7 +16,7 @@
     },
     {
       "kind": "evidence-terminal/text",
-      "caption": "the plan triage drafted",
+      "caption": "accepted finding becomes a Backlog plan, not a code change",
       "path": "media/S-0110/2-text.txt",
       "meta": {
         "fold": false
@@ -32,15 +32,15 @@
       "caption": "the step as it played",
       "path": "media/S-0110/4-step.cast",
       "meta": {
-        "startAt": 41.8
+        "startAt": 2.5
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/agent-triage/src/triage.ts": "b:6ced4fa7605cbda90809b96410251ce60801b994",
-    "packages/agent-triage/test/triage.test.ts": "b:14f39803c17b0e14d1895946aaa51163bc5acaa4",
-    "packages/plugin-backlog/src/index.ts": "b:9c6986b7322cdaa9f1fc2f4d41205be8674611eb",
-    "packages/plugin-backlog/test/triage.test.ts": "b:05a916ccb61e95ac478a7fda2f57cfb1b4aebcce"
+    "packages/agent-triage/src/triage.ts": "s:35e3d9f846cc5ec195d97a03e0c661b300b543a5",
+    "packages/agent-triage/test/triage.test.ts": "s:9e69d6064d8f6300549d479476ad7625e88a29d7",
+    "packages/plugin-backlog/src/index.ts": "s:030a21a04c3e4d0e71cd4fb5cd2412fc48ca06eb",
+    "packages/plugin-backlog/test/triage.test.ts": "s:01403cf7040a6edbb5871bf6d4bf686cbf3d6ae2"
   }
 }

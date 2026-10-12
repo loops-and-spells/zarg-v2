@@ -1,0 +1,8 @@
+{
+  "edges": [],
+  "id": "ST-0153",
+  "props": {
+    "text": "the review waits for submission"
+  },
+  "type": "gherkin/state"
+}

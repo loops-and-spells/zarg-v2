@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0160",
+  "props": {
+    "terminal": true,
+    "text": "rejected siblings remain dismissed"
+  },
+  "type": "gherkin/state"
+}

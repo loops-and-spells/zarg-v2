@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0161",
+  "props": {
+    "terminal": true,
+    "text": "matching topics appear in the chosen order"
+  },
+  "type": "gherkin/state"
+}

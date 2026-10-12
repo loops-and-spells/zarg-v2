@@ -1,12 +1,12 @@
 {
   "scenario": "S-0108",
   "version": "54504fb8b42e",
-  "commit": "c3c0f567",
-  "run": "e2e-2026-10-12T03-40-00.094Z",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T08-50-59.510Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T03:40:14.080Z",
+  "at": "2026-10-12T08:51:13.431Z",
   "ms": 2008,
   "media": [
     {
@@ -38,7 +38,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/plugin-backlog/src/index.ts": "s:237db16b0ff9a8d8f095d3d571f50e725cc59049",
+    "packages/plugin-backlog/src/index.ts": "s:00927c7d7b907c4a9ea7c022f16538eee82dd58f",
     "packages/plugin-backlog/src/stages.ts": "s:09a7478f97a4f6dada85e9975188d61a4fb0692b",
     "packages/plugin-backlog/test/plugin.test.ts": "s:9a047c422b78138b0585d504ab11892a7df83226",
     "packages/plugin-backlog/test/stages.test.ts": "s:227ee38eff8b7bd3391986b60802247abb655d7c"

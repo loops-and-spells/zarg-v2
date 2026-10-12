@@ -1,0 +1,103 @@
+{
+  "kind": "question",
+  "title": "Inbox review fixture: 3 feedback entries want your call",
+  "why": "rehearse asks",
+  "evidence": "- S-0001 (gap, high): High finding needs planning.\n- S-0001 (friction, medium): Medium finding can be dismissed.\n- S-0001 (feature, low): Refine target needs concrete wording.\n\nGo through them one by one in Feedback (o), or decide them all here.",
+  "key": "ask:Inbox review fixture",
+  "review": [
+    {
+      "id": "F-00000001",
+      "version": "59011930659c",
+      "ref": "gherkin/scenario:S-0001@b5bf6754bdb7",
+      "title": "High finding needs planning.",
+      "kind": "gap",
+      "severity": "high",
+      "note": "High finding needs planning.",
+      "created": 1,
+      "updated": 1791795861973,
+      "status": "accepted",
+      "history": [
+        {
+          "version": "e1a56e199333",
+          "note": "High finding needs planning.",
+          "comment": "Keep the operator’s reason visible.",
+          "decision": "accept",
+          "at": 1791795861973
+        }
+      ]
+    },
+    {
+      "id": "F-00000002",
+      "version": "b40ab9c676b2",
+      "ref": "gherkin/scenario:S-0001@b5bf6754bdb7",
+      "title": "Medium finding can be dismissed.",
+      "kind": "friction",
+      "severity": "medium",
+      "note": "Medium finding can be dismissed.",
+      "created": 2,
+      "updated": 1791795861973,
+      "status": "rejected",
+      "history": [
+        {
+          "version": "5998f5be4bf7",
+          "note": "Medium finding can be dismissed.",
+          "comment": "",
+          "decision": "reject",
+          "at": 1791795861973
+        }
+      ]
+    },
+    {
+      "id": "F-00000003",
+      "version": "c0324e016914",
+      "ref": "gherkin/scenario:S-0001@b5bf6754bdb7",
+      "title": "Refine target needs concrete wording.",
+      "kind": "feature",
+      "severity": "low",
+      "note": "Refine target needs concrete wording.",
+      "created": 3,
+      "updated": 1791795861973,
+      "status": "refining",
+      "history": [
+        {
+          "version": "4c6b856e9904",
+          "note": "Refine target needs concrete wording.",
+          "comment": "Show the denial reason beside this finding.",
+          "decision": "refine",
+          "at": 1791795861973
+        }
+      ]
+    }
+  ],
+  "about": [
+    "S-0001"
+  ],
+  "severity": "high",
+  "answers": [
+    {
+      "id": "on",
+      "label": "Keep them all on",
+      "recommended": true
+    },
+    {
+      "id": "off",
+      "label": "Turn them all off"
+    }
+  ],
+  "origin": {
+    "view": "feedback"
+  },
+  "id": "T-753b07a5",
+  "from": {
+    "plugin": "backlog"
+  },
+  "blocking": false,
+  "messages": [],
+  "state": "open",
+  "created": 1791795858848,
+  "updated": 1791795861978,
+  "reviewDraft": {
+    "revision": 6,
+    "entries": []
+  }
+}

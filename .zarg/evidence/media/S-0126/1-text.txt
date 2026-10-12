@@ -1,15 +1,15 @@
                        │  inbox   0 open                                                                                
- ◆ zarg                │  Nothing needs you.                                                                            
-   project · main      │                                                                                                
-                       │                                                                                                
- VIEWS               3 │                                                                                                
+ ◆ zarg                │                                                                                                
+   project · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All                    
+                       │  f Search: topic or source                                                                     
+ VIEWS               3 │  0 Reset filters · click a control to cycle its options                                        
 ▍ ▤ Inbox              │                                                                                                
-  ▤ Journeys           │                                                                                                
+  ▤ Journeys           │  No matching topics. 0 resets filters.                                                         
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS              2 │                                                                                                
   ● zarg           0/0 │                                                                                                
-  ⠹ setup          0/1 │                                                                                                
+  ⠴ setup          0/1 │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                

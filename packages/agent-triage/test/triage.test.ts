@@ -52,6 +52,15 @@ describe("the Triage Agent", () => {
     expect(SYSTEM_TEXT()).toContain("operator's notes")
     expect(calls.find(([k]) => k === "propose")?.[1]).toMatchObject({ journey: "Set up", scenario: "S-0001", changes: [{ tool: "edit-state", params: { id: "ST-0002", text: "the operator sees: once, always, deny" } }], answers: ["F-00000001"], summary: "Name the choices." })
   })
+  // @scenario S-0135
+  test("an accepted round excludes an enabled sibling on the same scenario that was not accepted", async () => {
+    const s = setup({ stages: [stage({ inputs: [entry.id], proposals: [{ scenario: "S-0001", changes: [], answers: [], summary: "", status: "waiting" }] })], answers: [proposalJson] })
+    const other = { ...entry, id: "F-00000003", note: "UNACCEPTED SIBLING", operatorNote: "not approved for this round" }
+    const made = makeTriage({ ...s.deps, feedbackOf: () => Effect.succeed([entry, other]) })
+    await Effect.runPromise(Effect.andThen(made.tick, made.idle))
+    expect(s.calls.find(([k]) => k === "complete")?.[1]).toContain(entry.note)
+    expect(s.calls.find(([k]) => k === "complete")?.[1]).not.toContain("UNACCEPTED SIBLING")
+  })
   test("a scenario covering several cases splits: it is edited to one case and a scenario is added per other case, never kept covering them all", () => {
     expect(SYSTEM_TEXT()).toContain("edit it to one case (edit-scenario) and add one scenario per other case")
   })

@@ -76,6 +76,8 @@ export interface Ui {
   /** The inbox: the highlighted row, the open topic (and its highlighted answer), marked rows, answered ones shown, a reason being typed. */
   readonly inbox: {
     readonly cursor: number
+    readonly filters?: import("@zarg/client").TopicFilters
+    readonly reviews?: Readonly<Record<string, import("./inbox-review-keys").ReviewUi>>
     /** The topic the highlight is on: it follows the topic as the list changes. */
     readonly at?: string
     readonly open?: string
@@ -83,7 +85,7 @@ export interface Ui {
     readonly marked: ReadonlyArray<string>
     readonly all: boolean
     /** A line being typed in the open topic: a reason with the highlighted answer, or a reply (`reply`: chat about it). */
-    readonly typing?: { readonly id: string; readonly text: string; readonly reply?: boolean }
+    readonly typing?: { readonly id: string; readonly text: string; readonly reply?: boolean; readonly reviewComment?: string; readonly search?: "topics" | "findings" }
   }
 }
 
@@ -730,9 +732,12 @@ export type Action =
   | { readonly type: "scroll"; readonly delta: number }
   /** Scroll zarg's sheet by lines. */
   | { readonly type: "scroll-talk"; readonly delta: number }
+  | { readonly type: "scroll-review"; readonly delta: number }
   /** Answer the popover at the head of the queue (a grant). */
   | { readonly type: "answer-prompt"; readonly id: string; readonly choice: string }
   /** The inbox: answer a topic (an answer, a reason, or both), a batch of one kind, snooze, read. */
+  | { readonly type: "save-review"; readonly id: string; readonly draft: import("@zarg/client").ReviewDraft }
+  | { readonly type: "submit-review"; readonly id: string; readonly revision: number }
   | { readonly type: "answer-topic"; readonly id: string; readonly answer?: string; readonly text?: string }
   | { readonly type: "answer-topics"; readonly ids: ReadonlyArray<string>; readonly answer: string }
   | { readonly type: "snooze-topic"; readonly id: string }

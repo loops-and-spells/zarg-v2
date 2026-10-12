@@ -1,10 +1,10 @@
                        │  inbox   0 open                                                                                
- ◆ zarg                │  Nothing needs you.                                                                            
-   project · main      │                                                                                                
-                       │                                                                                                
- VIEWS               3 │                                                                                                
+ ◆ zarg                │                                                                                                
+   project · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All                    
+                       │  f Search: topic or source                                                                     
+ VIEWS               3 │  0 Reset filters · click a control to cycle its options                                        
 ▍ ▤ Inbox              │                                                                                                
-  ▤ Journeys           │                                                                                                
+  ▤ Journeys           │  Nothing needs you.                                                                            
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS              1 │                                                                                                

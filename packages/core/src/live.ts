@@ -104,6 +104,12 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     const inbox = yield* makeInbox({
       log,
       dir: join(root, ".zarg", "inbox"),
+      reviewed: (t, entries) => host.invoke(t.from.plugin, "reviewed", { id: t.id, key: t.key, entries }).pipe(
+        Effect.map((r) => {
+          const result = r as { ok?: unknown; notice?: unknown }
+          return { ok: result?.ok === true, notice: typeof result?.notice === "string" ? result.notice : "the review owner refused the submission" }
+        }),
+      ),
       answered: (t, r): Effect.Effect<void> =>
         t.from.plugin !== "zarg"
           ? Effect.ignore(host.invoke(t.from.plugin, "answered", { id: t.id, ...(t.key !== undefined ? { key: t.key } : {}), ...r }))

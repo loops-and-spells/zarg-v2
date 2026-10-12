@@ -28,6 +28,8 @@ const fakeSession = (state: SessionState) => {
     pluginCommands: () => [],
     act: (agent, action, _section, rows, _view, text) => Promise.resolve(void calls.push(`act ${agent} ${action} ${rows.join(",")}${text !== undefined ? ` "${text}"` : ""}`)),
     answerPrompt: (id, choice) => Promise.resolve(void calls.push(`prompt ${id} ${choice}`)),
+    draftReview: async (id, draft) => { calls.push(`draft-review ${id} ${JSON.stringify(draft)}`); return { ok: true, notice: "saved" } },
+    submitReview: async (id) => { calls.push(`submit-review ${id}`); return { ok: true, notice: "submitted" } },
     answerTopic: (id, answer, text) => Promise.resolve(void calls.push(`topic ${id} ${answer ?? ""} ${text ?? ""}`.trim())),
     answerTopics: (ids, answer) => Promise.resolve(void calls.push(`topics ${ids.join(",")} ${answer}`)),
     snoozeTopic: (id) => Promise.resolve(void calls.push(`snooze ${id}`)),

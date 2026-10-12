@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0164",
+  "props": {
+    "terminal": true,
+    "text": "hidden draft decisions stay included in the submission summary"
+  },
+  "type": "gherkin/state"
+}

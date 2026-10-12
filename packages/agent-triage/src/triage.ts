@@ -138,7 +138,7 @@ export const makeTriage = (d: TriageDeps, workers = 2, reasoning = false) => {
   // @scenario S-0110
   const proposeFor = (st: StageView, scenario: string, who: string) =>
     Effect.gen(function* () {
-      const entries = (yield* d.feedbackOf(st.journey).pipe(Effect.orElseSucceed(() => []))).filter((e) => e.on && scenarioOf(e.ref) === scenario)
+      const entries = (yield* d.feedbackOf(st.journey).pipe(Effect.orElseSucceed(() => []))).filter((e) => e.on && scenarioOf(e.ref) === scenario && (st.inputs === undefined || st.inputs.includes(e.id)))
       const say = (text: string) => quiet(d.log(who, `${st.journey}: ${text}`))
       yield* say(`drafting ${scenario} (${entries.length} feedback)`)
       const fresh = (st.results?.fresh ?? []).filter((f) => f.scenario === scenario)

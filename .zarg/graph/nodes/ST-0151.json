@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0151",
+  "props": {
+    "terminal": true,
+    "text": "the finding keeps its comment with the staged decision"
+  },
+  "type": "gherkin/state"
+}

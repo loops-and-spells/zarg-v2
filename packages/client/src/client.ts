@@ -69,6 +69,13 @@ export const makeClient = (info: Pick<CoreInfo, "socket" | "token">) => {
       ),
     )
 
+  const reviewPost = (id: string, op: string, body: unknown) =>
+    request(`/inbox/${encodeURIComponent(id)}/${op}`, { method: "POST", body: JSON.stringify(body) }).pipe(
+      Effect.flatMap(res => Effect.promise(() => res.json() as Promise<{ notice: string }>)),
+      Effect.map(r => ({ ...r, ok: true })),
+      Effect.catch(e => Effect.succeed({ ok: false, notice: noticeOf(e.message) })),
+    )
+
   const events = (path: string, init?: RequestInit): Stream.Stream<WireEvent, CoreError> =>
     Stream.unwrap(Effect.map(request(path, init), (res) => parseSse(res.body!))).pipe(
       Stream.mapError((e) => (e instanceof CoreError ? e : new CoreError({ status: 0, message: `core stopped: ${e.message}` }))),
@@ -118,6 +125,8 @@ export const makeClient = (info: Pick<CoreInfo, "socket" | "token">) => {
         Effect.flatMap((res) => Effect.promise(() => res.json() as Promise<{ notice: string }>)),
       ),
     /** The operator's inbox: answer a topic, a batch, snooze, read. A refusal (409) still carries the core's notice. */
+    draftReview: (id: string, draft: import("@zarg/entities").ReviewDraft) => reviewPost(id, "review-draft", draft),
+    submitReview: (id: string, revision: number) => reviewPost(id, "review-submit", { revision }),
     answerTopic: (id: string, body: { readonly answer?: string; readonly text?: string }) => inboxPost(`/inbox/${encodeURIComponent(id)}/answer`, body),
     answerTopics: (body: { readonly ids: ReadonlyArray<string>; readonly answer: string; readonly text?: string }) => inboxPost(`/inbox/answer`, body),
     snoozeTopic: (id: string) => inboxPost(`/inbox/${encodeURIComponent(id)}/snooze`, {}),

@@ -38,13 +38,18 @@
   ],
   "failure": null,
   "code": {
-    "packages/agent-rehearse/src/findings.ts": "b:83eb03d4e877d345f2ceb451640e7832b43af8f7",
-    "packages/agent-rehearse/src/screen.ts": "b:9c7ea0ecf06d5d52741213d9dae3a346fcc88df6",
-    "packages/agent-rehearse/src/triage.ts": "b:71fe49451572205452cc53c5cb0bfd132db4a20c",
-    "packages/agent-rehearse/test/findings.test.ts": "b:cc918be033d799b1996b1642849aad3078786f93",
-    "packages/agent-rehearse/test/screen.test.ts": "b:e0f74d79541da8d742281d27394bcca31e8838c7",
-    "packages/agent-rehearse/test/triage.test.ts": "b:184b33e4206177c9f2f24f47eee56e1afaf2b6ad",
-    "packages/plugin-backlog/src/index.ts": "b:fdb880dffd130ca66ddc1d292e9d7a19b09ca001",
-    "packages/plugin-backlog/test/inbox.test.ts": "b:b3db199e9b94c9d465f825633f8f3c267e4192e3"
+    "packages/agent-rehearse/src/findings.ts": "s:9138757d75253c06aa117d14530f4786cb54ec3d",
+    "packages/agent-rehearse/src/screen.ts": "s:a8a014d87deae4aa591de136680611754f59dd20",
+    "packages/agent-rehearse/src/triage.ts": "s:fc2fd8728e93b8dd6455d068466521925ce0cb0a",
+    "packages/agent-rehearse/test/findings.test.ts": "s:e52391cecaeb1094b4627d0d30521efa871a34d5",
+    "packages/agent-rehearse/test/screen.test.ts": "s:64149bc26f787760180c2d4873e8b6a4aba3db58",
+    "packages/agent-rehearse/test/triage.test.ts": "s:0f1090bc24d13648ff3fbf5fd77f9164a7f75842",
+    "packages/plugin-backlog/src/index.ts": "s:379849f93288ac730e327496d21fe5bc2161777b",
+    "packages/plugin-backlog/test/inbox.test.ts": "s:34b2ef8f3b252d38abd6ab99784189d2356df43e"
+  },
+  "carried": {
+    "from": "3c3777de838a62a6793f2722eaec9240e8f43be6",
+    "why": "Inline exact-diff review: drift entries cannot enter per-finding review (reviewed explicitly refuses kind drift), so the new e.review branch cannot intercept them. Drift detection, code evidence, dedicated scenario-versus-code topic and its answers are unchanged. Backlog drift and rehearse tests pass. Original live drift execution retained, not rerun.",
+    "at": "2026-10-12T08:57:07.189Z"
   }
 }

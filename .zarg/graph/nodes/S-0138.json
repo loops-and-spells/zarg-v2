@@ -1,0 +1,34 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "J-0006",
+      "type": "gherkin/in"
+    },
+    {
+      "to": "ST-0106",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0163",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0164",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0165",
+      "type": "gherkin/then"
+    }
+  ],
+  "id": "S-0138",
+  "props": {
+    "title": "Operator filters findings within a topic",
+    "when": "the operator sets the finding view filters"
+  },
+  "type": "gherkin/scenario"
+}

@@ -1,17 +1,17 @@
                        │  inbox   0 open                                                                                
- ◆ zarg                │  Nothing needs you.                                                                            
-   project · main      │                                                                                                
-                       │                                                                                                
- VIEWS               5 │                                                                                                
+ ◆ zarg                │                                                                                                
+   project · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All                    
+                       │  f Search: topic or source                                                                     
+ VIEWS               5 │  0 Reset filters · click a control to cycle its options                                        
 ▍ ▤ Inbox              │                                                                                                
-  ▤ Journeys           │                                                                                                
+  ▤ Journeys           │  No matching topics. 0 resets filters.                                                         
   ▤ Intents            │                                                                                                
   ▤ Feedback           │                                                                                                
   ▤ Backlog            │                                                                                                
                        │                                                                                                
  AGENTS              2 │                                                                                                
   ● zarg           0/0 │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
-  ⠼ setup          0/1 │     setup  setup   esc closes                                                                  
+  ⠋ setup          0/1 │     setup  setup   esc closes                                                                  
                        │     default: not chosen · decisions: not chosen                                                
                        │     Choose the default model · Esc back to roles · warming waits for /resume                   
                        │                                                                                                

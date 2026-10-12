@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0162",
+  "props": {
+    "terminal": true,
+    "text": "needs review with priority first is the default"
+  },
+  "type": "gherkin/state"
+}

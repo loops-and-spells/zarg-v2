@@ -1,0 +1,41 @@
+{
+  "scenario": "S-0137",
+  "version": "77b662b4b948",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T09-04-02.162Z",
+  "journey": "J-0006",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T09:04:20.095Z",
+  "ms": 4590,
+  "media": [
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "filtered inbox overview",
+      "path": "media/S-0137/1-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0137/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0137/3-step.cast",
+      "meta": {
+        "startAt": 0
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/client/src/inbox-review.ts": "s:1661de15a1b6d3e25e325437befccf7279731fcf",
+    "packages/client/test/inbox-review.test.ts": "s:ba75f37c689c8fb54f11966889716c6f97c6f2ab",
+    "packages/view-tui/src/inbox-review-keys.ts": "s:e1d919289315441b757c17cfe9061bb11c5b7ea5",
+    "packages/view-tui/test/inbox-review.test.ts": "s:5b30a0b44982e9dcf7db68f417e19acf7956dda0"
+  }
+}

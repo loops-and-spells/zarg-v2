@@ -1,0 +1,50 @@
+{
+  "scenario": "S-0135",
+  "version": "f02cfe4ca812",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T09-04-02.162Z",
+  "journey": "J-0006",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T09:04:22.019Z",
+  "ms": 57,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0135/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "paused submission queues work without inference",
+      "path": "media/S-0135/2-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0135/3-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0135/4-step.cast",
+      "meta": {
+        "startAt": 1.5
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/agent-triage/test/triage.test.ts": "s:fc46a41fd0565d5cb35fd777bf1e89a9cbf862b9",
+    "packages/core/src/inbox.ts": "s:6aff7371bebf172920275dbd48023bb26fd9d4c3",
+    "packages/core/test/inbox-review.test.ts": "s:8deaec2ce436da2131ca373b6fbbee51519ae8e2",
+    "packages/core/test/inbox-routes.test.ts": "s:f3d2d7bbf363f53e344ad7d505c7698fe889838c",
+    "packages/plugin-backlog/src/review.ts": "s:80a0d5c9895646dd61d3d4b6ad852149a113bf30",
+    "packages/plugin-backlog/test/review.test.ts": "s:c4f2e468d0907399e9b0c3d3fdd95a9e1522be5b",
+    "packages/view-tui/src/inbox-review-keys.ts": "s:e1d919289315441b757c17cfe9061bb11c5b7ea5",
+    "packages/view-tui/src/inbox-review.tsx": "s:9f33f725710bbcf2a1852b7482b403dad933d3fa"
+  }
+}

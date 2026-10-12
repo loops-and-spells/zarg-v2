@@ -1,5 +1,13 @@
 import { Schema } from "effect"
 import { pluginContract } from "@zarg/plugin-sdk"
+export const ReviewResult = Schema.Struct({ ok: Schema.Boolean, notice: Schema.String })
+export const Refinement = Schema.Struct({ id: Schema.String, version: Schema.String, ref: Schema.String, note: Schema.String, comment: Schema.String })
+export const Revised = Schema.Struct({
+  id: Schema.String,
+  version: Schema.String,
+  note: Schema.optionalKey(Schema.String),
+  error: Schema.optionalKey(Schema.String),
+})
 
 export const Severity = Schema.Literals(["high", "medium", "low"])
 /** A report as its source files it: what it is about (a ref with the version seen), where, who, what, and the source's first call on it. */
@@ -86,6 +94,8 @@ export const PlansParams = Schema.Struct({
 export const OnEntry = Schema.Struct({ id: Schema.String, ref: Schema.String, kind: Schema.String, severity: Schema.String, note: Schema.String, persona: Schema.String, on: Schema.Boolean, operatorNote: Schema.optionalKey(Schema.String) })
 /** The backlog's surface for other plugins: file feedback and ask where it stands; add a plan, take the next, record a move. */
 export const Backlog = pluginContract("backlog", {
+  reviewWork: { params: Schema.Struct({}), success: Schema.Array(Refinement) },
+  revised: { params: Revised, success: ReviewResult },
   file: { params: Schema.Struct({ entries: Schema.Array(FiledEntry), walked: Schema.optionalKey(Schema.Array(Schema.String)), run: Schema.optionalKey(Schema.String) }), success: Schema.Struct({ ids: Schema.Array(Schema.String) }) },
   status: { params: Schema.Struct({ ids: Schema.Array(Schema.String) }), success: Schema.Array(Schema.Struct({ id: Schema.String, state: FeedbackState, on: Schema.Boolean })) },
   plan: { params: PlanParams, success: Schema.Struct({ id: Schema.String }) },

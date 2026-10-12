@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0155",
+  "props": {
+    "terminal": true,
+    "text": "rejected findings are dismissed individually"
+  },
+  "type": "gherkin/state"
+}

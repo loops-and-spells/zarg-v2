@@ -1,7 +1,9 @@
-import { expect } from "bun:test"
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { afterAll, expect } from "bun:test"
+import { scenarioVersion } from "@zarg/audit/version"
+import { Snapshot } from "@zarg/graph/pure"
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { answerLoads, command, say, journey, liveModel, PROBE, quit, resume, termOf, type Term, type World } from "../src"
+import { answerLoads, command, openNav, say, journey, liveModel, PROBE, quit, resume, termOf, type Term, type World } from "../src"
 
 /** The inbox's topics as the core keeps them (one file each). */
 const topics = (w: World) =>
@@ -152,4 +154,144 @@ journey("J-0006", { tier: "fast" }, (proves) => {
     },
     { model: true },
   )
+})
+
+/** Real inbox/backlog/triage on a loopback scripted provider, with no external inference. */
+let reviewTurns = 0
+const reviewModel = Bun.serve({
+  hostname: "127.0.0.1", port: 0,
+  fetch: async req => {
+    const path = new URL(req.url).pathname
+    if (path === "/api/v1/models") return Response.json({ data: [{ id: "inbox-review-test", name: "inbox-review-test", state: "running", context_length: 32768, supported_parameters: ["tools", "tool_choice"] }] })
+    if (path === "/admin/warm") return Response.json({ ok: true })
+    if (path !== "/api/v1/chat/completions") return new Response("not found", { status: 404 })
+    reviewTurns++
+    const body = await req.json() as { messages: Array<{ content: unknown }> }
+    const prompt = body.messages.map(m => String(m.content)).join("\n")
+    const content = prompt.includes("Revise only the supplied feedback")
+      ? JSON.stringify({ note: "Concrete revision: show the denial reason beside the finding." })
+      : prompt.includes("Fold them into small plans") ? JSON.stringify({ groups: [{ title: "Keep the reason visible", steps: ["Show the reason beside the finding."], scenarios: ["S-0001"] }] })
+      : prompt.includes("You refine a product") ? JSON.stringify({ changes: [{ tool: "edit-scenario", params: { id: "S-0001", title: "Operator reviews a finding with a visible reason" } }], answers: ["F-00000001"], summary: "Keep the reason visible." }) : undefined
+    const delta = content === undefined
+      ? { role: "assistant", tool_calls: [{ index: 0, id: "review-done", type: "function", function: { name: "exec", arguments: JSON.stringify({ code: 'return yield* Rlm.done({ value: "Noted." })' }) } }] }
+      : { role: "assistant", content }
+    return new Response([
+      { choices: [{ index: 0, delta, finish_reason: null }] },
+      { choices: [{ index: 0, delta: {}, finish_reason: content === undefined ? "tool_calls" : "stop" }] },
+      "[DONE]",
+    ].map(x => "data: " + (typeof x === "string" ? x : JSON.stringify(x)) + "\n\n").join(""), { headers: { "content-type": "text/event-stream" } })
+  },
+})
+afterAll(() => reviewModel.stop(true))
+const reviewTopic = (w: World) => {
+  const files = readdirSync(join(w.project, ".zarg/inbox")).filter(f => f.endsWith(".json"))
+  return files.map(f => JSON.parse(readFileSync(join(w.project, ".zarg/inbox", f), "utf8"))).find(t => t.key === "ask:Inbox review fixture") as import("@zarg/client").Topic | undefined
+}
+const waitReview = async (test: () => boolean) => {
+  const end = Date.now() + 15000
+  while (!test()) { if (Date.now() >= end) throw new Error("timed out waiting for inbox review state"); await Bun.sleep(50) }
+}
+const enterReviewInbox = async (t: Term) => {
+  for (let i = 0; i < 4; i++) { t.press("esc"); await Bun.sleep(250) }
+  t.press("alt+v")
+  await t.waitFor("Status: Needs review", 10000)
+}
+journey("J-0006", { tier: "fast", seed: { ".zarg/config.toml": `[roles]\ndefault = "zarg-router:inbox-review-test"\ndecision = "zarg-router:inbox-review-test"\n[providers.zarg-router]\nbase_url = "http://127.0.0.1:${reviewModel.port}/api/v1"\n[reconcile]\nenabled = false\n[plugins.triage]\nworkers = 1\n` } }, proves => {
+  proves("S-0137", async s => {
+    for (const [tool, params] of [
+      ["add-persona", { name: "Operator", kind: "human", text: "The operator." }],
+      ["add-state", { text: "the inbox is open", entry: true }],
+      ["add-scenario", { title: "Operator reviews a finding", when: "the operator reviews a finding", by: [{ id: "P-0001" }], arrives: { id: "ST-0001" }, then: [{ text: "the finding is reviewed" }] }],
+    ] as const) expect((await s.cli(["tool", "call", "gherkin/" + tool, JSON.stringify(params)])).code).toBe(0)
+    const nodes = join(s.w.project, ".zarg/graph/nodes")
+    const version = scenarioVersion(Snapshot.make(readdirSync(nodes).map(f => JSON.parse(readFileSync(join(nodes, f), "utf8")))), "S-0001")!
+    mkdirSync(join(s.w.project, ".zarg/feedback"), { recursive: true })
+    for (const [i, severity] of ["high", "medium", "low"].entries()) {
+      const id = "F-0000000" + (i + 1)
+      writeFileSync(join(s.w.project, ".zarg/feedback", id + ".json"), JSON.stringify({ id, ref: "gherkin/scenario:S-0001@" + version, journeys: ["Inbox review fixture"], persona: "Operator", kind: ["gap", "friction", "feature"][i], severity, note: ["High finding needs planning.", "Medium finding can be dismissed.", "Refine target needs concrete wording."][i], from: { agent: "rehearse", run: "r-review" }, triage: { on: true, why: "ask: operator decides", by: "agent" }, count: 1, created: i + 1 }))
+    }
+    const t = await s.open(["--yolo"])
+    await t.waitFor("Plugin backlog wants to load", 15000)
+    await t.choose("Allow all 4 of zarg\'s own", "right", "Plugin backlog wants to load")
+    await t.waitFor("Inbox review fixture", 15000)
+    await enterReviewInbox(t)
+    t.press("s"); await t.waitFor("Newest first")
+    t.press("f"); t.type("no matching topic"); t.press("enter")
+    await t.waitFor("No matching topics")
+    t.press("0"); await t.waitFor("Priority first")
+    t.press("f"); t.type("Inbox review fixture"); t.press("enter")
+    await t.waitFor("Inbox review fixture")
+    s.note("buffer", "filtered inbox overview", t.screen())
+    t.press("enter"); await t.waitFor("c Comment")
+  })
+  proves("S-0134", async s => {
+    let t = termOf(s.term, "S-0134")
+    t.press("c"); t.paste("Keep the operator’s reason visible.")
+    await t.waitFor("reason visible.")
+    t.press("enter")
+    await waitReview(() => reviewTopic(s.w)?.reviewDraft?.revision === 1)
+    await t.waitGone("Saving…")
+    t.press("a")
+    await t.waitFor("1 accept")
+    await waitReview(() => reviewTopic(s.w)?.reviewDraft?.entries[0]?.decision === "accept")
+    expect(reviewTopic(s.w)?.reviewDraft?.entries[0]?.comment).toBe("Keep the operator’s reason visible.")
+    await t.exit()
+    t = await s.open(["--yolo"]); await enterReviewInbox(t)
+    t.press("f"); t.type("Inbox review fixture"); t.press("enter"); t.press("enter")
+    await t.waitFor("1 accept"); await t.waitFor("hidden draft")
+    expect(reviewTopic(s.w)?.reviewDraft?.entries[0]?.decision).toBe("accept")
+  })
+  proves("S-0138", async s => {
+    const t = termOf(s.term, "S-0138")
+    t.press("s"); await t.waitFor("Newest first")
+    t.press("f"); t.type("Refine target"); t.press("enter")
+    await t.waitFor("1 / 3 findings")
+    t.press("c"); t.type("Show the denial reason beside this finding."); t.press("enter")
+    await t.waitGone("Saving…"); await Bun.sleep(150)
+    t.press("r"); await t.waitFor("1 refine"); await t.waitGone("Saving…")
+    expect(reviewTopic(s.w)?.reviewDraft?.entries.find(e => e.decision === "refine")?.comment).toContain("denial reason")
+    t.press("0"); await t.waitFor("Medium finding")
+    t.press("x"); await t.waitFor("1 reject"); await t.waitGone("Saving…")
+    await waitReview(() => reviewTopic(s.w)?.reviewDraft?.entries.length === 3)
+    s.note("buffer", "whole draft including hidden choices", t.screen())
+  })
+  proves("S-0135", async s => {
+    const t = termOf(s.term, "S-0135")
+    expect(reviewTurns).toBe(0)
+    t.press("enter")
+    await waitReview(() => reviewTopic(s.w)?.review?.some(e => e.status === "refining") === true)
+    expect(reviewTopic(s.w)?.review?.map(e => e.status)).toEqual(["accepted", "rejected", "refining"])
+    await waitReview(() => reviewTopic(s.w)?.reviewDraft?.entries.length === 0)
+    expect(reviewTurns).toBe(0)
+    s.note("buffer", "paused submission queues work without inference", JSON.stringify(reviewTopic(s.w), null, 2))
+  })
+  proves("S-0136", async s => {
+    const t = termOf(s.term, "S-0136")
+    await command(t, "/resume")
+    await waitReview(() => reviewTopic(s.w)?.review?.some(e => e.note.startsWith("Concrete revision:")) === true)
+    for (let i = 0; i < 3; i++) { t.press("esc"); await Bun.sleep(250) }
+    t.press("alt+v"); t.press("0")
+    t.press("f"); t.type("Inbox review fixture"); t.press("enter"); t.press("enter")
+    await t.waitFor("Concrete revision:")
+    t.press("down")
+    await t.waitFor("Your comment:")
+    const entries = reviewTopic(s.w)!.review!
+    expect(entries.map(e => e.status)).toEqual(["accepted", "rejected", "pending"])
+    expect(entries[2]?.history[0]?.comment).toBe("Show the denial reason beside this finding.")
+    expect(reviewTurns).toBeGreaterThan(0)
+    s.note("buffer", "only the revised finding returns with its comment", t.screen())
+  })
+  proves("S-0110", async s => {
+    const dir = join(s.w.project, ".zarg/backlog")
+    await waitReview(() => existsSync(dir) && readdirSync(dir).some(f => f.endsWith(".json")))
+    const plans = readdirSync(dir).filter(f => f.endsWith(".json")).map(f => JSON.parse(readFileSync(join(dir, f), "utf8")))
+    expect(plans).toHaveLength(1)
+    expect(plans[0]).toMatchObject({ status: "backlog", feedback: ["F-00000001"] })
+    const scenario = JSON.parse(readFileSync(join(s.w.project, ".zarg/graph/nodes/S-0001.json"), "utf8"))
+    expect(scenario.props.title).toBe("Operator reviews a finding")
+    const t = termOf(s.term, "S-0110")
+    await openNav(t, "Backlog")
+    await t.waitFor("B-01 S-0001", 10000)
+    s.note("buffer", "accepted finding becomes a Backlog plan, not a code change", JSON.stringify(plans, null, 2))
+  })
 })

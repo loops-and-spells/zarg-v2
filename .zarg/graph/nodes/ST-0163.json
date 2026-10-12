@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0163",
+  "props": {
+    "terminal": true,
+    "text": "matching findings appear in the chosen order"
+  },
+  "type": "gherkin/state"
+}

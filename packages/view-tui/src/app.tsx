@@ -12,7 +12,10 @@ import { contextOf, displayName, railRows } from "./rail"
 import { reviewActs, reviewGroups } from "./review"
 import { Buttons, Heading } from "./sections"
 import { RichText } from "./markdown"
-import { inboxCursor, inboxRows, openTopicUi, unseenBlocking } from "./inbox-keys"
+import { inboxCursor, inboxKey, inboxRows, openTopicUi, unseenBlocking } from "./inbox-keys"
+import { InboxFilters, InboxReview } from "./inbox-review"
+import { patchReview, pasteReview, reviewUi, reviewPress, selectReview } from "./inbox-review-keys"
+import { TOPIC_DEFAULTS } from "@zarg/client"
 import { onKey, SHELL } from "./layers"
 import { AgentView, NowContext, type Scroller } from "./sections"
 import {
@@ -96,6 +99,7 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
   })
   const agentsRef = useRef<ScrollBoxRenderable | null>(null)
   const talkRef = useRef<ScrollBoxRenderable | null>(null)
+  const reviewScrollRef = useRef<ScrollBoxRenderable | null>(null)
   const reviewRef = useRef<ScrollBoxRenderable | null>(null)
   const setDraft = (text: string) => {
     draftRef.current = text
@@ -137,11 +141,27 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
     else if (action.type === "stop") props.session.stop()
     else if (action.type === "scroll") scroller.current?.(action.delta)
     else if (action.type === "scroll-talk") talkRef.current?.scrollBy(action.delta)
+    else if (action.type === "scroll-review") reviewScrollRef.current?.scrollBy(action.delta)
     // A grant topic's popover answers the topic (older cores' grant prompts answer the prompt).
     else if (action.type === "answer-prompt") void (action.id.startsWith("T-") ? props.session.answerTopic(action.id, action.choice) : props.session.answerPrompt(action.id, action.choice))
     else if (action.type === "close-prompt") void props.session.closePrompt(action.id)
     else if (action.type === "review-acts") for (const a of action.acts) void props.session.act(a.agent, a.action, a.section, a.rows)
     else if (action.type === "archive") void props.session.archive(action.change)
+    else if (action.type === "save-review" || action.type === "submit-review") {
+      const request = action.type === "save-review" ? props.session.draftReview(action.id, action.draft) : props.session.submitReview(action.id, action.revision)
+      void request.then(result => {
+        const u = latest(), t = props.session.state().thread.inbox?.[action.id]
+        if (!t) return
+        const r = reviewUi(u, t)
+        const draft = action.type === "submit-review" && result.ok
+          ? { revision: action.revision + 1, entries: [] }
+          : action.type === "save-review" && !result.ok ? action.draft : r.draft
+        setUi(patchReview(u, t, { busy: false, error: result.ok ? "" : result.notice, ...(draft ? { draft } : {}) }))
+      }).catch(error => {
+        const u = latest(), t = props.session.state().thread.inbox?.[action.id]
+        if (t) setUi(patchReview(u, t, { busy: false, error: String(error) }))
+      })
+    }
     else if (action.type === "answer-topic") void props.session.answerTopic(action.id, action.answer, action.text)
     else if (action.type === "answer-topics") void props.session.answerTopics(action.ids, action.answer)
     else if (action.type === "snooze-topic") void props.session.snoozeTopic(action.id)
@@ -201,6 +221,7 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
   usePaste((e) => {
     const text = new TextDecoder().decode(e.bytes)
     const u = latest()
+    if (u.inbox.typing?.reviewComment || u.inbox.typing?.search) return setUi(pasteReview(u, props.session.state(), text))
     for (const k of ["sheetView", "panelView", "view"] as const) {
       const v = u[k]
       const next = v === undefined ? undefined : pasteText(v, text)
@@ -899,8 +920,18 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
   const topicHint = (t: Topic) =>
     [t.kind, ...(t.blocking && t.state === "open" ? ["waiting"] : []), ...((t.answers ?? []).length > 1 ? [`${t.answers!.length} options`] : []), ...(t.messages.length > 0 ? [`${t.messages.length} ${t.messages.length === 1 ? "reply" : "replies"}`] : [])].join(" · ")
   const openTopic = ui.inbox.open === undefined ? undefined : s.thread.inbox?.[ui.inbox.open]
+  const pressInbox = (name: string, shift = false) => {
+    const u = latest(), state = props.session.state()
+    const result = reviewPress(u, state, { name, shift }) ?? inboxKey(u, state, { name, shift })
+    setUi(result.ui)
+    act(result.action)
+  }
   const inbox =
-    openTopic !== undefined ? (
+    openTopic?.review !== undefined ? <InboxReview scroller={reviewScrollRef} topic={openTopic} ui={ui} width={focusWidth - 2} press={pressInbox} select={id => {
+      const result = selectReview(latest(), props.session.state(), id)
+      setUi(result.ui)
+      act(result.action)
+    }} /> : openTopic !== undefined ? (
       <box style={{ flexGrow: 1, flexDirection: "column", paddingLeft: 2, paddingRight: 2 }}>
         {/* The header keeps its lines however long the evidence below (a column shrinks its children otherwise). */}
         <text wrapMode="none" style={{ flexShrink: 0 }}>
@@ -954,8 +985,8 @@ export const App = (props: { readonly session: Session; readonly meta: Meta; rea
           </span>
           <span fg={C.dim}>{`   ${topics.length} ${ui.inbox.all ? "topics" : "open"}${ui.inbox.marked.length > 0 ? ` · ${ui.inbox.marked.length} marked` : ""}`}</span>
         </text>
-        <text> </text>
-        {topics.length === 0 ? <text fg={C.dim}>Nothing needs you.</text> : null}
+        <InboxFilters filters={{ ...TOPIC_DEFAULTS, ...ui.inbox.filters, ...(ui.inbox.all ? { status: "all" } : {}) }} press={pressInbox} {...(ui.inbox.typing?.search === "topics" ? { searching: ui.inbox.typing.text } : {})} />
+        {topics.length === 0 ? <text fg={C.dim}>{Object.values(s.thread.inbox ?? {}).every(t => t.state !== "open") ? "Nothing needs you." : "No matching topics. 0 resets filters."}</text> : null}
         <scrollbox focusable={false} style={{ flexGrow: 1 }}>
           {topics.map((t, i) => {
             const on = i === inboxAt

@@ -143,6 +143,7 @@
     "packages/client": {
       "name": "@zarg/client",
       "dependencies": {
+        "@zarg/entities": "workspace:*",
         "@zarg/view": "workspace:*",
         "effect": "^4.0.0-rc.117",
       },
@@ -182,6 +183,7 @@
       "name": "@zarg/e2e",
       "dependencies": {
         "@zarg/audit": "workspace:*",
+        "@zarg/client": "workspace:*",
         "@zarg/evidence-capture": "workspace:*",
         "@zarg/evidence-capture-xterm": "workspace:*",
         "@zarg/graph": "workspace:*",

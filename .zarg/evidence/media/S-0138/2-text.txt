@@ -1,0 +1,40 @@
+                       │ ← Inbox · Inbox review fixture: 3 feedback entries want your call                              
+ ◆ zarg                │ Accept approves planning, never code changes.                                                  
+   project · main      │                                                                                                
+                       │ v Needs review  s Priority first  p Severity: All  k Type: All                                 
+ VIEWS               5 │ f Search: scenario or text  0 Reset                                                            
+▍ ▤ Inbox            1 │                                                                                                
+  ▤ Feedback           │ 0 / 3 findings                 No unresolved finding selected. Adjust filters, review drafts ( 
+  ▤ Backlog            │                                d), or submit.                                                  
+  ▤ Journeys           │                                                                                                
+  ▤ Intents            │                                                                                                
+                       │                                                                                                
+ AGENTS              1 │                                                                                                
+  ● zarg           0/0 │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │ 1 accept · 1 reject · 1 refine · 0 pending                                                     
+                       │ 3 hidden draft entries included in submission                                                  
+                       │ Enter Submit review   d Review all drafts                                                      
+                       │ · review draft saved                                                                           
+                       │ › message zarg… (alt+m or /)                                                                   
+                       │   c comment   a/x/r accept/reject/refine   ⏎ Submit review   v/s/f filter/sort/search   esc bac

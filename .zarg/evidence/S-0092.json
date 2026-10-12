@@ -1,13 +1,13 @@
 {
   "scenario": "S-0092",
   "version": "dcd49f10ab93",
-  "commit": "722dc14a",
-  "run": "e2e-2026-10-12T04-10-00.675Z",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T09-04-02.162Z",
   "journey": "J-0006",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T04:10:07.770Z",
-  "ms": 7037,
+  "at": "2026-10-12T09:04:09.217Z",
+  "ms": 7051,
   "media": [
     {
       "kind": "evidence-terminal/text",
@@ -36,7 +36,7 @@
     "packages/client/src/inbox.ts": "s:2b76e18ef281e186adf1e7f72be3246c2a48cf6d",
     "packages/client/src/state.ts": "s:4bfcef1f8631279a453bd8dcb03b39552f54d722",
     "packages/client/test/inbox.test.ts": "s:050617671dc3cd410ca4641e5a14726387462f06",
-    "packages/view-tui/src/inbox-keys.ts": "s:f9f2dede5220d76b115fd0135ce03832ed424e8a",
+    "packages/view-tui/src/inbox-keys.ts": "s:031f79d17692745a5b0d3102e3351ce9c6cfa85d",
     "packages/view-tui/test/inbox.test.ts": "s:92d59ce9e7d6b4f0d273540715ec07fdd10f7a36"
   }
 }

@@ -1,13 +1,13 @@
 {
   "scenario": "S-0070",
   "version": "a6c22da77a4f",
-  "commit": "a3975e63",
-  "run": "e2e-2026-10-12T07-13-39.894Z",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T08-47-37.489Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T07:13:55.639Z",
-  "ms": 6012,
+  "at": "2026-10-12T08:47:56.040Z",
+  "ms": 4758,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,13 +32,13 @@
       "caption": "the step as it played",
       "path": "media/S-0070/4-step.cast",
       "meta": {
-        "startAt": 8.3
+        "startAt": 13.6
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/client/src/session.ts": "s:8f606f69ae48c3ba9136f90b4ccfb5055e8bba62",
+    "packages/client/src/session.ts": "s:b8404bf46603959212181abdfe750f9e210fd5e3",
     "packages/client/test/session.test.ts": "s:48f4cd9513f953928edd9fc1a3107aa61aacbb32",
     "packages/core/test/yolo.test.ts": "s:e8cfa531c59103f60111340d8999b67a0d8c5192",
     "packages/plugin/src/runtime/powers.ts": "s:a614dd2705c640b2b6a104bf3c7e2f878613f667",

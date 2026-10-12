@@ -43,12 +43,12 @@
     "packages/agent-rehearse/test/findings.test.ts": "s:0a4d7022863d40602708600af7c3ac156a1641f1",
     "packages/agent-rehearse/test/plugin.test.ts": "s:fef03a28b15b2e9f501145c687f62df640c4ae6a",
     "packages/agent-rehearse/test/run.test.ts": "s:8dab325c5e97d0f83abc2a3aeb3a44a97bdaa362",
-    "packages/plugin-backlog/src/index.ts": "s:c3dcff69a0b36abedf412c8638759d2aeef367da",
+    "packages/plugin-backlog/src/index.ts": "s:0f19114ee4b3ffc5b1ea5d0824a7e0c07cafbf21",
     "packages/plugin-backlog/test/plugin.test.ts": "s:cf5861906c174e44679781d63dc700121a2a7cf1"
   },
   "carried": {
-    "from": "3c3777de838a62a6793f2722eaec9240e8f43be6",
-    "why": "Reviewed full diff since the original proof: only agent-rehearse/test/run.test.ts changed, to wait for final view/agenda/release side effects, fail explicit wait timeouts, and reproduce the race with a delayed test dependency. Production rehearse code and journey steps are unchanged; these unit-test helpers are never loaded by the end-to-end journey. Unit suite rerun: 61 passed. Original live proof retained, not rerun.",
-    "at": "2026-10-12T07:27:56.628Z"
+    "from": "e3849c9fe92971185c04721a859c487b092ae3ea",
+    "why": "Inline exact-diff review: feedback filing now adds optional creation/update timestamps using the supplied Clock. Stable refs, finding IDs, merging/counts and rehearse execution are unchanged. Review methods are additive and not called by filing. Backlog and rehearse suites pass. Original live finding execution retained, not rerun.",
+    "at": "2026-10-12T08:57:07.182Z"
   }
 }

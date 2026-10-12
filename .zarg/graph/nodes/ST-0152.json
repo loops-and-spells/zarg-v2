@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0152",
+  "props": {
+    "terminal": true,
+    "text": "the next unresolved finding in the filtered order is selected"
+  },
+  "type": "gherkin/state"
+}

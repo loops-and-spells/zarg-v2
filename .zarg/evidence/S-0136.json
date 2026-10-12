@@ -1,0 +1,47 @@
+{
+  "scenario": "S-0136",
+  "version": "8480e446234f",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T09-04-02.162Z",
+  "journey": "J-0006",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T09:04:22.980Z",
+  "ms": 957,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0136/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "only the revised finding returns with its comment",
+      "path": "media/S-0136/2-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0136/3-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0136/4-step.cast",
+      "meta": {
+        "startAt": 1.5
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/agent-triage/src/review.ts": "s:c200913dd89f02a7e291683f4018eaa02d0bfdee",
+    "packages/agent-triage/test/review.test.ts": "s:2e899885584c9eca572831f713c2f0c0b64310f1",
+    "packages/plugin-backlog/src/review.ts": "s:4294f9286c36b311a74611fad74d03468ede5a94",
+    "packages/plugin-backlog/test/review.test.ts": "s:c4f2e468d0907399e9b0c3d3fdd95a9e1522be5b",
+    "packages/view-tui/src/inbox-review.tsx": "s:9f33f725710bbcf2a1852b7482b403dad933d3fa"
+  }
+}

@@ -38,10 +38,15 @@
   ],
   "failure": null,
   "code": {
-    "packages/view-tui/src/app.tsx": "s:dab1d211f32f5470a7f37bd5d7bfc525d86c5b42",
+    "packages/view-tui/src/app.tsx": "s:2ef5dc09f887eb2371af6029826b2f00a03a8a9f",
     "packages/view-tui/src/markdown.tsx": "s:27106576b7fdb6e093cbc62360b8f3e701f3b3b6",
     "packages/view-tui/src/sections.tsx": "s:2dc1ba5b3bf8f6d69b27ccb2256b9f4ddf09abca",
     "packages/view-tui/test/app.test.tsx": "s:b74d35f013d0d9a7f5e1fbeecb859ce16fb4e679",
     "packages/view-tui/test/sections.test.tsx": "s:3b8c97d5306b0e8c648700db9a3bf4568cd5cf43"
+  },
+  "carried": {
+    "from": "984c7b52b22261b8cf7280de513b2715d82e2cd0",
+    "why": "Inline exact-diff review: new inbox-only UI, review actions and test mocks do not run in the probe report view. Earlier table visibility changes affect explicitly hidden setup tables only; probe report tables are not hidden. RichText and Markdown rendering are unchanged; current TUI tests pass. Original report execution retained, not rerun.",
+    "at": "2026-10-12T08:57:07.162Z"
   }
 }

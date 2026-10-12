@@ -410,6 +410,7 @@ export const SHELL: ReadonlyArray<Layer> = [
         : ui.inbox.open !== undefined
           ? (() => {
               const t = w.s.thread.inbox?.[ui.inbox.open!]
+              if (t?.review !== undefined) return [{ keys: "c", does: "comment" }, { keys: "a/x/r", does: "accept/reject/refine" }, { keys: "Enter", does: "Submit review" }, { keys: "v/s/f", does: "filter/sort/search" }, { keys: "Esc", does: "back" }]
               const answerable = t?.state === "open" && ((t.answers ?? []).length > 0 || t.text !== undefined)
               return [...(answerable ? [{ keys: "1-9", does: "answer" }, { keys: "t", does: "with a reason" }] : []), ...(t?.state === "open" && t.from.agent === "zarg" ? [{ keys: "r", does: "reply" }] : []), ...(t?.origin !== undefined ? [{ keys: "o", does: "open" }] : []), { keys: "z", does: "snooze" }, { keys: "Esc", does: "back" }]
             })()

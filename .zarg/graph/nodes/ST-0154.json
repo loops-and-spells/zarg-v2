@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0154",
+  "props": {
+    "terminal": true,
+    "text": "accepted findings wait for planning without authorizing code changes"
+  },
+  "type": "gherkin/state"
+}

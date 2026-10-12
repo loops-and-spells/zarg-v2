@@ -1,5 +1,6 @@
 /** References to any plugin's data: `<plugin>/<kind>:<id>[@<version>]`. No dependencies beyond Schema: runs in the sandbox. */
 import { Schema } from "effect"
+export { ReviewDecision, ReviewChoice, ReviewChoices, ReviewEntry, ReviewEntries, ReviewHistory, type ReviewDraft } from "./review"
 
 export interface Ref { readonly type: string; readonly id: string; readonly version?: string }
 const TYPE = /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/

@@ -228,7 +228,11 @@ const routes = HttpRouter.addAll(
         Effect.gen(function* () {
           const { id, op } = yield* HttpRouter.params
           const topic = decodeURIComponent(id ?? "")
-          const body = (yield* HttpServerRequest.HttpServerRequest.pipe(Effect.flatMap((r) => r.json), Effect.orElseSucceed(() => ({})))) as { answer?: unknown; text?: unknown }
+          const body = (yield* HttpServerRequest.HttpServerRequest.pipe(Effect.flatMap((r) => r.json), Effect.orElseSucceed(() => ({})))) as { answer?: unknown; text?: unknown; revision?: unknown; entries?: unknown }
+          if (op === "review-draft" || op === "review-submit") {
+            const r = yield* (op === "review-draft" ? inbox.draftReview(topic, body) : inbox.submitReview(topic, body?.revision))
+            return HttpServerResponse.jsonUnsafe({ notice: r.notice }, { status: r.ok ? 200 : 409 })
+          }
           const r =
             op === "answer"
               ? yield* inbox.answer(topic, { ...(typeof body.answer === "string" ? { answer: body.answer } : {}), ...(typeof body.text === "string" ? { text: body.text } : {}) })

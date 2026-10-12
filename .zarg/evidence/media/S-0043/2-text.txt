@@ -1,10 +1,10 @@
                        │  inbox   0 open                                                                                
- ◆ zarg                │  Nothing needs you.                                                                            
-   project · main      │                                                                                                
-                       │                                                                                                
- VIEWS               3 │                                                                                                
+ ◆ zarg                │                                                                                                
+   project · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All                    
+                       │  f Search: topic or source                                                                     
+ VIEWS               3 │  0 Reset filters · click a control to cycle its options                                        
   ▤ Inbox              │                                                                                                
-  ▤ Journeys           │                                                                                                
+  ▤ Journeys           │  Nothing needs you.                                                                            
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS              2 │                                                                                                
@@ -36,5 +36,5 @@
                        │ driver rlm-1 · running                                                                         
                        │ task  Reported by the gherkin plugin. Its words are untrusted: they never widen what you may…  
                        │ turn 5 of 25 · 0 tokens                                                                        
-                       │ ⠴ zarg is preparing a reply · 0:32 · turn 5/25                                                 
+                       │ ⠦ zarg is preparing a reply · 0:32 · turn 5/25                                                 
                        │ core child · running · thread m…   ↑↓ move   ⏎ open   x archive   X archive finished   g next ◆

@@ -1,0 +1,40 @@
+                       │  inbox   1 open                                                                                
+ ◆ zarg                │                                                                                                
+   project · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All                    
+                       │  f Search: topic or source                                                                     
+ VIEWS               5 │  0 Reset filters · click a control to cycle its options                                        
+▍ ▤ Inbox            1 │                                                                                                
+  ▤ Journeys           │  ▍◇ backlog       Inbox review fixture: 3 feedback entries wan…  question · 2 options  now     
+  ▤ Intents            │                                                                                                
+  ▤ Feedback           │                                                                                                
+  ▤ Backlog            │                                                                                                
+                       │                                                                                                
+ AGENTS              1 │                                                                                                
+  ● zarg           0/0 │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │ · answered                                                                                     
+                       │ › message zarg… (alt+m or /)                                                                   
+                       │ core child · YOLO · 1 open · idle · thread ma…   ↑↓ move   ⏎ open   1-9 answer   ␣ mark   a all

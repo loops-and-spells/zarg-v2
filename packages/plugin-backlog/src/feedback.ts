@@ -4,6 +4,9 @@ import type { FeedbackState, FiledEntry } from "./contract"
 /** A feedback entry as the backlog keeps it: the report, how often it came, and the triage (whose call it is). */
 export type Entry = Omit<FiledEntry, "triage"> & {
   readonly id: string
+  readonly created?: number
+  readonly updated?: number
+  readonly review?: typeof import("./review").FeedbackReview.Type
   readonly count: number
   readonly triage: { readonly on: boolean; readonly why: string; readonly by: "agent" | "operator" }
   /** Set once a plan takes it (`planned`) or it is resolved (`closed`); otherwise its state follows its ref. */
@@ -21,11 +24,11 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim()
 export const entryId = (f: Pick<FiledEntry, "ref" | "kind" | "note">) => `F-${versionOf({ ref: f.ref, kind: f.kind, note: norm(f.note) }).slice(0, 8)}`
 
 /** File a report: new, or counted again; the operator's call stands, the agent's is replaced by its latest. */
-export const upsert = (had: Entry | undefined, filed: FiledEntry): Entry => {
+export const upsert = (had: Entry | undefined, filed: FiledEntry, at = 0): Entry => {
   // A note is one line of words: a model's newlines (one per word, at worst) and runs of spaces collapse.
   const f = { ...filed, note: filed.note.replace(/\s+/g, " ").trim() }
   const run = `${f.from.agent}:${f.from.run}`
-  if (had === undefined) return { ...f, id: entryId(f), count: 1, runs: [run], triage: { ...f.triage, by: "agent" } }
+  if (had === undefined) return { ...f, id: entryId(f), created: at, updated: at, count: 1, runs: [run], triage: { ...f.triage, by: "agent" } }
   const runs = had.runs ?? [`${had.from.agent}:${had.from.run}`]
   return {
     ...had,

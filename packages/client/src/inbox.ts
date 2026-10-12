@@ -1,5 +1,7 @@
 /** An inbox topic, as the core sends it (`zarg.inbox`). */
 export interface Topic {
+  readonly review?: ReadonlyArray<import("@zarg/entities").ReviewEntry>
+  readonly reviewDraft?: import("@zarg/entities").ReviewDraft
   readonly id: string; readonly kind: string; readonly from: { readonly plugin: string; readonly agent?: string }
   readonly title: string; readonly why: string; readonly about: ReadonlyArray<string>; readonly blocking: boolean
   readonly severity?: "high" | "medium" | "low"

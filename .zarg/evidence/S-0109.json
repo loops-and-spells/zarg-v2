@@ -1,13 +1,13 @@
 {
   "scenario": "S-0109",
   "version": "5156ab7dfde2",
-  "commit": "c3c0f567",
-  "run": "e2e-2026-10-12T03-40-00.094Z",
+  "commit": "3b84c463",
+  "run": "e2e-2026-10-12T08-50-59.510Z",
   "journey": "J-0008",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T03:40:14.239Z",
-  "ms": 156,
+  "at": "2026-10-12T08:51:13.640Z",
+  "ms": 206,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -38,7 +38,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/plugin-backlog/src/index.ts": "s:8065943f59e060dd156767c7e517a7ce8382d040",
+    "packages/plugin-backlog/src/index.ts": "s:5879aa460fb38024f7d3ea209aad90d65386ef7b",
     "packages/plugin-backlog/src/stages.ts": "s:09a7478f97a4f6dada85e9975188d61a4fb0692b",
     "packages/plugin-backlog/test/stages.test.ts": "s:227ee38eff8b7bd3391986b60802247abb655d7c",
     "packages/plugin-backlog/test/triage.test.ts": "s:5cca293fb56e3d1f5232d557fae342bd554e7664"

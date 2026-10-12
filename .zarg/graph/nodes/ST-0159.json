@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0159",
+  "props": {
+    "terminal": true,
+    "text": "accepted siblings remain accepted"
+  },
+  "type": "gherkin/state"
+}

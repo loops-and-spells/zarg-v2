@@ -1,13 +1,14 @@
 import { Effect, Schedule, Schema, Semaphore } from "effect"
-import { Agenda, Config, definePlugin, Entities, Files, Inbox, PluginFailure, Surfaces, Views } from "@zarg/plugin-sdk"
+import { Agenda, Clock, Config, definePlugin, Entities, Files, Inbox, PluginFailure, Surfaces, Views } from "@zarg/plugin-sdk"
 import { Gherkin } from "@zarg/plugin-gherkin/contract"
-import { Backlog, Drafted, PlansParams, FiledEntry, ItemData, Lane, Moved, OnEntry, PlanParams, Propose, Redraft, Rehearsed, Rehearsing, StageData } from "./contract"
+import { Refinement, Revised, ReviewResult, Backlog, Drafted, PlansParams, FiledEntry, ItemData, Lane, Moved, OnEntry, PlanParams, Propose, Redraft, Rehearsed, Rehearsing, StageData } from "./contract"
 import { current, fresh, inTriage, nextQueued, redo, redraft, refineAgain, settle, type Stage, stageActions, stageLabel, slug, startRefine } from "./stages"
 import { parseRef } from "@zarg/entities"
 import { ENTRY_ID, type Entry, entryId, stateOf, target, upsert } from "./feedback"
 import { boardCard, type Item, ITEM_ID, LANE_TITLES, LANES, moved, neighbour, nextId, pickNext, stale } from "./items"
 import { BacklogView, FeedbackView, ItemView } from "./views"
 import { planText, plural } from "./plan-text"
+import { FeedbackReview, makeFeedbackReview, ReviewRequest, reviewEntry } from "./review"
 
 const DIR = ".zarg/feedback"
 const ITEMS = ".zarg/backlog"
@@ -18,6 +19,9 @@ const EntryData = Schema.Struct({
   ...FiledEntry.fields,
   id: Schema.String,
   count: Schema.Number,
+  created: Schema.optionalKey(Schema.Number),
+  updated: Schema.optionalKey(Schema.Number),
+  review: Schema.optionalKey(FeedbackReview),
   triage: Schema.Struct({ on: Schema.Boolean, why: Schema.String, by: Schema.Literals(["agent", "operator"]) }),
   state: Schema.optionalKey(Schema.Literals(["planned", "closed"])),
   runs: Schema.optionalKey(Schema.Array(Schema.String)),
@@ -59,6 +63,9 @@ export default definePlugin({
     },
   },
   methods: {
+    reviewed: { doc: "Submit individual finding decisions without applying code.", params: ReviewRequest, success: ReviewResult },
+    reviewWork: { doc: "Queue accepted findings for planning and list individual refinements.", params: Schema.Struct({}), success: Schema.Array(Refinement) },
+    revised: { doc: "Return a version-checked finding revision for the operator.", params: Revised, success: ReviewResult },
     answered: { doc: "The operator answered one of the backlog's inbox topics (a plan that needs them, an ask, a scenario left out).", params: Schema.Struct({ id: Schema.String, key: Schema.optionalKey(Schema.String), answer: Schema.optionalKey(Schema.String), text: Schema.optionalKey(Schema.String) }), success: Notice },
     file: { doc: "File feedback (the same report on the same version again counts it); with the scenarios a run walked, their feedback it no longer reports closes.", params: Schema.Struct({ entries: Schema.Array(FiledEntry), walked: Schema.optionalKey(Schema.Array(Schema.String)), run: Schema.optionalKey(Schema.String) }), success: Schema.Struct({ ids: Schema.Array(Schema.String) }) },
     status: { doc: "Where feedback stands.", params: Schema.Struct({ ids: Schema.Array(Schema.String) }), success: Schema.Array(Schema.Struct({ id: Schema.String, state: Schema.Literals(["open", "stale", "planned", "closed"]), on: Schema.Boolean })) },
@@ -86,6 +93,7 @@ export default definePlugin({
   },
   make: Effect.gen(function* () {
     const files = yield* Files
+    const clock = yield* Clock
     const views = yield* Views
     const surfaces = yield* Surfaces
     // A plan that becomes Ready says so: the core's Planner wakes on it.
@@ -401,7 +409,7 @@ export default definePlugin({
             ids.push("")
             continue
           }
-          const e = upsert(sameAs(f), f)
+          const e = upsert(sameAs(f), f, yield* clock.now)
           const saved = yield* Effect.match(save(e), { onFailure: () => false, onSuccess: () => true })
           if (saved) had.set(e.id, e)
           ids.push(saved ? e.id : "")
@@ -703,7 +711,9 @@ export default definePlugin({
       const asks = new Map<string, Array<Entry>>()
       const openKeys = new Set((yield* inbox.list()).flatMap((t) => (t.key !== undefined ? [t.key] : [])))
       for (const { e, state } of yield* withStates(yield* load, true))
+        if (e.review !== undefined) asks.set(journeyOf(e), [...(asks.get(journeyOf(e)) ?? []), e])
         // @scenario S-0107
+        else
         if (state === "open" && e.triage.by !== "operator" && e.triage.why.startsWith("ask") && !rounds.has(e.id) && walkedBy(e.journeys) === undefined && e.kind === "drift") {
           const read = yield* codeEvidence(e.ref)
           // Code that cannot be read now: a topic already there stays as it is (no flapping evidence, no woken snooze).
@@ -724,6 +734,7 @@ export default definePlugin({
           key: `ask:${j}`,
           title: `${j}: ${es.length} feedback ${es.length === 1 ? "entry wants" : "entries want"} your call`,
           why: "rehearse asks",
+          review: es.map(reviewEntry),
           about: [...new Set(es.map((e) => target(e.ref).split(":")[1] ?? e.ref))],
           ...(worst !== undefined ? { severity: worst } : {}),
           evidence: [...lines, ...(es.length > 30 ? [`… and ${es.length - 30} more`] : []), "", "Go through them one by one in Feedback (o), or decide them all here."].join("\n"),
@@ -823,7 +834,11 @@ export default definePlugin({
     // Topics whose cause went away while zarg was down settle once the backlog runs.
     // Entities may not be ready yet (the host serves them once every plugin has started): try again for a while.
     yield* Effect.forkDetach(Effect.ignore(Effect.retry(syncTopics, { schedule: Schedule.spaced("1 second"), times: 30 })))
+    const reviews = makeFeedbackReview({ now: clock.now, load, save, states: es => withStates(es, true), stages: loadStages, saveStage, walked: walkedBy })
     return {
+      reviewed: (input: typeof ReviewRequest.Type) => reviews.reviewed(input).pipe(writing.withPermits(1), Effect.tap(r => r.ok ? ready : Effect.void), Effect.mapError(fail)),
+      reviewWork: () => reviews.work().pipe(writing.withPermits(1), Effect.mapError(fail)),
+      revised: (input: typeof Revised.Type) => reviews.revised(input).pipe(writing.withPermits(1), Effect.tap(r => r.ok ? ready : Effect.void), Effect.mapError(fail)),
       answered,
       file,
       status,

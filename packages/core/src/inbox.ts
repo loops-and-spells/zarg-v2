@@ -1,4 +1,5 @@
-import { Deferred, Effect } from "effect"
+import { Deferred, Effect, Schema, Semaphore } from "effect"
+import { ReviewEntries, ReviewChoices, type ReviewEntry, type ReviewChoice, type ReviewDraft } from "@zarg/entities"
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import * as E from "./events"
@@ -7,6 +8,7 @@ import type { ThreadLog } from "./log"
 export const INBOX = "zarg.inbox"
 export type Answer = { readonly id: string; readonly label: string; readonly recommended?: boolean; readonly why?: string; readonly reason?: "optional" | "required" }
 export type TopicInput = {
+  readonly review?: ReadonlyArray<ReviewEntry>
   readonly kind: string; readonly title: string; readonly why: string
   readonly about?: ReadonlyArray<string>; readonly blocking?: boolean; readonly severity?: "high" | "medium" | "low"
   readonly answers?: ReadonlyArray<Answer>; readonly text?: { readonly placeholder: string }
@@ -14,6 +16,7 @@ export type TopicInput = {
   readonly key?: string        // the asker's own stable key: posting the same key again updates that topic
 }
 export type Topic = TopicInput & {
+  readonly reviewDraft?: ReviewDraft
   readonly id: string; readonly from: { readonly plugin: string; readonly agent?: string }
   readonly about: ReadonlyArray<string>; readonly blocking: boolean
   readonly messages: ReadonlyArray<{ readonly by: string; readonly at: number; readonly text: string }>
@@ -33,6 +36,7 @@ const str = (x: unknown) => (typeof x === "string" ? x : undefined)
 const fields = (x: Partial<TopicInput>): Partial<TopicInput> => {
   const out: Record<string, unknown> = {}
   for (const k of ["kind", "title", "why", "evidence", "key"] as const) if (str(x[k]) !== undefined) out[k] = x[k]
+  if (Schema.is(ReviewEntries)(x.review)) out.review = x.review
   if (Array.isArray(x.about)) out.about = x.about.filter((a) => typeof a === "string")
   if (x.severity === "high" || x.severity === "medium" || x.severity === "low") out.severity = x.severity
   if (Array.isArray(x.answers))
@@ -51,6 +55,7 @@ export const makeInbox = (opts: {
   readonly dir: string
   readonly now?: () => number
   readonly answered?: (t: Topic, r: Reply) => Effect.Effect<void>
+  readonly reviewed?: (t: Topic, entries: ReadonlyArray<ReviewChoice>) => Effect.Effect<{ readonly ok: boolean; readonly notice: string }, unknown>
   /** The operator replied in a topic (to talk it over): its owner hears it. */
   readonly replied?: (t: Topic, text: string) => Effect.Effect<void>
 }) =>
@@ -61,6 +66,7 @@ export const makeInbox = (opts: {
     if (!existsSync(join(opts.dir, ".gitignore"))) writeFileSync(join(opts.dir, ".gitignore"), "*\n")
     const topics = new Map<string, Topic>()
     const waiting = new Map<string, Deferred.Deferred<Reply>>()
+    const reviewing = yield* Semaphore.make(1)
     const save = (t: Topic) =>
       Effect.gen(function* () {
         // The id names the file: only the inbox's own ids (T-<8 hex>), never a path.
@@ -99,6 +105,7 @@ export const makeInbox = (opts: {
     const check = (t: Topic | undefined, r: Reply): string | undefined => {
       if (t === undefined) return "no such topic"
       if (t.state !== "open") return `that topic is ${t.state}`
+      if (t.review !== undefined) return "review the individual findings, then Submit review"
       if (r.answer === undefined) return t.text !== undefined && (r.text ?? "").trim() !== "" ? undefined : "an answer is needed"
       const a = (t.answers ?? []).find((x) => x.id === r.answer)
       if (a === undefined) return `${r.answer} is not one of its answers`
@@ -123,6 +130,35 @@ export const makeInbox = (opts: {
       return t === undefined ? { notice: "no such topic" } : t.from.plugin !== plugin ? { notice: `not ${plugin}'s topic` } : t
     }
     return {
+      // @scenario S-0134
+      draftReview: (id: string, input: unknown) => Effect.gen(function* () {
+        const t = topics.get(id)
+        if (t?.state !== "open" || t.review === undefined) return { ok: false, notice: "that topic has no open review" }
+        const r = input as { revision?: unknown; entries?: unknown } | null
+        if (!r || !Number.isSafeInteger(r.revision) || r.revision !== (t.reviewDraft?.revision ?? 0)) return { ok: false, notice: "the draft changed; reload it before saving" }
+        if (!Schema.is(ReviewChoices)(r.entries) || r.entries.length > 5000 || new Set(r.entries.map(e => e.id)).size !== r.entries.length) return { ok: false, notice: "invalid review entries" }
+        for (const e of r.entries) {
+          const had = t.review.find(x => x.id === e.id)
+          if (!had || had.version !== e.version || had.status !== "pending") return { ok: false, notice: `${e.id} changed or is no longer pending; review it again` }
+          if (e.comment.length > 16000) return { ok: false, notice: "a comment is too long" }
+        }
+        yield* save({ ...t, reviewDraft: { revision: (t.reviewDraft?.revision ?? 0) + 1, entries: r.entries }, updated: now() })
+        return { ok: true, notice: "review draft saved" }
+      }).pipe(reviewing.withPermits(1)),
+      // @scenario S-0135
+      submitReview: (id: string, revision: unknown) => Effect.gen(function* () {
+        const t = topics.get(id)
+        if (t?.state !== "open" || !t.review || !t.reviewDraft?.entries.length) return { ok: false, notice: "nothing to submit" }
+        if (revision !== t.reviewDraft.revision) return { ok: false, notice: "the draft changed; review it before submitting" }
+        if (t.reviewDraft.entries.some(e => e.decision === "refine" && !e.comment.trim())) return { ok: false, notice: "Refine needs a comment" }
+        if (!opts.reviewed) return { ok: false, notice: "the review owner is unavailable" }
+        const r = yield* opts.reviewed(t, t.reviewDraft.entries).pipe(Effect.orElseSucceed(() => ({ ok: false, notice: "the review owner could not submit; your draft is kept" })))
+        if (r.ok) {
+          const latest = topics.get(id) ?? t
+          yield* save({ ...latest, reviewDraft: { revision: t.reviewDraft.revision + 1, entries: [] }, updated: now() })
+        }
+        return r
+      }).pipe(reviewing.withPermits(1)),
       ask: (from: Topic["from"], input: TopicInput) =>
         Effect.gen(function* () {
           const t = make(from, input, true)
@@ -229,7 +265,7 @@ export const makeInbox = (opts: {
       read: (id: string) =>
         Effect.gen(function* () {
           const t = topics.get(id)
-          if (t === undefined || t.state !== "open" || (t.answers ?? []).length > 0 || t.blocking) return { ok: false, notice: "only reports are read" }
+          if (t === undefined || t.state !== "open" || t.review !== undefined || (t.answers ?? []).length > 0 || t.blocking) return { ok: false, notice: "only reports are read" }
           yield* save({ ...t, state: "read", updated: now() })
           return { ok: true, notice: "read" }
         }),
