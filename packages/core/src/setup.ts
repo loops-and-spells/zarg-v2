@@ -2,9 +2,31 @@ import { Cause, Effect, Redacted, Semaphore } from "effect"
 import { defineView, type Layout, layoutOf, type Surface } from "@zarg/view"
 import { type Config, type Env, type Model, ModelError, type Provider, type Secrets } from "@zarg/model"
 
-/** The Setup view (agent `core:setup`): providers, the login form, the default model. */
+/** The Setup view (agent `core:setup`): review both model roles, providers and login. */
 const SetupView = defineView("setup", {
   summary: { kind: "text", role: "summary", title: "" },
+  models: {
+    kind: "table",
+    role: "primary",
+    title: "Choose a model",
+    search: true,
+    columns: [{ id: "model", label: "model", filter: "none" }, { id: "about", label: "", filter: "none" }],
+    actions: [
+      { id: "pick", label: "Choose model", on: "row", default: true },
+      { id: "back", label: "Back to roles", key: "b", on: "none" },
+    ],
+  },
+  // @scenario S-0132 S-0133
+  roles: {
+    kind: "table",
+    role: "primary",
+    title: "Model roles",
+    columns: [{ id: "role", label: "role", filter: "none" }, { id: "model", label: "model", filter: "none" }],
+    actions: [
+      { id: "role", label: "Choose role", on: "row", default: true },
+      { id: "save", label: "✓ Save these roles", key: "s", on: "none" },
+    ],
+  },
   providers: {
     kind: "table",
     role: "primary",
@@ -23,14 +45,7 @@ const SetupView = defineView("setup", {
       { id: "done", label: "Check and save", key: "c", on: "none" },
     ],
   },
-  models: {
-    kind: "table",
-    role: "primary",
-    title: "Default model",
-    search: true,
-    columns: [{ id: "model", label: "model", filter: "none" }, { id: "about", label: "", filter: "none" }],
-    actions: [{ id: "default", label: "Use as default", on: "row", default: true }],
-  },
+
 })
 export const SETUP_LAYOUT: Layout = layoutOf(SetupView)
 export const SETUP_SURFACE: Surface = { kind: "sheet", name: "setup", view: "setup" }
@@ -51,8 +66,8 @@ export interface SetupDeps {
   readonly agentEvents: (plugin: string, event: unknown) => void
   /** A secret was saved: the log's redactor learns it. */
   readonly secretsChanged: Effect.Effect<void>
-  /** A default model was picked: warm it before zarg's first turn. */
-  readonly onDefault?: Effect.Effect<void>
+  /** A pair was saved while live: warm the default; false keeps setup open with its failure reason. */
+  readonly onDefault?: Effect.Effect<boolean, unknown>
   /** True while the session gate holds (nothing that can reach a model runs until /resume). */
   readonly paused?: () => boolean
 }
@@ -72,6 +87,11 @@ export const makeSetup = (d: SetupDeps) => {
   const AGENT = "setup"
   let started = false
   let selected: string | undefined
+  // @scenario S-0132 S-0133
+  // Only explicit roles seed the draft: the config's fallback is not an operator's decision choice.
+  let pending: { default?: string | undefined; decisions?: string | undefined } = {}
+  let openRole: "default" | "decisions" | undefined
+  const own = (role: string) => Object.hasOwn(d.config.roles, role) ? d.config.roles[role] : undefined
   // Why the default model did not start, until another is picked: said at the top of the sheet.
   let failure: string | undefined
   /** A provider's state: not set up, reachable with its models, or why not. */
@@ -96,7 +116,13 @@ export const makeSetup = (d: SetupDeps) => {
     const states = d.providers.map((p) => ({ p, s: known.get(p.name)! }))
     const ready = states.filter((x) => x.s.ok)
     // @scenario S-0039
-    set("summary", { markdown: `${failure !== undefined ? `✗ ${failure}: pick another model below.\n\n` : ""}${ready.length} provider${ready.length === 1 ? "" : "s"} ready · default: ${d.config.roles.default ?? "none"}${ready.length === 0 ? "\n\nLog in to a provider (⏎ on it), then pick the default model every agent uses." : ""}` })
+    set("summary", { markdown: `${failure !== undefined ? `✗ ${failure}. Choose a role to pick another model.\n\n` : ""}${ready.length} provider${ready.length === 1 ? "" : "s"} ready · default: ${pending.default ?? "not chosen"} · decisions: ${pending.decisions ?? "not chosen"}\n${openRole !== undefined ? `Choose ${openRole === "default" ? "the default model" : "the decision model"} · Esc back to roles` : pending.default === undefined || pending.decisions === undefined ? "Choose both roles to enable Save" : "Review both choices, then s to save"}${d.paused?.() === true ? " · warming waits for /resume" : ""}${ready.length === 0 ? "\nLog in to a provider first (⏎ on it)." : ""}` })
+    // @scenario S-0132 S-0133
+    set("roles", {
+      hidden: selected !== undefined || openRole !== undefined,
+      rows: (["default", "decisions"] as const).map((role, i) => ({ id: role, cells: { role: `${i + 1} · ${role}`, model: `${pending[role] ?? "not chosen"}${pending[role] !== own(role === "decisions" ? "decision" : role) ? " ⚠ pending" : ""}` } })),
+      actions: pending.default !== undefined && pending.decisions !== undefined && openRole === undefined ? ["role", "save"] : ["role"],
+    })
     set("providers", { rows: states.map(({ p, s }) => ({ id: p.name, cells: { provider: p.name, state: s.text } })) })
     const sel = d.providers.find((p) => p.name === selected)
     const fields = sel === undefined ? [] : yield* d.env.fields(sel.envKeys).pipe(Effect.orElseSucceed(() => []))
@@ -108,16 +134,19 @@ export const makeSetup = (d: SetupDeps) => {
         ...(f.sensitive ? { secret: true } : v !== undefined && !Redacted.isRedacted(v) ? { text: v } : {}),
       })),
     )
-    set("fields", { rows })
-    set("models", { rows: ready.flatMap(({ p, s }) => (s.ok ? s.models.map((m) => ({ id: `${p.name}:${m.id}`, cells: { model: `${p.name}:${m.id}`, about: [m.contextLength > 0 ? k(m.contextLength) : "", ...m.capabilities].filter((x) => x !== "").join(" · ") } })) : [])) })
+    set("fields", { hidden: sel === undefined, rows })
+    set("models", { hidden: openRole === undefined, actions: openRole === undefined ? [] : ["pick", "back"], rows: ready.flatMap(({ p, s }) => (s.ok ? s.models.map((m) => ({ id: `${p.name}:${m.id}`, cells: { model: `${p.name}:${m.id}`, about: [m.contextLength > 0 ? k(m.contextLength) : "", ...m.capabilities].filter((x) => x !== "").join(" · ") } })) : [])) })
   })
   // @scenario S-0084 S-0030 S-0086 S-0087
   const open = (_at?: "providers" | "models") =>
     Effect.gen(function* () {
+      pending = { default: own("default"), decisions: own("decision") }
+      openRole = undefined
+      selected = undefined
       yield* check(d.providers.map((p) => p.name))
       if (!started) {
         started = true
-        d.agentEvents("core", { event: "start", id: AGENT, title: "setup", task: "Set up a model provider and the default model", view: "setup" })
+        d.agentEvents("core", { event: "start", id: AGENT, title: "setup", task: "Set up providers, then review and save both model roles", view: "setup" })
       }
       yield* render
       d.agentEvents("core", { event: "open", surfaces: [{ surface: "setup", agent: AGENT, focus: true }], gesture: true })
@@ -142,6 +171,7 @@ export const makeSetup = (d: SetupDeps) => {
       // @scenario S-0026
       if (action === "login") {
         selected = rows[0]
+        openRole = undefined
         yield* render
         return { notice: selected === undefined ? "pick a provider" : `${selected}: set its values, then c to check and save` }
       }
@@ -182,33 +212,62 @@ export const makeSetup = (d: SetupDeps) => {
         if (d.model.reconnect !== undefined) yield* d.model.reconnect
         yield* check([p.name])
         const s = known.get(p.name)!
+        if (s.ok) selected = undefined
         yield* render
         return { notice: s.ok ? `${p.name}: reachable, ${s.models.length} model${s.models.length === 1 ? "" : "s"}` : `${p.name}: ${s.text.replace(/^[✗◇] /, "")}` }
       }
-      // @scenario S-0035 S-0085
-      if (action === "default") {
+      // @scenario S-0132
+      if (action === "back" || action === "cancel") {
+        if (action === "cancel") pending = { default: own("default"), decisions: own("decision") }
+        openRole = undefined
+        yield* render
+        return { notice: action === "cancel" ? "model choices discarded" : "review both roles, then s to save" }
+      }
+      // @scenario S-0132 S-0133
+      if (action === "role") {
+        const role = rows[0]
+        if (role !== "default" && role !== "decisions") return { notice: "pick a role" }
+        openRole = role
+        selected = undefined
+        yield* render
+        return { notice: `choose ${role === "default" ? "the default model" : "the decision model"}` }
+      }
+      // @scenario S-0035 S-0133
+      if (action === "pick") {
         const ref = rows[0]
-        if (ref === undefined) return { notice: "pick a model" }
-        // @scenario S-0036
-        // Every agent works through tool calls: a model without them cannot be the default (the list stays to pick again).
+        if (ref === undefined || openRole === undefined) return { notice: "pick a role, then a model" }
         const [provider, ...rest] = ref.split(":")
         const st = known.get(provider ?? "")
         const m = st?.ok === true ? st.models.find((x) => x.id === rest.join(":")) : undefined
-        if (m !== undefined && !m.supportsTools && !m.capabilities.includes("tools")) return { notice: `${ref} cannot be the default: it has no tool calls, and every agent works through them` }
-        // A model of the providers' that answers decisions natively (its own provider's first): decisions use it,
-        // unless the operator set one. Without it they fall back to the default model, slow and less sure.
-        const judges = [...known.entries()].flatMap(([p, st]) => (st.ok ? st.models.filter((m) => m.capabilities.includes("decision")).map((m) => `${p}:${m.id}`) : []))
-        const judge = judges.find((j) => j.split(":")[0] === ref.split(":")[0]) ?? judges[0]
-        const before = yield* d.writeUserConfig({ default: ref, ...(judge !== undefined ? { decisionIfUnset: judge } : {}) })
+        if (m === undefined) return { notice: `${ref} is not listed by a reachable provider` }
+        // @scenario S-0036
+        if (!m.supportsTools && !m.capabilities.includes("tools")) return { notice: `${ref} cannot fill a role: it has no tool calls, and every agent works through them` }
+        const role = openRole
+        pending[role] = ref
+        openRole = undefined
+        yield* render
+        return { notice: `${role}: ${ref} pending — choose both roles, then s to save` }
+      }
+      // @scenario S-0132 S-0085
+      if (action === "save") {
+        if (pending.default === undefined || pending.decisions === undefined) return { notice: `both roles are needed: ${pending.default === undefined ? "default" : "decisions"} is not chosen` }
+        const before = yield* d.writeUserConfig({ default: pending.default, decision: pending.decisions })
         yield* d.reloadConfig.pipe(Effect.catch((e) => Effect.andThen(Effect.andThen(d.restoreUserConfig(before), Effect.ignore(d.reloadConfig)), Effect.fail(e))))
         failure = undefined
+        openRole = undefined
         yield* render
-        if (!(yield* needed)) d.agentEvents("core", { event: "close", surface: "setup", id: AGENT })
         // @scenario S-0126
-        // A pick while the session is paused warms only to verify the driver's first model (first-run setup);
-        // otherwise the pick waits for /resume.
-        if (d.onDefault !== undefined && (d.paused?.() !== true || (yield* needed))) yield* Effect.forkDetach(d.onDefault)
-        return { notice: `default model: ${ref}${judge !== undefined ? ` · decisions: ${judge}` : ""}` }
+        // Paused saves never warm or resume inference, including the first provider setup.
+        if (d.onDefault !== undefined && d.paused?.() !== true) {
+          const warm = yield* Effect.result(d.onDefault)
+          if (warm._tag === "Failure" || !warm.success) {
+            failure ??= warm._tag === "Failure" ? why(warm.failure) : "the default model did not start"
+            yield* render
+            return { notice: failure }
+          }
+        }
+        d.agentEvents("core", { event: "close", surface: "setup", id: AGENT })
+        return { notice: `roles saved: default ${pending.default} · decisions ${pending.decisions}${d.paused?.() === true ? " · warming waits for /resume" : ""}` }
       }
       return { notice: `setup has no action ${action}` }
     }).pipe(Semaphore.withPermits(lock, 1), Effect.catch((e: unknown) => Effect.succeed({ notice: e instanceof ModelError ? why(e) : String((e as { message?: unknown })?.message ?? e) })))
@@ -216,7 +275,7 @@ export const makeSetup = (d: SetupDeps) => {
   /** Open only while setup is needed (a client joining a core that started earlier). */
   const openIfNeeded = Effect.flatMap(needed, (n) => (n ? open("providers") : Effect.void))
   // @scenario S-0039
-  /** The default model did not start: setup opens on its models, saying why. */
-  const failed = (reason: string) => Effect.andThen(Effect.sync(() => void (failure = reason)), open("models"))
+  /** The default model did not start: setup reopens on the roles, saying why. */
+  const failed = (reason: string) => Effect.andThen(Effect.sync(() => void (failure = reason)), open())
   return { needed, open, openIfNeeded, act, failed }
 }

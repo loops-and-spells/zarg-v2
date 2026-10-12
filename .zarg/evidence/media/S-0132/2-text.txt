@@ -1,0 +1,7 @@
+[providers.openrouter]
+base_url = "${OPENROUTER_URL}"
+api_key = "${OPENROUTER_API_KEY:-}"
+
+[roles]
+decision = "openrouter:e2e/decision"
+default = "openrouter:e2e/one"

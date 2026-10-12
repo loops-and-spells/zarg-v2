@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { BunServices } from "@effect/platform-bun"
 import { Effect, Layer, Redacted } from "effect"
 import { Config, Env, ModelError, type Provider } from "@zarg/model"
-import { makeSetup } from "../src/setup"
+import { makeSetup, type SetupDeps } from "../src/setup"
 
 // Names unique to these tests: a developer's real environment can never override them.
 const KEY = "ZT_SETUP_KEY"
@@ -50,9 +50,10 @@ const world = (seed: { readonly userConfig?: string; readonly values?: Readonly<
   return out as typeof out & { provider: Provider }
 }
 
-const setupIn = async (w: ReturnType<typeof world>) => {
+const setupIn = async (w: ReturnType<typeof world>, opts: Partial<Pick<SetupDeps, "paused" | "onDefault" | "reloadConfig">> & { readonly noTools?: boolean } = {}) => {
   const config = await w.run(Config.load({ userDir: w.userDir, projectDir: w.projectDir }))
   const events: Array<Record<string, unknown>> = []
+  const writes: Array<Parameters<typeof Config.setUserConfig>[1]> = []
   let refreshed = 0
   let verifies = 0
   const verifyFake = Effect.suspend(() => {
@@ -63,7 +64,7 @@ const setupIn = async (w: ReturnType<typeof world>) => {
   })
   const model = {
     client: (name: string) => (name === "fake" ? Effect.map(verifyFake, () => ({ verify: verifyFake, models: Effect.succeed([]) }) as never) : Effect.fail(new ModelError({ kind: "config", message: `no provider "${name}"` }))),
-    list: (name: string) => (name === "fake" ? Effect.flatMap(verifyFake, () => Effect.succeed([{ id: "big", contextLength: 131072, maxOutputTokens: undefined, supportsTools: true, reasoningEfforts: [], capabilities: ["tools"], state: undefined }, ...(judge ? [{ id: "judge", contextLength: 8192, maxOutputTokens: undefined, supportsTools: false, reasoningEfforts: [], capabilities: ["decision"], state: undefined }] : [])])) : Effect.succeed([])),
+    list: (name: string) => (name === "fake" ? Effect.flatMap(verifyFake, () => Effect.succeed([{ id: "big", contextLength: 131072, maxOutputTokens: undefined, supportsTools: true, reasoningEfforts: [], capabilities: ["tools"], state: undefined }, ...(opts.noTools ? [{ id: "judge", contextLength: 8192, maxOutputTokens: undefined, supportsTools: false, reasoningEfforts: [], capabilities: ["decision"], state: undefined }] : [])])) : Effect.succeed([])),
     reconnect: Effect.void,
     stream: () => Effect.die("unused"),
     info: () => Effect.die("unused"),
@@ -76,20 +77,19 @@ const setupIn = async (w: ReturnType<typeof world>) => {
     secrets: w.secrets as never,
     config,
     reloadConfig: Config.reload(config, { userDir: w.userDir, projectDir: w.projectDir }).pipe(Effect.provide(w.layer)),
-    writeUserConfig: (edit) => Config.setUserConfig(userConfig, edit).pipe(Effect.provide(w.layer)),
+    writeUserConfig: (edit) => Effect.andThen(Effect.sync(() => void writes.push(edit)), Config.setUserConfig(userConfig, edit).pipe(Effect.provide(w.layer))),
     restoreUserConfig: (before) => Config.restoreUserConfig(userConfig, before).pipe(Effect.provide(w.layer)),
     ensureUserSchema: Effect.void,
     model,
     agentEvents: (plugin, event) => void events.push({ plugin, ...(event as object) }),
     secretsChanged: Effect.sync(() => void refreshed++),
+    ...opts,
   })
-  return { s, events, config, userConfig, refreshed: () => refreshed, verifies: () => verifies }
+  return { s, events, config, userConfig, writes, refreshed: () => refreshed, verifies: () => verifies }
 }
 const run = <A>(e: Effect.Effect<A, unknown>) => Effect.runPromise(e as Effect.Effect<A>)
-const sectionData = (events: ReadonlyArray<Record<string, unknown>>, section: string) => events.filter((e) => e.event === "set" && e.section === section).at(-1)?.data as { rows?: ReadonlyArray<{ id: string; cells: Record<string, string>; secret?: boolean }>; markdown?: string } | undefined
+const sectionData = (events: ReadonlyArray<Record<string, unknown>>, section: string) => events.filter((e) => e.event === "set" && e.section === section).at(-1)?.data as { rows?: ReadonlyArray<{ id: string; cells: Record<string, string>; secret?: boolean }>; markdown?: string; actions?: ReadonlyArray<string>; hidden?: boolean } | undefined
 
-// A provider that also offers a decision model: setup sets it beside the default.
-let judge = false
 describe("first-run setup", () => {
   // @scenario S-0084
   test("not set up: needed, and open starts the core:setup agent, fills its sections and opens its sheet", async () => {
@@ -109,6 +109,8 @@ describe("first-run setup", () => {
     await run(s.open())
     await run(s.act("login", ["fake"], undefined))
     expect(sectionData(events, "fields")?.rows?.map((r) => [r.id, r.secret === true])).toEqual([[KEY, true], [URL, false]])
+    expect(sectionData(events, "roles")?.hidden).toBe(true)
+    expect(sectionData(events, "fields")?.hidden).toBe(false)
     const notices = [(await run(s.act("set", [KEY], SECRET))).notice, (await run(s.act("set", [URL], "http://fake.invalid"))).notice]
     expect(notices).toEqual([`${KEY} saved`, `${URL} saved`])
     expect(w.secretCalls).toEqual([`set ${KEY}`, `plain ${URL}`])
@@ -143,16 +145,17 @@ describe("first-run setup", () => {
 
   // @scenario S-0036
   test("a default model without tool calls is refused with a reason; the models stay listed", async () => {
-    judge = true
     const w = world({ values: { [KEY]: "good", [URL]: "http://fake.invalid" } })
-    const { s, events, config } = await setupIn(w)
+    const { s, events, config } = await setupIn(w, { noTools: true })
     await run(s.open())
     await run(s.act("login", ["fake"], undefined))
     await run(s.act("done", [], undefined))
-    expect((await run(s.act("default", ["fake:judge"], undefined))).notice).toBe("fake:judge cannot be the default: it has no tool calls, and every agent works through them")
+    await run(s.act("role", ["default"], undefined))
+    expect((await run(s.act("pick", ["fake:judge"], undefined))).notice).toContain("has no tool calls")
+    await run(s.act("role", ["decisions"], undefined))
+    expect((await run(s.act("pick", ["fake:judge"], undefined))).notice).toContain("has no tool calls")
     expect(config.roles.default).toBeUndefined()
     expect(sectionData(events, "models")?.rows?.map((r) => r.id)).toContain("fake:big")
-    judge = false
   })
 
   // @scenario S-0028
@@ -168,14 +171,27 @@ describe("first-run setup", () => {
   })
 
   // @scenario S-0027 S-0034 S-0035 S-0085
-  test("done with a good key, then default: the provider section and roles.default are written, needed is false, the sheet closes", async () => {
+  test("done with a good key, then both roles: only Save writes the pair and closes", async () => {
     const w = world({ values: { [KEY]: "good", [URL]: "http://fake.invalid" } })
-    const { s, events, config, userConfig } = await setupIn(w)
+    const { s, events, config, userConfig, writes } = await setupIn(w)
     await run(s.open())
     await run(s.act("login", ["fake"], undefined))
     expect((await run(s.act("done", [], undefined))).notice).toBe("fake: reachable, 1 model")
+    expect(sectionData(events, "models")?.hidden).toBe(true)
+    await run(s.act("role", ["default"], undefined))
     expect(sectionData(events, "models")?.rows).toEqual([{ id: "fake:big", cells: { model: "fake:big", about: "128k · tools" } }])
-    expect((await run(s.act("default", ["fake:big"], undefined))).notice).toBe("default model: fake:big")
+    await run(s.act("pick", ["fake:big"], undefined))
+    expect(config.roles.default).toBeUndefined()
+    expect(readFileSync(userConfig, "utf8")).not.toContain("[roles]")
+    expect(events.some((e) => e.event === "close")).toBe(false)
+    expect(sectionData(events, "roles")?.actions).not.toContain("save")
+    expect((await run(s.act("save", [], undefined))).notice).toContain("decisions is not chosen")
+    await run(s.act("role", ["decisions"], undefined))
+    await run(s.act("pick", ["fake:big"], undefined))
+    expect(sectionData(events, "roles")?.actions).toContain("save")
+    await run(s.act("save", [], undefined))
+    expect(readFileSync(userConfig, "utf8")).toContain('decision = "fake:big"')
+    expect(writes.filter((edit) => edit.default !== undefined)).toEqual([{ default: "fake:big", decision: "fake:big" }])
     expect(readFileSync(userConfig, "utf8")).toContain('default = "fake:big"')
     expect(readFileSync(userConfig, "utf8")).toContain("[providers.fake]")
     expect(config.roles.driver).toBe("fake:big")
@@ -183,19 +199,18 @@ describe("first-run setup", () => {
     expect(events.find((e) => e.event === "close")).toMatchObject({ plugin: "core", surface: "setup", id: "setup" })
   })
 
-  test("default, where the provider offers a decision model: decisions use it (unless one is set)", async () => {
-    judge = true
-    try {
-      const w = world({ values: { [KEY]: "good", [URL]: "http://fake.invalid" } })
-      const { s, userConfig } = await setupIn(w)
-      await run(s.open())
-      await run(s.act("login", ["fake"], undefined))
-      await run(s.act("done", [], undefined))
-      expect((await run(s.act("default", ["fake:big"], undefined))).notice).toBe("default model: fake:big · decisions: fake:judge")
-      expect(readFileSync(userConfig, "utf8")).toContain('decision = "fake:judge"')
-    } finally {
-      judge = false
-    }
+  // @scenario S-0132 S-0133
+  test("existing explicit roles are prefilled; an inherited decision is not an explicit choice", async () => {
+    const pair = await setupIn(world({ userConfig: '[roles]\ndefault = "fake:big"\ndecision = "fake:other"\n' }))
+    await run(pair.s.open())
+    expect(sectionData(pair.events, "roles")?.rows?.map((r) => r.cells.model)).toEqual(["fake:big", "fake:other"])
+    expect(sectionData(pair.events, "roles")?.actions).toContain("save")
+    const lone = await setupIn(world({ userConfig: '[roles]\ndefault = "fake:big"\n' }))
+    await run(lone.s.open())
+    expect(sectionData(lone.events, "roles")?.rows?.[1]?.cells.model).toBe("not chosen")
+    expect(sectionData(lone.events, "roles")?.actions).not.toContain("save")
+    expect((await run(lone.s.act("save", [], undefined))).notice).toContain("decisions is not chosen")
+    expect(readFileSync(lone.userConfig, "utf8")).not.toContain("decision =")
   })
 
   // @scenario S-0027
@@ -231,6 +246,88 @@ describe("first-run setup", () => {
     const w = world({ userConfig: '[providers.fake]\nbase_url = "x"\n[roles]\ndefault = "fake:big"\n', values: { [KEY]: "good" } })
     const { s } = await setupIn(w)
     expect(await run(s.needed)).toBe(false)
+  })
+})
+
+describe("reviewing model roles", () => {
+  const seed = '[providers.fake]\nbase_url = "x"\n[roles]\ndefault = "fake:old"\ndecision = "fake:old"\n'
+  // @scenario S-0132
+  test("back keeps a draft; cancel and reopening discard it without writing", async () => {
+    const { s, events, userConfig, writes } = await setupIn(world({ userConfig: seed, values: { [KEY]: "good" } }))
+    await run(s.open())
+    await run(s.act("role", ["default"], undefined))
+    await run(s.act("pick", ["fake:big"], undefined))
+    await run(s.act("role", ["decisions"], undefined))
+    await run(s.act("back", [], undefined))
+    expect(sectionData(events, "models")?.hidden).toBe(true)
+    expect(sectionData(events, "roles")?.rows?.[0]?.cells.model).toContain("fake:big")
+    await run(s.act("cancel", [], undefined))
+    expect(sectionData(events, "roles")?.rows?.[0]?.cells.model).toBe("fake:old")
+    await run(s.act("role", ["default"], undefined))
+    await run(s.act("pick", ["fake:big"], undefined))
+    await run(s.open())
+    expect(sectionData(events, "roles")?.rows?.[0]?.cells.model).toBe("fake:old")
+    expect(readFileSync(userConfig, "utf8")).toBe(seed)
+    expect(writes).toEqual([])
+    expect(events.some((e) => e.event === "close")).toBe(false)
+  })
+  // @scenario S-0026 S-0132
+  test("login from the scoped model list leaves only the provider form open", async () => {
+    const { s, events } = await setupIn(world({ userConfig: seed, values: { [KEY]: "good" } }))
+    await run(s.open())
+    await run(s.act("role", ["default"], undefined))
+    await run(s.act("login", ["fake"], undefined))
+    expect(sectionData(events, "models")?.hidden).toBe(true)
+    expect(sectionData(events, "fields")?.hidden).toBe(false)
+    expect(sectionData(events, "roles")?.hidden).toBe(true)
+  })
+  // @scenario S-0126 S-0132
+  test("paused Save commits explicit roles without warming, including first-run setup", async () => {
+    let warms = 0
+    const { s, events, config } = await setupIn(world({ userConfig: '[providers.fake]\nbase_url = "x"\n', values: { [KEY]: "good" } }), { paused: () => true, onDefault: Effect.sync(() => { warms++; return true }) })
+    await run(s.open())
+    for (const role of ["default", "decisions"]) {
+      await run(s.act("role", [role], undefined))
+      await run(s.act("pick", ["fake:big"], undefined))
+    }
+    expect((await run(s.act("save", [], undefined))).notice).toContain("/resume")
+    expect(config.roles.decision).toBe("fake:big")
+    expect(warms).toBe(0)
+    expect(events.filter((e) => e.event === "close")).toHaveLength(1)
+  })
+  // @scenario S-0085 S-0039
+  test("live Save waits for warming; a failed warm keeps roles visible without closing", async () => {
+    let warms = 0
+    const { s, events } = await setupIn(world({ userConfig: seed, values: { [KEY]: "good" } }), { paused: () => false, onDefault: Effect.sync(() => { warms++; return false }) })
+    await run(s.open())
+    expect((await run(s.act("save", [], undefined))).notice).toContain("did not start")
+    expect(warms).toBe(1)
+    expect(events.some((e) => e.event === "close")).toBe(false)
+    expect(sectionData(events, "models")?.hidden).toBe(true)
+    await run(s.failed("out of memory"))
+    expect(sectionData(events, "summary")?.markdown).toContain("out of memory")
+    expect(sectionData(events, "roles")?.rows).toHaveLength(2)
+    expect(sectionData(events, "models")?.hidden).toBe(true)
+  })
+  // @scenario S-0085
+  test("live Save closes only after a successful warm", async () => {
+    const { s, events } = await setupIn(world({ userConfig: seed, values: { [KEY]: "good" } }), { paused: () => false, onDefault: Effect.andThen(Effect.sleep("30 millis"), Effect.succeed(true)) })
+    await run(s.open())
+    const saving = run(s.act("save", [], undefined))
+    await Bun.sleep(10)
+    expect(events.some((e) => e.event === "close")).toBe(false)
+    await saving
+    expect(events.filter((e) => e.event === "close")).toHaveLength(1)
+  })
+  // @scenario S-0132
+  test("a failed config reload restores the whole previous pair and keeps the sheet open", async () => {
+    const { s, events, userConfig } = await setupIn(world({ userConfig: seed, values: { [KEY]: "good" } }), { reloadConfig: Effect.fail(new Error("cannot reload")) })
+    await run(s.open())
+    await run(s.act("role", ["default"], undefined))
+    await run(s.act("pick", ["fake:big"], undefined))
+    expect((await run(s.act("save", [], undefined))).notice).toContain("cannot reload")
+    expect(readFileSync(userConfig, "utf8")).toBe(seed)
+    expect(events.some((e) => e.event === "close")).toBe(false)
   })
 })
 

@@ -19,11 +19,14 @@
     {
       "to": "J-0002",
       "type": "gherkin/in"
+    },
+    {
+      "to": "ST-0149",
+      "type": "gherkin/given"
     }
   ],
   "id": "S-0132",
   "props": {
-    "planned": true,
     "title": "Operator picks both model roles",
     "when": "the operator saves both model roles"
   },

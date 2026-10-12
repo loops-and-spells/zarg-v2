@@ -380,12 +380,12 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
       agentEvents,
       secretsChanged: Effect.map(env.sensitive, (s) => void (sensitive = s)),
       paused: () => session.paused(),
-      onDefault: Effect.asVoid(Effect.suspend(() => warmNow)),
+      onDefault: Effect.suspend(() => newWarmup(true).ensure),
     })
     if (!opts.stub) yield* Effect.forkDetach(setup.openIfNeeded)
     // @scenario S-0037 S-0039
     // The driver's model warm before zarg's first turn (a cold one is started, shown as an agent); a pick warms the new one.
-    const newWarmup = () => makeWarmup({ driver: () => config.roles.driver ?? config.roles.default, model, agentEvents, onFailed: (reason) => setup.failed(reason) })
+    const newWarmup = (defaultOnly = false) => makeWarmup({ driver: () => defaultOnly ? config.roles.default : config.roles.driver ?? config.roles.default, model, agentEvents, onFailed: (reason) => setup.failed(reason) })
     warmup = opts.stub ? undefined : newWarmup()
     // /resume (and setup's own verification while the driver has no working model): warm first, then live.
     // The gate's answer is the resume's result: false means the warm failed and the core stays paused.

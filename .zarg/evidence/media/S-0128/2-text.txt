@@ -9,32 +9,32 @@
                        │                                                                                                
  AGENTS              2 │                                                                                                
   ● zarg           0/0 │                                                                                                
-  ⠴ setup          0/1 │                                                                                                
+  ⠦ setup          0/1 │                                                                                                
                        │                                                                                                
                        │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
                        │     setup  setup   esc closes                                                                  
-                       │     1 provider ready · default: zarg-router:e2e-glm                                            
+                       │     1 provider ready · default: not chosen · decisions: not chosen                             
+                       │     Choose the default model · Esc back to roles · warming waits for /resume                   
+                       │                                                                                                
+                       │     Choose a model               ⏎ on a row choose model · type to search · b back to role     
+                       │      ▐ Choose model ▌  ▐ Back to roles  b ▌                                                    
+                       │      ⌕ search                                                                                  
+                       │      model                                                                                     
+                       │     ▍zarg-router:e2e-glm  32k                                                                  
+                       │                                                                                                
+                       │     ┃ zarg-router:e2e-glm   32k                                                                
                        │                                                                                                
                        │     Providers                                                             ⏎ on a row log i     
                        │      ▐ Log in ▌                                                                                
                        │      provider     state                                                                        
-                       │     ▍zarg-router  ✓ reachable · 1 model                                                        
+                       │      zarg-router  ✓ reachable · 1 model                                                        
                        │      openrouter   ◇ not set up                                                                 
                        │                                                                                                
-                       │     ┃ zarg-router  state ✓ reachable · 1 model                                                 
-                       │                                                                                                
-                       │     Log in                                           ⏎ on a row set · space marks · d clea     
-                       │      ▐ Set ▌  ▐ Clear  d ▌  ▐ Check and save  c ▌                                              
-                       │      nothing yet                                                                               
                        │                                                                                                
                        │                                                                                                
-                       │     Default model                                ⏎ on a row use as default · type to searc     
-                       │      ▐ Use as default ▌                                                                        
-                       │      ⌕ search                                                                                  
-                       │      model                                                                                     
-                       │      zarg-router:e2e-glm  32k                                                                  
                        │                                                                                                
                        │                                                                                                
-                       │ · Setup: pick the default model                                                                
+                       │                                                                                                
+                       │ · choose the default model                                                                     
                        │ › message zarg… (alt+m or /)                                                                   
                        │ core child · idle · thread main · …   [ ] section   esc close   PgUp PgDn scroll   esc collapse

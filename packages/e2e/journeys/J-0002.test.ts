@@ -5,7 +5,7 @@ import { answerLoads, command, fakeProvider, fakeRouter, journey, PROBE, type Te
 
 // A provider on the OpenRouter wire, with a key made up for this run: never a real one.
 const KEY = `sk-or-e2e-${crypto.randomUUID()}`
-const provider = fakeProvider({ key: KEY, models: ["e2e/one", "e2e/two"], noTools: ["e2e/two"] })
+const provider = fakeProvider({ key: KEY, models: ["e2e/one", "e2e/two", "e2e/decision"], noTools: ["e2e/two"] })
 
 /** Sets the highlighted setting of the Log in table to `value` (its old value cleared). */
 const setValue = async (t: Term, value: string) => {
@@ -17,6 +17,13 @@ const setValue = async (t: Term, value: string) => {
   await t.waitGone("⏎ save", 5_000)
 }
 
+/** A real row click scopes the list to this role; picks return to review. */
+const chooseRole = async (t: Term, role: "default" | "decisions") => {
+  await t.click(role === "default" ? "1 · default" : "2 · decisions")
+  await t.waitFor(role === "default" ? "Choose the default model" : "Choose the decision model", 10_000)
+  await t.waitFor("Choose a model", 10_000)
+}
+
 // Notes the probe plugin may read (once it asks), and a file it never declared.
 const SEED = { "notes/a.md": "alpha\n", "notes/b.md": "beta\n", "notes/c.md": "gamma\n", "secrets.txt": "hidden\n" }
 
@@ -26,7 +33,11 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     // First run, no model: the Setup sheet, every provider and whether it answers.
     await t.waitFor("not set up", 30_000)
     // (The sheet's scroll mark can sit over the count's first cell.)
-    expect(t.screen()).toContain("providers ready · default: none")
+    expect(t.screen()).toContain("providers ready · default: not chosen")
+    expect(t.screen()).toContain("1 · default")
+    expect(t.screen()).toContain("2 · decisions")
+    expect(t.screen()).not.toContain("Choose a model")
+    expect(t.screen()).not.toContain("✓ Save these roles")
   })
 
   proves("S-0069", async (s) => {
@@ -89,7 +100,9 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
 
   proves("S-0026", async (s) => {
     const t = termOf(s.term, "S-0026")
-    // openrouter: one row down; ⏎ logs in.
+    // Roles lead the sheet; ] focuses Providers, then openrouter is one row down.
+    t.press("]")
+    await Bun.sleep(200)
     for (let k = 0; k < 4 && !/┃ openrouter/.test(t.screen()); k++) {
       t.press("down")
       await Bun.sleep(150)
@@ -97,8 +110,7 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     t.press("enter")
     await t.waitFor("OPENROUTER_API_KEY", 10_000)
     expect(t.screen()).toContain("OPENROUTER_URL")
-    // The key, typed into the sensitive field: only dots show.
-    t.press("]")
+    // Login replaces the roles table, leaving its fields focused; only dots show.
     await Bun.sleep(300)
     t.press("enter")
     await t.waitFor("⏎ save", 5_000)
@@ -145,7 +157,7 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     await t.waitFor("┃ OPENROUTER_API_KEY", 5_000)
     await setValue(t, KEY)
     t.press("c")
-    await t.waitFor("✓ reachable · 2 models", 15_000)
+    await t.waitFor("✓ reachable · 3 models", 15_000)
     // The key is kept outside the project, and never as it was typed.
     const local = join(s.w.userDir, ".env.local")
     expect(existsSync(local)).toBe(true)
@@ -157,10 +169,9 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
 
   proves("S-0034", async (s) => {
     const t = termOf(s.term, "S-0034")
+    await chooseRole(t, "default")
     await t.waitFor("openrouter:e2e/one", 10_000)
-    // (The table may draw its rows one frame apart; a short window keeps the header and a few rows, so the
-    // second model row shows once the section's cursor reaches it.)
-    t.press("]")
+    // The scoped list shows every answering provider's models.
     for (let k = 0; k < 6 && !/[┃▍] ?openrouter:e2e\/two/.test(t.screen()); k++) {
       t.press("down")
       await Bun.sleep(200)
@@ -170,14 +181,13 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
 
   proves("S-0036", async (s) => {
     const t = termOf(s.term, "S-0036")
-    // The models: e2e/two lists no tool calls; picked, it is refused, and the list stays.
-    // (S-0034 left the section's cursor on the Default model table.)
+    // The scoped default list: e2e/two has no tools, so the list stays after refusal.
     for (let k = 0; k < 4 && !/[┃▍] ?openrouter:e2e\/two/.test(t.screen()); k++) {
       t.press("down")
       await Bun.sleep(200)
     }
     t.press("enter")
-    await t.waitFor("cannot be the default: it has no tool calls", 10_000)
+    await t.waitFor("cannot fill a role: it has no tool calls", 10_000)
     s.note("buffer", "screen", t.screen())
     expect(t.screen()).toContain("openrouter:e2e/one")
   })
@@ -189,8 +199,18 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
       await Bun.sleep(200)
     }
     t.press("enter")
-    // The default, in the operator's own config.
+    await t.waitFor("default: openrouter:e2e/one pending", 10_000)
+    await t.waitGone("Choose a model", 10_000)
+    await t.waitFor("Model roles", 10_000)
     const config = join(s.w.userDir, "config.toml")
+    expect(readFileSync(config, "utf8")).not.toMatch(/default\s*=/)
+    expect(t.screen()).toContain("Model roles")
+    await chooseRole(t, "decisions")
+    // The default ref also appears in the summary, so pick the focused model row with Enter.
+    t.press("enter")
+    await t.waitGone("Choose a model", 10_000)
+    await t.click("✓ Save these roles")
+    // Only the explicit pair Save writes the default in the operator's own config.
     const until = Date.now() + 10_000
     while (Date.now() < until && !(existsSync(config) && /openrouter:e2e\/one/.test(readFileSync(config, "utf8")))) await Bun.sleep(100)
     s.note("buffer", "~/.config/zarg/config.toml", readFileSync(config, "utf8"))
@@ -199,18 +219,44 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
 
   proves("S-0085", async (s) => {
     const t = termOf(s.term, "S-0085")
-    // The driver answers now: the sheet closes on its own.
-    await t.waitGone("providers ready", 15_000)
-    expect(t.screen()).not.toContain("esc closes")
+    // The successful, explicit Save closes the sheet; no pick dismissed it.
+    await t.waitGone("esc closes", 15_000)
+    expect(t.screen()).not.toContain("Model roles")
   })
 
   proves("S-0087", async (s) => {
     const t = termOf(s.term, "S-0087")
     await command(t, "/models")
-    await t.waitFor("openrouter:e2e/one", 10_000)
+    await t.waitFor("Model roles", 10_000)
+    await t.waitFor("decisions: openrouter:e2e/one", 10_000)
     expect(t.screen()).toContain("default: openrouter:e2e/one")
     t.press("esc")
-    await t.waitGone("providers ready", 10_000)
+    await t.waitGone("Model roles", 10_000)
+  })
+
+  proves("S-0133", async (s) => {
+    const t = termOf(s.term, "S-0133")
+    await command(t, "/models")
+    await t.waitFor("Model roles", 10_000)
+    await chooseRole(t, "decisions")
+    // Both roles refuse a no-tools model.
+    await t.click("openrouter:e2e/two")
+    await t.waitFor("has no tool calls", 10_000)
+    await t.click("openrouter:e2e/decision")
+    await t.waitGone("Choose a model", 10_000)
+    expect(t.screen()).toContain("decisions: openrouter:e2e/decision")
+    expect(t.screen()).toContain("default: openrouter:e2e/one")
+    expect(Bun.TOML.parse(readFileSync(join(s.w.userDir, "config.toml"), "utf8"))).toMatchObject({ roles: { default: "openrouter:e2e/one", decision: "openrouter:e2e/one" } })
+  })
+
+  proves("S-0132", async (s) => {
+    const t = termOf(s.term, "S-0132")
+    await t.click("✓ Save these roles")
+    await t.waitGone("Model roles", 10_000)
+    const config = readFileSync(join(s.w.userDir, "config.toml"), "utf8")
+    expect(Bun.TOML.parse(config)).toMatchObject({ roles: { default: "openrouter:e2e/one", decision: "openrouter:e2e/decision" } })
+    s.note("buffer", "the explicitly saved roles pair", config)
+    expect(t.screen()).not.toContain("esc closes")
   })
 
   proves("S-0088", async (s) => {
@@ -229,7 +275,9 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
     provider.stop()
     const t = await s.open()
     // The default is set, yet no provider answers: Setup is back.
-    await t.waitFor("0 providers ready · default: openrouter:e2e/one", 30_000)
+    await t.waitFor("0 providers ready", 30_000)
+    expect(t.screen()).toContain("Model roles")
+    expect(t.screen()).toContain("default: openrouter:e2e/one")
   })
 
   proves("S-0090", async (s) => {
@@ -290,7 +338,7 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
   })
 
   proves("S-0061", async (s) => {
-    s.term !== undefined && (await s.term.exit())
+    if (s.term !== undefined) await s.term.exit()
     const t = await s.open()
     const asked = await answerLoads(t, "probe")
     s.note("buffer", "plugins that asked to load", asked.join("\n"))
@@ -359,16 +407,17 @@ journey("J-0002", { tier: "fast", seed: SEED }, (proves) => {
 
   proves("S-0032", async (s) => {
     const t = termOf(s.term, "S-0032")
-    // /login opens setup again; the key's field, then d clears it.
+    // /login opens roles; ] focuses Providers, then the key's field and d clear it.
     await command(t, "/login")
     await t.waitFor("Providers", 10_000)
+    t.press("]")
+    await Bun.sleep(200)
     for (let k = 0; k < 4 && !/┃ openrouter/.test(t.screen()); k++) {
       t.press("down")
       await Bun.sleep(150)
     }
     t.press("enter")
     await t.waitFor("OPENROUTER_API_KEY", 10_000)
-    t.press("]")
     await Bun.sleep(300)
     for (let k = 0; k < 4 && !/┃ OPENROUTER_API_KEY/.test(t.screen()); k++) {
       t.press("up")
@@ -425,7 +474,8 @@ journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": routerConfig(fail
     await t.waitFor("zarg-router:e2e-bad did not start", 20_000)
     s.note("buffer", "setup, saying why", t.screen())
     expect(t.screen()).toContain("out of memory")
-    expect(t.screen()).toContain("Default model")
+    expect(t.screen()).toContain("Model roles")
+    expect(t.screen()).not.toContain("Choose a model")
   })
 })
 
@@ -479,25 +529,22 @@ journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": routerConfig(pick
     await answerLoads(t)
     await t.waitFor("zarg is paused", 30_000)
     await command(t, "/models")
-    await t.waitFor("Use as default", 10_000)
-    // The one model row: focus it, then ⏎ picks it.
-    for (let k = 0; k < 5 && !/[┃▍] ?zarg-router:e2e-glm/.test(t.screen()); k++) {
-      t.press("]")
-      await Bun.sleep(200)
-    }
-    for (let k = 0; k < 4 && !/[┃▍] ?zarg-router:e2e-glm/.test(t.screen()); k++) {
-      t.press("down")
-      await Bun.sleep(200)
-    }
+    await t.waitFor("Model roles", 10_000)
+    await chooseRole(t, "default")
     t.press("enter")
-    await t.waitFor("default model: zarg-router:e2e-glm", 10_000)
+    await t.waitGone("Choose a model", 10_000)
+    await chooseRole(t, "decisions")
+    t.press("enter")
+    await t.waitGone("Choose a model", 10_000)
+    await t.click("✓ Save these roles")
+    await t.waitFor("roles saved:", 10_000)
     await Bun.sleep(1_000)
     expect(picking.state()).toBe("cold")
     s.note("buffer", "screen after the pick", t.screen())
   })
 })
 
-// No default yet, so setup is needed: a click on the model row runs "Use as default" directly, and first-run setup warms it.
+// No default yet: real row clicks choose pending roles without warming or closing the sheet.
 const clicking = fakeRouter({ model: "e2e-glm", warmMs: 2_000, cells: ['yield* Rlm.done({ value: "ok" })'] })
 const providerOnly = (url: string) => `[providers.zarg-router]\nbase_url = ${JSON.stringify(url)}\n`
 journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": providerOnly(clicking.url) } }, (proves) => {
@@ -505,12 +552,14 @@ journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": providerOnly(clic
     const t = await s.open()
     await answerLoads(t)
     await command(t, "/models")
-    await t.waitFor("Use as default", 10_000)
-    // A real mouse event on the row: the click path, not ⏎.
+    await t.waitFor("Model roles", 10_000)
+    await chooseRole(t, "default")
+    // A real mouse event on the model row: the click path, not ⏎.
     await t.click("zarg-router:e2e-glm")
-    // The clicked row ran its default action: the pick took (its notice says the default), and like any pick
-    // while the session is paused it warms nothing until /resume.
-    await t.waitFor(/default model: zarg-router:e2e-glm/, 10_000)
+    await t.waitFor(/default: zarg-router:e2e-glm pending/, 10_000)
+    await t.waitGone("Choose a model", 10_000)
+    await t.waitFor("Model roles", 10_000)
+    expect(t.screen()).not.toContain("✓ Save these roles")
     await Bun.sleep(1_000)
     expect(clicking.state()).toBe("cold")
     s.note("buffer", "screen after the click", t.screen())
@@ -519,7 +568,14 @@ journey("J-0002", { tier: "fast", seed: { ".zarg/config.toml": providerOnly(clic
   proves("S-0128", async (s) => {
     const t = termOf(s.term, "S-0128")
     await command(t, "/models")
-    await t.waitFor("Use as default", 10_000)
+    await t.waitFor("Model roles", 10_000)
+    await chooseRole(t, "default")
+    // Esc in the scoped list returns to review without dismissing or saving.
+    t.press("esc")
+    await t.waitGone("Choose a model", 10_000)
+    await t.waitFor("Model roles", 10_000)
+    expect(t.screen()).toContain("esc closes")
+    await chooseRole(t, "default")
     // Every section's title line carries its hint (the sheet clips a long hint at its edge, so the search
     // hint is asserted by the prefix that always shows).
     expect(t.screen()).toContain("⏎ on a row")

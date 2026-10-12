@@ -320,6 +320,16 @@ export const SHELL: ReadonlyArray<Layer> = [
     handle: (ui, w, k) => {
       if (k.name === "escape" && ui.sheetView?.menu !== undefined) return { ui: { ...ui, sheetView: closeMenu(ui.sheetView) } }
       if (k.name === "escape" && !busyView(ui.sheetView)) {
+        const v = w.s.thread.views?.[ui.sheetOf!]
+        // @scenario S-0132
+        // Setup's nested picker returns to review; dismissal discards its staged pair.
+        if (v?.agent.split("@")[0] === "core:setup") {
+          const open = (v.data.models as { hidden?: boolean } | undefined)?.hidden === false
+          const action: Action = { type: "act", agent: "core:setup", view: v.agent, section: undefined, action: open ? "back" : "cancel", rows: [] }
+          if (open) return { ui: { ...ui, sheetView: startUi({ ...v, data: { ...v.data, models: { hidden: true, rows: [] } } }) }, action }
+          const { sheetOf: _, sheetView: __, ...rest } = ui
+          return { ui: { ...rest, sheet: false }, action }
+        }
         const { sheetOf: _, sheetView: __, ...rest } = ui
         return { ui: { ...rest, sheet: false } }
       }

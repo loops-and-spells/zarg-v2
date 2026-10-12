@@ -1,5 +1,5 @@
 {
   "installed": "probe",
-  "dir": "/tmp/zarg-e2e-uWhMCl/user/plugins/probe/453671135178fb2d383356b8dbb5f3e79369bf3f8315596e1e308fe4c89cb7c9",
-  "next": "list it in .zarg/config.toml as [plugins.probe] source = \"/home/demiurge/Git/zarg-v2/.pi-worktrees/paused-start-resume/packages/e2e/fixtures/probe/dist\", then approve it with `zarg plugin grant probe`"
+  "dir": "/tmp/zarg-e2e-tYJ3Mh/user/plugins/probe/24de79834782151cbd69fa9f3cec69856016347944bc6aaa7080ae5914cc7e6d",
+  "next": "list it in .zarg/config.toml as [plugins.probe] source = \"/home/demiurge/Git/zarg-v2-model-roles-picker/packages/e2e/fixtures/probe/dist\", then approve it with `zarg plugin grant probe`"
 }
