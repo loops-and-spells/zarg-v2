@@ -1,0 +1,31 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "ST-0033",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0148",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0098",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    }
+  ],
+  "id": "S-0132",
+  "props": {
+    "planned": true,
+    "title": "Operator picks both model roles",
+    "when": "the operator saves both model roles"
+  },
+  "type": "gherkin/scenario"
+}

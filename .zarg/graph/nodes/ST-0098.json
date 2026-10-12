@@ -3,7 +3,7 @@
   "id": "ST-0098",
   "props": {
     "terminal": true,
-    "text": "the Setup sheet closes on its own"
+    "text": "the Setup sheet closes"
   },
   "type": "gherkin/state"
 }

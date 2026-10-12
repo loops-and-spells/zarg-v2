@@ -1,0 +1,27 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "ST-0033",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0149",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    }
+  ],
+  "id": "S-0133",
+  "props": {
+    "planned": true,
+    "title": "Operator chooses the decision model",
+    "when": "the operator chooses the decision model"
+  },
+  "type": "gherkin/scenario"
+}

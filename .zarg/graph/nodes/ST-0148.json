@@ -1,0 +1,8 @@
+{
+  "edges": [],
+  "id": "ST-0148",
+  "props": {
+    "text": "both roles are written at once"
+  },
+  "type": "gherkin/state"
+}
