@@ -7,7 +7,7 @@ import { REPO } from "./world"
 
 export const ROUTER_URL = "http://localhost:11435/api/v1"
 /** What the full tier's model steps run on: the driver and the decision model. */
-export const MODELS = ["glm-5.3-flash", "jevk5"]
+export const MODELS = ["deepseek-v4.1-flash-exl3", "h2o-lightning-4b"]
 const JOURNEYS = join(import.meta.dir, "..", "journeys")
 
 /** Every journey (or one), one after another, each in its own fresh world; the answer is the exit code. */

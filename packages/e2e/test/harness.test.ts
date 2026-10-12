@@ -46,7 +46,7 @@ test("the real TUI on a PTY: the Setup sheet appears in a new project; keys reac
 }, 60_000)
 
 test("the preflight fails with its message when nothing listens", async () => {
-  await expect(preflight("http://127.0.0.1:9/api/v1", ["glm-5.3-flash"])).rejects.toThrow("zarg-router at http://127.0.0.1:9/api/v1 does not list glm-5.3-flash: start the router and load it")
+  await expect(preflight("http://127.0.0.1:9/api/v1", ["deepseek-v4.1-flash-exl3"])).rejects.toThrow("zarg-router at http://127.0.0.1:9/api/v1 does not list deepseek-v4.1-flash-exl3: start the router and load it")
 })
 
 test("choose picks an option by its label, and waitGone waits for the question to leave", async () => {

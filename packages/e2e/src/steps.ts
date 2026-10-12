@@ -99,7 +99,7 @@ export const liveModel = (w: World) => {
   const file = join(w.project, ".zarg", "config.toml")
   if (existsSync(file) && readFileSync(file, "utf8").includes("[providers.zarg-router]")) return
   mkdirSync(join(w.project, ".zarg"), { recursive: true })
-  appendFileSync(file, `\n[providers.zarg-router]\nbase_url = ${JSON.stringify(process.env.E2E_ZARG_ROUTER_URL ?? "http://localhost:11435/api/v1")}\n\n[roles]\ndefault = "zarg-router:glm-5.3-flash"\ndecision = "zarg-router:jevk5"\n`)
+  appendFileSync(file, `\n[providers.zarg-router]\nbase_url = ${JSON.stringify(process.env.E2E_ZARG_ROUTER_URL ?? "http://localhost:11435/api/v1")}\n\n[roles]\ndefault = "zarg-router:deepseek-v4.1-flash-exl3"\ndecision = "zarg-router:h2o-lightning-4b"\n`)
 }
 
 /** Quits the session an earlier step opened, when one is still open (a retry finds it gone). */

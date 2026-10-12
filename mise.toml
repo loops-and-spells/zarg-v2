@@ -45,7 +45,7 @@ depends = ["build:plugins"]
 run = "mise x -- bun packages/e2e/src/run.ts"
 
 [tasks."e2e:full"]
-description = "End-to-end proof, every journey, on the live zarg-router models (glm-5.3-flash, jevk5; never started or loaded by the suite)"
+description = "End-to-end proof, every journey, on the live zarg-router models (deepseek-v4.1-flash-exl3, h2o-lightning-4b; never started or loaded by the suite)"
 depends = ["build:plugins"]
 run = "mise x -- bun packages/e2e/src/run.ts --full"
 
