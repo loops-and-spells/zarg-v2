@@ -1,4 +1,5 @@
 import { Cause, Effect, Redacted, Semaphore } from "effect"
+import { makeProviderAuth, type AuthAnswer } from "./provider-auth"
 import { defineView, type Layout, layoutOf, type Surface } from "@zarg/view"
 import { type Config, type Env, type Model, ModelError, type Provider, type Secrets } from "@zarg/model"
 
@@ -34,6 +35,18 @@ const SetupView = defineView("setup", {
     columns: [{ id: "provider", label: "provider", filter: "none" }, { id: "state", label: "state", filter: "none" }],
     actions: [{ id: "login", label: "Configure", on: "row", default: true }],
   },
+  authentication: {
+    kind: "table", role: "primary", title: "Connection method",
+    columns: [{ id: "method", label: "method", filter: "none" }, { id: "status", label: "status", filter: "none" }],
+    actions: [
+      { id: "browser", label: "Sign in with browser", key: "l", on: "none" },
+      { id: "auth-manual", label: "Use manual credentials", key: "m", on: "none" },
+      { id: "auth-link", label: "Open browser", key: "o", on: "none" },
+      { id: "auth-input", label: "Paste redirect URL", key: "p", on: "row", default: true, input: "the complete redirect URL" },
+      { id: "auth-cancel", label: "Cancel sign-in", key: "q", on: "none" },
+      { id: "auth-logout", label: "Sign out", key: "u", on: "none" },
+    ],
+  },
   fields: {
     kind: "table",
     role: "primary",
@@ -53,6 +66,7 @@ export const SETUP_SURFACE: Surface = { kind: "sheet", name: "setup", view: "set
 
 export interface SetupDeps {
   readonly providers: ReadonlyArray<Provider>
+  readonly authStore?: import("@zarg/model").AuthStore
   readonly env: Env["Service"]
   readonly secrets: Secrets.Secrets["Service"]
   /** The live config (reload updates it in place). */
@@ -103,7 +117,7 @@ export const makeSetup = (d: SetupDeps) => {
       const r = yield* Effect.result(Effect.flatMap(d.model.client(p.name), (c) => c.verify))
       if (r._tag === "Failure") return { ok: false as const, text: `✗ ${why(r.failure)}`, reason: why(r.failure) }
       const models = yield* d.model.list(p.name).pipe(Effect.orElseSucceed(() => []))
-      return { ok: true as const, text: `✓ reachable · ${models.length} model${models.length === 1 ? "" : "s"}`, models }
+      return { ok: true as const, text: `✓ ${p.verificationLabel ?? "reachable"} · ${models.length} model${models.length === 1 ? "" : "s"}`, models }
     })
   const set = (section: string, data: unknown) => d.agentEvents("core", { event: "set", id: AGENT, section, data })
   type State = Effect.Success<ReturnType<typeof status>>
@@ -140,12 +154,31 @@ export const makeSetup = (d: SetupDeps) => {
         ...(f.sensitive ? { secret: true } : v !== undefined && !Redacted.isRedacted(v) ? { text: v } : {}),
       })),
     )
-    set("fields", { hidden: mode !== "providers" || sel === undefined, rows })
+    // @scenario S-0139 S-0140 S-0141
+    const login = sel ? auth?.status(sel.name) : undefined
+    const record = sel?.auth && d.authStore ? yield* Effect.tryPromise(() => d.authStore!.read(sel.name)).pipe(Effect.orElseSucceed(() => undefined)) : undefined
+    set("authentication", {
+      hidden: mode !== "providers" || !sel?.auth || !auth,
+      rows: sel?.auth ? [{ id: "callback", secret: true, cells: { method: sel.auth.label, status: login?.message || (record?.mode === "browser" ? "Browser login saved" : record?.mode === "off" ? "Signed out" : "Manual credentials") } }] : [],
+      actions: login?.pending ? ["auth-link", "auth-input", "auth-cancel"] : ["browser", "auth-manual", ...(record?.mode === "browser" ? ["auth-logout"] : [])],
+    })
+    set("fields", { hidden: mode !== "providers" || sel === undefined || login?.pending === true || record?.mode === "browser", rows })
     set("models", { hidden: mode !== "models" || openRole === undefined, actions: openRole === undefined ? [] : ["pick", "back"], rows: ready.flatMap(({ p, s }) => (s.ok ? s.models.map((m) => ({ id: `${p.name}:${m.id}`, cells: { model: `${p.name}:${m.id}`, about: [m.contextLength > 0 ? k(m.contextLength) : "", ...m.capabilities].filter((x) => x !== "").join(" · ") } })) : [])) })
   })
+  // @scenario S-0139 S-0140 S-0141
+  const auth = d.authStore ? makeProviderAuth(d.authStore, p => Effect.runPromise(Effect.gen(function* () {
+    yield* d.ensureUserSchema
+    const before = yield* d.writeUserConfig({ provider: { name: p.name, settings: { ...p.settings, ...Object.fromEntries(Object.entries(d.config.providers[p.name] ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === "string")) } } })
+    yield* d.reloadConfig.pipe(Effect.catch(e => Effect.andThen(d.restoreUserConfig(before), Effect.fail(e))))
+    if (d.model.reconnect) yield* d.model.reconnect
+  })), () => {
+    if (selected && !auth?.status(selected).pending) known.delete(selected)
+    Effect.runFork(render.pipe(Effect.ignore))
+  }) : undefined
   // @scenario S-0084 S-0030 S-0086 S-0087
   const open = (at: "providers" | "models" = "models") =>
     Effect.gen(function* () {
+      if (selected) auth?.cancel(selected)
       mode = at
       pending = { default: own("default"), decisions: own("decision") }
       openRole = undefined
@@ -169,14 +202,38 @@ export const makeSetup = (d: SetupDeps) => {
   })
   // One action at a time: a check pressed right after a save waits for the save (encrypting a secret takes a while).
   const lock = Effect.runSync(Semaphore.make(1))
-  const act = (action: string, rows: ReadonlyArray<string>, text: string | undefined): Effect.Effect<{ readonly notice: string }> =>
+  const act = (action: string, rows: ReadonlyArray<string>, text: string | undefined): Effect.Effect<AuthAnswer> =>
     Effect.gen(function* () {
       if (action === "open") {
         yield* open()
         return { notice: "" }
       }
+      // @scenario S-0139 S-0140 S-0141
+      if (action === "browser" || action.startsWith("auth-")) {
+        const p = d.providers.find(p => p.name === selected)
+        if (!p?.auth || !auth || mode !== "providers") return { notice: "Choose a provider first" }
+        if (action === "browser") {
+          const settings: Record<string, Config.ConfigValue> = { ...d.config.providers[p.name] }
+          for (const [key, ref] of Object.entries(p.settings)) {
+            if (settings[key] !== undefined) continue
+            const match = /^\\$\\{([A-Z_0-9]+)(?::-)?\\}$/.exec(ref)
+            settings[key] = match ? (yield* d.env.lookup(match[1]!)) ?? "" : ref
+          }
+          return yield* Effect.tryPromise(() => auth.start(p, settings))
+        }
+        if (action === "auth-link") return auth.link(p.name)
+        if (action === "auth-input") return auth.input(p.name, text ?? "")
+        if (action === "auth-cancel") auth.cancel(p.name)
+        if (action === "auth-logout") yield* Effect.tryPromise(() => auth.logout(p.name))
+        if (action === "auth-manual") yield* Effect.tryPromise(() => auth.manual(p.name))
+        if (d.model.reconnect) yield* d.model.reconnect
+        known.delete(p.name)
+        yield* render
+        return { notice: action === "auth-logout" ? "Signed out of zarg; other applications are unchanged" : action === "auth-manual" ? "Manual credentials selected; check and save to connect" : "Sign-in cancelled" }
+      }
       // @scenario S-0026
       if (action === "login") {
+        if (selected) auth?.cancel(selected)
         mode = "providers"
         selected = rows[0]
         openRole = undefined
@@ -226,6 +283,7 @@ export const makeSetup = (d: SetupDeps) => {
       }
       // @scenario S-0132 S-0086 S-0026
       if (action === "back" || action === "cancel") {
+        if (selected) auth?.cancel(selected)
         selected = undefined
         if (action === "cancel") pending = { default: own("default"), decisions: own("decision") }
         openRole = undefined
@@ -288,5 +346,5 @@ export const makeSetup = (d: SetupDeps) => {
   // @scenario S-0039
   /** The default model did not start: setup reopens on the roles, saying why. */
   const failed = (reason: string) => Effect.andThen(Effect.sync(() => void (failure = reason)), open())
-  return { needed, open, openIfNeeded, act, failed }
+  return { needed, open, openIfNeeded, act, failed, close: () => auth?.close() }
 }

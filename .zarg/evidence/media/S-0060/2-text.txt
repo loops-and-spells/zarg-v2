@@ -1,5 +1,5 @@
 {
   "installed": "probe",
-  "dir": "/tmp/zarg-e2e-vrmqGI/user/plugins/probe/b39b5ab1c41a02aac5c02895caef8023bbfabccf0d6978b65167814f592dd5c6",
-  "next": "list it in .zarg/config.toml as [plugins.probe] source = \"/home/demiurge/Git/zarg-v2/.pi-worktrees/inbox-change-review/packages/e2e/fixtures/probe/dist\", then approve it with `zarg plugin grant probe`"
+  "dir": "/tmp/zarg-e2e-62j42T/user/plugins/probe/9f4339bc21ebbd0d1389058a1249205114e56c94b7feff7fffa6a5a7f3b49024",
+  "next": "list it in .zarg/config.toml as [plugins.probe] source = \"/home/demiurge/Git/zarg-v2/.pi-worktrees/provider-browser-login/packages/e2e/fixtures/probe/dist\", then approve it with `zarg plugin grant probe`"
 }

@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0169",
+  "props": {
+    "terminal": true,
+    "text": "the provider requires explicit connection before further use"
+  },
+  "type": "gherkin/state"
+}

@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0166",
+  "props": {
+    "terminal": true,
+    "text": "the provider uses its saved browser login"
+  },
+  "type": "gherkin/state"
+}

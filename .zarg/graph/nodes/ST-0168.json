@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0168",
+  "props": {
+    "terminal": true,
+    "text": "the previous provider connection remains unchanged"
+  },
+  "type": "gherkin/state"
+}

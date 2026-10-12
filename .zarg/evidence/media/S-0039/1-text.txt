@@ -4,13 +4,13 @@
                        │  f Search: topic or source                                                                     
  VIEWS               3 │  0 Reset filters · click a control to cycle its options                                        
 ▍ ▤ Inbox              │                                                                                                
-  ▤ Journeys           │  No matching topics. 0 resets filters.                                                         
+  ▤ Journeys           │  Nothing needs you.                                                                            
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS              3 │                                                                                                
-  ⠴ zarg           0/0 │                                                                                                
-  ⠴ warmup         0/1 │                                                                                                
-  ⠴ setup          0/1 │                                                                                                
+  ⠼ zarg           0/0 │                                                                                                
+  ⠼ warmup         0/1 │                                                                                                
+  ⠼ setup          0/1 │                                                                                                
                        │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
                        │     setup  setup   esc closes                                                                  
                        │     ✗ zarg-router:e2e-bad did not start: 500 out of memory. Choose a role to pick another      
@@ -36,5 +36,5 @@
                        │                                                                                                
                        │                                                                                                
                        │ · zarg is resumed: warming the default model, then it takes its turns                          
-                       │ ⠴ zarg is preparing a reply · 0:00                                                             
+                       │ ⠼ zarg is preparing a reply · 0:00                                                             
                        │ core child · running · thread main…   [ ] section   esc close   PgUp PgDn scroll   esc collapse

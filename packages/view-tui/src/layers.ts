@@ -325,10 +325,11 @@ export const SHELL: ReadonlyArray<Layer> = [
         // Each workflow returns from its nested screen to its own root before dismissing.
         if (v?.agent.split("@")[0] === "core:setup") {
           const nested = (v.data.fields as { hidden?: boolean } | undefined)?.hidden === false ? "fields"
+            : (v.data.authentication as { hidden?: boolean } | undefined)?.hidden === false ? "authentication"
             : (v.data.models as { hidden?: boolean } | undefined)?.hidden === false ? "models" : undefined
           const action: Action = { type: "act", agent: "core:setup", view: v.agent, section: undefined, action: nested !== undefined ? "back" : "cancel", rows: [] }
           if (nested !== undefined) {
-            const root = nested === "fields" ? "providers" : "roles"
+            const root = nested === "models" ? "roles" : "providers"
             const data = { ...v.data, [nested]: { ...(v.data[nested] as object), hidden: true }, [root]: { ...(v.data[root] as object), hidden: false } }
             return { ui: { ...ui, sheetView: startUi({ ...v, data }) }, action }
           }

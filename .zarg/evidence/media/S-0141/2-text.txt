@@ -1,0 +1,40 @@
+                       │  inbox   0 open                                                                                
+ ◆ zarg                │                                                                                                
+   project · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All                    
+                       │  f Search: topic or source                                                                     
+ VIEWS               5 │  0 Reset filters · click a control to cycle its options                                        
+▍ ▤ Inbox              │                                                                                                
+  ▤ Feedback           │  Nothing needs you.                                                                            
+  ▤ Backlog            │                                                                                                
+  ▤ Journeys           │                                                                                                
+  ▤ Intents            │                                                                                                
+                       │                                                                                                
+ AGENTS              2 │                                                                                                
+  ● zarg           0/0 │                                                                                                
+  ⠹ setup          0/1 │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
+                       │     setup  setup   esc closes                                                                  
+                       │     zarg-router · ✓ reachable · 1 model                                                        
+                       │     Set the connection values this provider needs, then c to check and save · Esc back to      
+                       │     providers                                                                                  
+                       │                                                                                                
+                       │     Connection method        l sign in with browser · m use manual credentials · u sign ou     
+                       │      ▐ Sign in with browser  l ▌  ▐ Use manual credentials  m ▌  ▐ Sign out  u ▌               
+                       │      method                   status                                                           
+                       │     ▍Sign in through browser  Sign-in cancelled; previous connection kept                      
+                       │                                                                                                
+                       │     ┃ Sign in through browser  status Sign-in cancelled; previous connection kept              
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
+                       │ · Signed out of zarg; other applications are unchanged                                         
+                       │ › message zarg… (alt+m or /)                                                                   
+                       │ core child · YOLO · idle · thread …   [ ] section   esc close   PgUp PgDn scroll   esc collapse

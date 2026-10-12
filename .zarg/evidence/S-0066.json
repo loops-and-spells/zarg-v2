@@ -1,12 +1,12 @@
 {
   "scenario": "S-0066",
   "version": "c108423109c9",
-  "commit": "3b84c463",
-  "run": "e2e-2026-10-12T08-47-37.489Z",
+  "commit": "b034e959",
+  "run": "e2e-2026-10-12T19-31-15.263Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T08:48:25.507Z",
+  "at": "2026-10-12T19:31:53.369Z",
   "ms": 106,
   "media": [
     {
@@ -24,7 +24,7 @@
       "caption": "the step as it played",
       "path": "media/S-0066/3-step.cast",
       "meta": {
-        "startAt": 9.5
+        "startAt": 9.6
       }
     }
   ],

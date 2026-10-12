@@ -1,0 +1,34 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    },
+    {
+      "to": "ST-0097",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0166",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0167",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0097",
+      "type": "gherkin/then"
+    }
+  ],
+  "id": "S-0139",
+  "props": {
+    "title": "Operator signs into a provider through the browser",
+    "when": "the operator completes browser authorization"
+  },
+  "type": "gherkin/scenario"
+}

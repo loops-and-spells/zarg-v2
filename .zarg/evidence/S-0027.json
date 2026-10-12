@@ -1,13 +1,13 @@
 {
   "scenario": "S-0027",
   "version": "73add84c9ae7",
-  "commit": "3b84c463",
-  "run": "e2e-2026-10-12T08-47-37.489Z",
+  "commit": "b034e959",
+  "run": "e2e-2026-10-12T19-31-15.263Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T08:47:58.491Z",
-  "ms": 409,
+  "at": "2026-10-12T19:31:26.377Z",
+  "ms": 408,
   "media": [
     {
       "kind": "evidence-terminal/frame",
@@ -32,13 +32,13 @@
       "caption": "the step as it played",
       "path": "media/S-0027/4-step.cast",
       "meta": {
-        "startAt": 20.4
+        "startAt": 10.4
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/setup.ts": "s:9c245f93b6026eecc9fddedfb852e6fba2882be1",
+    "packages/core/src/setup.ts": "s:5ed2cf2bf6cc4b38e3f17aac7a2fba89a175872c",
     "packages/core/test/setup.test.ts": "s:d34501216620ee94ab33f110f45811157abbb0cd",
     "packages/model/src/secrets.ts": "s:4c9830f75490416c72c6946111c4190fd96ee8ab",
     "packages/model/test/secrets.test.ts": "s:58b37e8b8c01df4d1857943b3b019fa7a60b6ed1"

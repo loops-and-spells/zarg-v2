@@ -4,12 +4,12 @@
                        │  f Search: topic or source                                                                     
  VIEWS               3 │  0 Reset filters · click a control to cycle its options                                        
 ▍ ▤ Inbox              │                                                                                                
-  ▤ Journeys           │  No matching topics. 0 resets filters.                                                         
+  ▤ Journeys           │  Nothing needs you.                                                                            
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS              2 │                                                                                                
   ● zarg           0/0 │                                                                                                
-  ⠴ setup          0/1 │                                                                                                
+  ⠼ setup          0/1 │                                                                                                
                        │                                                                                                
                        │                                                                                                
                        │                                                                                                

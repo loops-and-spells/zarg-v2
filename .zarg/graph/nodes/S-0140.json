@@ -1,0 +1,30 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    },
+    {
+      "to": "ST-0097",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0168",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0097",
+      "type": "gherkin/then"
+    }
+  ],
+  "id": "S-0140",
+  "props": {
+    "title": "Operator cancels provider browser authorization",
+    "when": "the operator cancels browser authorization"
+  },
+  "type": "gherkin/scenario"
+}

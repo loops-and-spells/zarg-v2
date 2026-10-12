@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0167",
+  "props": {
+    "terminal": true,
+    "text": "model roles remain unchanged"
+  },
+  "type": "gherkin/state"
+}

@@ -1,4 +1,5 @@
 import { Effect, Fiber, Stream } from "effect"
+import { openBrowser } from "./browser"
 import type { Client, CoreError, PluginCommandInfo, RunRequest } from "./client"
 import type { Answer } from "./events"
 import { initial, reduce, type ThreadState } from "./state"
@@ -62,7 +63,7 @@ const RETRIES = 3
  * the start, then live), so history, other clients' runs and this client's runs arrive the same way.
  * Posting a run only sends input; its own SSE copy is drained.
  */
-export const makeSession = (opts: { readonly client: Client; readonly threadId: string; readonly focus?: ReadonlyArray<string> }): Session => {
+export const makeSession = (opts: { readonly client: Client; readonly threadId: string; readonly focus?: ReadonlyArray<string>; readonly openUrl?: (url: string) => Promise<boolean> }): Session => {
   let state: SessionState = { thread: initial(opts.threadId), core: "up" }
   let pluginCommands: ReadonlyArray<PluginCommandInfo> = []
   const listeners = new Set<() => void>()
@@ -273,7 +274,16 @@ export const makeSession = (opts: { readonly client: Client; readonly threadId: 
     act: (agent, action, section, rows, view, text) =>
       Effect.runPromise(
         opts.client.act(opts.threadId, agent, action, section, rows, view, text).pipe(
-          Effect.map((r) => r.notice),
+          // @scenario S-0139
+          // Only this acting client opens it; replayed events and plugins cannot launch a browser.
+          Effect.flatMap(r => {
+            if (!r.openUrl || agent !== "core:setup" || !["browser", "auth-link"].includes(action)) return Effect.succeed(r.notice)
+            const url = r.openUrl
+            return Effect.promise(async () => {
+              const opened = await (opts.openUrl ?? openBrowser)(url).catch(() => false)
+              return `${opened ? r.notice : "Could not open a browser; open this link manually"}\n${url}`
+            })
+          }),
           Effect.catch((e) => Effect.succeed(e.message)),
           Effect.flatMap((notice) => Effect.sync(() => set({ ...state, notice }))),
         ),

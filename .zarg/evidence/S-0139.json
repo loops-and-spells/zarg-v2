@@ -1,0 +1,57 @@
+{
+  "scenario": "S-0139",
+  "version": "e1e311a4e90b",
+  "commit": "b034e959",
+  "run": "e2e-2026-10-12T19-46-20.470Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T19:46:25.767Z",
+  "ms": 5292,
+  "media": [
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "browser login, encrypted save, unchanged roles, no inference",
+      "path": "media/S-0139/1-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0139/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0139/3-step.cast",
+      "meta": {
+        "startAt": 0
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/client/src/session.ts": "s:8c799bcc5022690b6dc10622fe7150ecabd0c939",
+    "packages/client/test/browser-auth.test.ts": "s:7b6e278559f3e055b958a75c13a6a7f8c4930d82",
+    "packages/client/test/browser.test.ts": "s:8a678c7a769acd6a1b5fb2531505403976fc42a1",
+    "packages/core/src/provider-auth.ts": "s:947d115b00e78e8dbb89bca41f9e038b49fcc692",
+    "packages/core/src/setup.ts": "s:efe61a22755b62daccbece84e9d74b336b562dcf",
+    "packages/core/test/provider-auth-concurrency.test.ts": "s:e03b786dea020356d18bea15074d77ae6ea2acdd",
+    "packages/core/test/provider-auth-failures.test.ts": "s:736e25c4ef521a4b6f231b55e33299964aaa62e9",
+    "packages/core/test/provider-auth.test.ts": "s:dd9a4f468fddb3d032b527e93d25bb2768a6bdee",
+    "packages/core/test/setup-auth.test.ts": "s:fc39acb2fdd8ccaddddc1c0ed146fad6acb54f94",
+    "packages/model/src/auth-store.ts": "s:81af9772b2ae3bd14ea9bf094a2f296a78cd0c5f",
+    "packages/model/test/auth-store.test.ts": "s:95f2aac1e29e605759789b1cc955537d4d87db68",
+    "packages/provider-openai/src/index.ts": "s:dd95ec588623a24dd32da22c294d702c2913676c",
+    "packages/provider-openai/src/stream.ts": "s:55164bc6a8736020b9adc8beb97ab028bfc8e150",
+    "packages/provider-openai/test/auth-race.test.ts": "s:da7f979ea290580ffe638022a363c594fec51f5b",
+    "packages/provider-openai/test/login.test.ts": "s:98d9b002ca02647d8f76441fc60bca7515382c5f",
+    "packages/provider-openai/test/openai.test.ts": "s:68ac78bb57f8acb93f435359391af58df55ab59b",
+    "packages/provider-openai/test/refresh.test.ts": "s:b5cf428923b8a8b6fcefcd96ee30c86d431834f9",
+    "packages/provider-zarg-router/src/auth.ts": "s:813fa2a12b1ac6fb7d3c2dbb6c70b21db60e28e5",
+    "packages/provider-zarg-router/src/index.ts": "s:bd87db531672de8bb7a7469592223e58416e20f7",
+    "packages/provider-zarg-router/test/auth.test.ts": "s:eb6f3a75f93fb0eebb097466f1ad06937a3878b7"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "scenario": "S-0140",
+  "version": "c4986f826fa3",
+  "commit": "b034e959",
+  "run": "e2e-2026-10-12T19-46-20.470Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T19:46:26.082Z",
+  "ms": 310,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0140/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0140/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0140/3-step.cast",
+      "meta": {
+        "startAt": 1
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/core/src/provider-auth.ts": "s:947d115b00e78e8dbb89bca41f9e038b49fcc692",
+    "packages/core/src/setup.ts": "s:efe61a22755b62daccbece84e9d74b336b562dcf",
+    "packages/core/test/provider-auth-failures.test.ts": "s:736e25c4ef521a4b6f231b55e33299964aaa62e9",
+    "packages/core/test/provider-auth.test.ts": "s:dd9a4f468fddb3d032b527e93d25bb2768a6bdee",
+    "packages/core/test/setup-auth.test.ts": "s:fc39acb2fdd8ccaddddc1c0ed146fad6acb54f94",
+    "packages/provider-zarg-router/src/auth.ts": "s:813fa2a12b1ac6fb7d3c2dbb6c70b21db60e28e5",
+    "packages/provider-zarg-router/test/auth.test.ts": "s:eb6f3a75f93fb0eebb097466f1ad06937a3878b7",
+    "packages/view-tui/test/setup-keys.test.ts": "s:a3a6dd3ea38f021584e0902ad4ce2add7a9fd469"
+  }
+}

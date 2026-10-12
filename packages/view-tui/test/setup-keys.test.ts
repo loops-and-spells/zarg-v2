@@ -30,6 +30,15 @@ test("Esc leaves provider settings at providers root, then dismisses root", () =
   expect(onKey(ui(root), state(root), { name: "escape" }, 0).ui.sheet).toBe(false)
 })
 
+// @scenario S-0140
+test("Esc during browser authorization returns to providers without dismissing setup", () => {
+  const base = view(false)
+  const v: ViewState = { ...base, layout: { ...base.layout, sections: [...base.layout.sections, { id: "authentication", kind: "table", role: "primary" }] }, data: { roles: { hidden: true }, models: { hidden: true }, fields: { hidden: true }, providers: { hidden: true }, authentication: { hidden: false, rows: [{ id: "callback", cells: {} }] } } }
+  const back = onKey(ui(v), state(v), { name: "escape" }, 0)
+  expect(back.ui.sheet).toBe(true)
+  expect(back.action).toMatchObject({ action: "back" })
+})
+
 // @scenario S-0132
 test("Esc in the model list returns to roles; Esc on roles discards the draft and dismisses", () => {
   const open = view(true)

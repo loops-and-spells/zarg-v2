@@ -50,7 +50,7 @@ const world = (seed: { readonly userConfig?: string; readonly values?: Readonly<
   return out as typeof out & { provider: Provider }
 }
 
-const setupIn = async (w: ReturnType<typeof world>, opts: Partial<Pick<SetupDeps, "paused" | "onDefault" | "reloadConfig">> & { readonly noTools?: boolean } = {}) => {
+const setupIn = async (w: ReturnType<typeof world>, opts: Partial<Pick<SetupDeps, "paused" | "onDefault" | "reloadConfig" | "authStore">> & { readonly noTools?: boolean } = {}) => {
   const config = await w.run(Config.load({ userDir: w.userDir, projectDir: w.projectDir }))
   const events: Array<Record<string, unknown>> = []
   const writes: Array<Parameters<typeof Config.setUserConfig>[1]> = []

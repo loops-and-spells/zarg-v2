@@ -3,12 +3,12 @@
    project · main      │  v Status: Needs review  s Sort: Priority first  k Type: All  o Source: All                    
                        │  f Search: topic or source                                                                     
  VIEWS               3 │  0 Reset filters · click a control to cycle its options                                        
-▍ ◆ Inbox            1 │                                                                                                
+▍ ◇ Inbox            1 │                                                                                                
   ▤ Journeys           │  ▍◆ zarg          Who uses the tally first?  question · waiting · 2 options  now               
   ▤ Intents            │                                                                                                
                        │                                                                                                
  AGENTS             ◆1 │                                                                                                
-  ◆ zarg          asks │                                                                                                
+  ◇ zarg          asks │                                                                                                
   └ ⠼ driver 1    1/25 │                                                                                                
   ✓ warmup        done │                                                                                                
                        │                                                                                                

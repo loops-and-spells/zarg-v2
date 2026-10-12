@@ -13,6 +13,7 @@
     "@zarg/kernel": "workspace:*",
     "@zarg/model": "workspace:*",
     "@zarg/plugin": "workspace:*",
+    "@zarg/provider-openai": "workspace:*",
     "@zarg/provider-openrouter": "workspace:*",
     "@zarg/provider-zarg-router": "workspace:*",
     "@zarg/reconcile": "workspace:*",

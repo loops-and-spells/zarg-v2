@@ -1,0 +1,62 @@
+{
+  "scenario": "S-0141",
+  "version": "f7a8699eb6bf",
+  "commit": "b034e959",
+  "run": "e2e-2026-10-12T19-46-20.470Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T19:46:26.644Z",
+  "ms": 559,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0141/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "local logout does not affect Pi or resume the core",
+      "path": "media/S-0141/2-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "OpenAI offers ChatGPT browser login alongside manual settings",
+      "path": "media/S-0141/3-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0141/4-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0141/5-step.cast",
+      "meta": {
+        "startAt": 1.3
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/core/src/provider-auth.ts": "s:947d115b00e78e8dbb89bca41f9e038b49fcc692",
+    "packages/core/src/setup.ts": "s:efe61a22755b62daccbece84e9d74b336b562dcf",
+    "packages/core/test/provider-auth-concurrency.test.ts": "s:e03b786dea020356d18bea15074d77ae6ea2acdd",
+    "packages/core/test/provider-auth.test.ts": "s:dd9a4f468fddb3d032b527e93d25bb2768a6bdee",
+    "packages/core/test/setup-auth.test.ts": "s:fc39acb2fdd8ccaddddc1c0ed146fad6acb54f94",
+    "packages/model/src/auth-store.ts": "s:81af9772b2ae3bd14ea9bf094a2f296a78cd0c5f",
+    "packages/model/test/auth-store.test.ts": "s:95f2aac1e29e605759789b1cc955537d4d87db68",
+    "packages/provider-openai/src/index.ts": "s:dd95ec588623a24dd32da22c294d702c2913676c",
+    "packages/provider-openai/test/openai.test.ts": "s:68ac78bb57f8acb93f435359391af58df55ab59b",
+    "packages/provider-openai/test/refresh.test.ts": "s:b5cf428923b8a8b6fcefcd96ee30c86d431834f9",
+    "packages/provider-zarg-router/src/index.ts": "s:bd87db531672de8bb7a7469592223e58416e20f7",
+    "packages/provider-zarg-router/test/auth.test.ts": "s:eb6f3a75f93fb0eebb097466f1ad06937a3878b7"
+  }
+}

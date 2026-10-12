@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test"
-import { Effect } from "effect"
+import { Effect, Redacted } from "effect"
 import { makeZargRouter } from "../src"
 
 const recording = (reply: (url: string, body: any) => Response) => {
-  const calls: Array<{ url: string; body: any }> = []
+  const calls: Array<{ url: string; body: any; auth?: string }> = []
   const f = (async (url: string, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(String(init.body)) : undefined
-    calls.push({ url, body })
+    const auth = (init?.headers as Record<string, string> | undefined)?.["authorization"]
+    calls.push({ url, body, ...(auth === undefined ? {} : { auth }) })
     return reply(url, body)
   }) as unknown as typeof fetch
   return { calls, provider: makeZargRouter(f) }
@@ -34,5 +35,20 @@ describe("zarg-router provider", () => {
     const out = await Effect.runPromise(client.systemone!({ model: "jevk5", state: "s", questions: {} }))
     expect(out).toEqual({ answers: { q: { type: "noul", noul: 0.9 } } })
     expect(r.calls[0]?.url).toBe("http://router.test/api/v1/systemone")
+  })
+
+  test("api_key goes out as a Bearer header on completions and systemone", async () => {
+    const r = recording(() => Response.json({ answers: {} }))
+    const client = await Effect.runPromise(
+      r.provider.connect({ base_url: "http://router.test/api/v1", api_key: Redacted.make("zr-abc") }),
+    )
+    await Effect.runPromise(client.systemone!({ model: "m", state: "s", questions: {} }))
+    expect(r.calls[0]?.auth).toBe("Bearer zr-abc")
+  })
+
+  test("a plain-text api_key is refused", async () => {
+    const r = recording(() => Response.json({}))
+    const err = await Effect.runPromise(Effect.flip(r.provider.connect({ base_url: "http://router.test/api/v1", api_key: "zr-abc" })))
+    expect(err).toMatchObject({ key: "providers.zarg-router.api_key" })
   })
 })

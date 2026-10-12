@@ -1,0 +1,34 @@
+{
+  "edges": [
+    {
+      "to": "P-0001",
+      "type": "gherkin/by"
+    },
+    {
+      "to": "J-0002",
+      "type": "gherkin/in"
+    },
+    {
+      "to": "ST-0097",
+      "type": "gherkin/arrives"
+    },
+    {
+      "to": "ST-0169",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0170",
+      "type": "gherkin/then"
+    },
+    {
+      "to": "ST-0097",
+      "type": "gherkin/then"
+    }
+  ],
+  "id": "S-0141",
+  "props": {
+    "title": "Operator signs out of a browser provider connection",
+    "when": "the operator signs out of the provider"
+  },
+  "type": "gherkin/scenario"
+}

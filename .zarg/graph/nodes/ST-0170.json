@@ -1,0 +1,9 @@
+{
+  "edges": [],
+  "id": "ST-0170",
+  "props": {
+    "terminal": true,
+    "text": "other applications keep their credentials"
+  },
+  "type": "gherkin/state"
+}

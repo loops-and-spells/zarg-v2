@@ -9,6 +9,9 @@ import type { ModelError, ModelInfo, WireClient } from "./wire"
  */
 export interface Provider {
   readonly name: string
+  readonly auth?: import("./auth").ProviderAuth
+  /** What a non-inference check establishes (a static catalog is not reachability). */
+  readonly verificationLabel?: string
   /** Variables this provider reads, declared in its `.env.schema` fragment. */
   readonly envKeys: ReadonlyArray<string>
   /** Absolute path of the provider's `.env.schema` fragment, imported by the project schema. */

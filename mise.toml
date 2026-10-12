@@ -44,6 +44,11 @@ description = "End-to-end proof, fast tier: journeys with no model turns, each o
 depends = ["build:plugins"]
 run = "mise x -- bun packages/e2e/src/run.ts"
 
+[tasks."e2e:provider-login"]
+description = "Browser provider login through real CLI/TUI with loopback authorization (no live accounts)"
+depends = ["build:plugins"]
+run = "E2E_TIER=fast mise x -- bun test packages/e2e/journeys/J-0002-browser.test.ts"
+
 [tasks."e2e:inbox-review"]
 description = "Inbox review and legacy inbox terminal proofs in disposable projects with scripted models (no live inference)"
 depends = ["build:plugins"]

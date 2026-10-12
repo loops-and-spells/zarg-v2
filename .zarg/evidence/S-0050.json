@@ -46,7 +46,7 @@
   ],
   "failure": null,
   "code": {
-    "packages/core/src/live.ts": "s:f296999d022d5a1bd7faaf9bdfc01219b20b3615",
+    "packages/core/src/live.ts": "s:77a729677279f23023c2948bf446df589405ab46",
     "packages/core/src/reconcile.ts": "s:dd08733bc02f9a7e3f18f50cbdb9bd470af78410",
     "packages/reconcile/src/land.ts": "s:94fd8717bca3a419e6277d5e1d0e81dbaf29ccdf",
     "packages/reconcile/src/pass.ts": "s:199278497a2c99a37891fa09aa14c9583e3f64f6",
@@ -54,8 +54,8 @@
     "packages/reconcile/test/pass.test.ts": "s:f41e19846bb6c2d09ed4791f81179e1c8e032bdb"
   },
   "carried": {
-    "from": "984c7b52b22261b8cf7280de513b2715d82e2cd0",
-    "why": "In-session code review: only setup Save warm callback and optional newWarmup(defaultOnly=false) changed in live.ts. This journey never saves setup roles; existing no-argument startup/resume warm behavior is identical. Reconcile landing, dirty-file checks and retry scheduling are unchanged. Original passing execution retained; not rerun.",
-    "at": "2026-10-12T06:39:36.831Z"
+    "from": "eab0e90efed3d4869b23e407e2b31d80989e9999",
+    "why": "Inline exact-diff review: only additive inbox callback and provider auth setup/registration/redaction/finalizer changed. Landing approval and reconcile pass/merge/dirty-file checks are unchanged; the journey uses no managed login. Existing reconcile and setup/warm tests pass. Original landing execution retained, not rerun.",
+    "at": "2026-10-12T19:46:27.921Z"
   }
 }

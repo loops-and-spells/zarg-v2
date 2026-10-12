@@ -1,7 +1,7 @@
 import { BunServices } from "@effect/platform-bun"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { Cause, Effect, Layer, Schema, Scope as EffectScope, Semaphore, Stream } from "effect"
+import { Cause, Effect, Layer, Redacted, Schema, Scope as EffectScope, Semaphore, Stream } from "effect"
 import { LayoutSchema, Surface } from "@zarg/view"
 import { Decisions, layer as decisionsLayer } from "@zarg/decisions"
 import { GraphStore, layer as graphLayer } from "@zarg/graph"
@@ -10,7 +10,9 @@ import { Config, Env, layer as envLayer, Model, ModelError, redact, Secrets, typ
 import { makeGrants } from "@zarg/plugin/runtime"
 import { PluginHost } from "@zarg/plugin/server"
 import { openrouter } from "@zarg/provider-openrouter"
-import { zargRouter } from "@zarg/provider-zarg-router"
+import { makeZargRouter } from "@zarg/provider-zarg-router"
+import { makeOpenAI } from "@zarg/provider-openai"
+import { makeAuthStore } from "@zarg/model"
 import { decisionsService, type Question, Rlm, settings } from "@zarg/rlm"
 import type { AgentHost, Thread } from "@zarg/agent-host"
 import { closeStale } from "./activity"
@@ -61,7 +63,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     // Refreshed when setup saves a secret: the log's redactor reads it at each write.
     let sensitive = yield* env.sensitive
     const rlmSettings = yield* settings(config.extra.rlm)
-    const log = yield* makeLog(join(root, ".zarg", "threads"), (t) => redact(t, sensitive))
+    const log = yield* makeLog(join(root, ".zarg", "threads"), (t) => redact(t, [...sensitive, ...managedSensitive]))
     // @scenario S-0123
     // The session gate: a core starts paused — nothing that can reach a model runs until /resume.
     const announceSession = (s: { readonly paused: boolean; readonly reason?: string }) => log.append("main", E.custom("zarg.session", s))
@@ -368,7 +370,8 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     const ctx = yield* Effect.context<Env | import("effect").FileSystem.FileSystem | import("effect").Path.Path>()
     const secrets = yield* Effect.provide(Effect.gen(function* () { return yield* Secrets.Secrets }), Secrets.layer(USER_DIR).pipe(Layer.provide(Layer.succeedContext(ctx))))
     const setup = makeSetup({
-      providers: [zargRouter, openrouter],
+      providers,
+      authStore,
       env,
       secrets,
       config,
@@ -388,6 +391,7 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
       paused: () => session.paused(),
       onDefault: Effect.suspend(() => newWarmup(true).ensure),
     })
+    yield* Effect.addFinalizer(() => Effect.sync(() => setup.close()))
     if (!opts.stub) yield* Effect.forkDetach(setup.openIfNeeded)
     // @scenario S-0037 S-0039
     // The driver's model warm before zarg's first turn (a cold one is started, shown as an agent); a pick warms the new one.
@@ -514,15 +518,25 @@ export const completeWith = (roles: Readonly<Record<string, string>>, model: Mod
       return Model.completion(events)
     })
 
+const managedSensitive: Array<SensitiveValue> = []
+const managedValues = new Set<string>()
+const authStore = makeAuthStore(USER_DIR, value => {
+  if (!managedValues.has(value)) {
+    managedValues.add(value)
+    managedSensitive.push({ name: "PROVIDER_LOGIN", value: Redacted.make(value) })
+  }
+})
+const providers = [makeZargRouter(fetch, authStore), openrouter, makeOpenAI(authStore)]
+
 /** Layers for a project root: env, config, models, decisions, graph and plugins. `stubFile` swaps in the scripted models. */
 export const liveLayer = (root: string, stubFile?: string, opts: { readonly yolo?: boolean } = {}) => {
   // Env in any project: the providers' schemas, then the operator's own (~/.config/zarg), then the project's.
-  const base = Layer.merge(envLayer(root, { userDir: USER_DIR, schemas: [zargRouter.schemaFile, openrouter.schemaFile] }), BunServices.layer)
+  const base = Layer.merge(envLayer(root, { userDir: USER_DIR, schemas: providers.map(p => p.schemaFile) }), BunServices.layer)
   const config = Layer.provideMerge(Config.layer({ userDir: USER_DIR, projectDir: root }), base)
   const decisions =
     stubFile !== undefined
       ? Layer.provideMerge(stubLayer(stubFile), config)
-      : Layer.provideMerge(decisionsLayer(), Layer.provideMerge(Model.layer([zargRouter, openrouter]), config))
+      : Layer.provideMerge(decisionsLayer(), Layer.provideMerge(Model.layer(providers), config))
   const plugins = Layer.unwrap(
     Effect.gen(function* () {
       const env = yield* Env

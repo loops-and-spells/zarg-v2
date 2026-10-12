@@ -1,12 +1,12 @@
 {
   "scenario": "S-0132",
   "version": "45f512c86bc9",
-  "commit": "3b84c463",
-  "run": "e2e-2026-10-12T08-47-37.489Z",
+  "commit": "b034e959",
+  "run": "e2e-2026-10-12T19-31-15.263Z",
   "journey": "J-0002",
   "passed": true,
   "flaky": false,
-  "at": "2026-10-12T08:48:00.452Z",
+  "at": "2026-10-12T19:31:28.339Z",
   "ms": 56,
   "media": [
     {
@@ -32,17 +32,17 @@
       "caption": "the step as it played",
       "path": "media/S-0132/4-step.cast",
       "meta": {
-        "startAt": 22.7
+        "startAt": 12.8
       }
     }
   ],
   "failure": null,
   "code": {
-    "packages/core/src/setup.ts": "s:57921ae55dd462d8fed1be21cc01ca5f0400c28b",
+    "packages/core/src/setup.ts": "s:6498c2bc002791edb16949d9022ebe0b160ac448",
     "packages/core/test/setup.test.ts": "s:52f294fdd83ea2190adb9c7ecfc398945dc1f6d2",
     "packages/model/src/config.ts": "s:a0ada91e2b71223173410efaeef387bccdee5e00",
     "packages/model/test/config.test.ts": "s:cf7e495a5193628b90a96b41da13b8d02c02645f",
-    "packages/view-tui/src/layers.ts": "s:33697ecbe759dd0453ee01815a3dbf5a242156c6",
+    "packages/view-tui/src/layers.ts": "s:d84975c532b5ba8d973ce93171ad8499b09a39b1",
     "packages/view-tui/test/sections.test.tsx": "s:847984526a58299ee4828522db8820101cbbffa1",
     "packages/view-tui/test/setup-keys.test.ts": "s:cc28ca26ae38997dffcd97fa3936e55536d7bec1",
     "packages/view/test/hidden.test.ts": "s:b2e7b66c17c18da247fc9c03ae4dcb0ead88fcb4"

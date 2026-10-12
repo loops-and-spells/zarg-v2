@@ -46,12 +46,12 @@
     "packages/agent-zarg/src/thread.ts": "s:08eb8096536991f52a7f0cf8dfbe6255461a165b",
     "packages/agent-zarg/test/thread.test.ts": "s:0cc0ede3d55e4f14a4b7187a123fccc508605ee8",
     "packages/core/src/inbox.ts": "s:6d93890e2f2ee730873c19e74981da76110a13ae",
-    "packages/core/src/live.ts": "s:ec3a45966c1f368b48463683176bf73f56e136f6",
+    "packages/core/src/live.ts": "s:da66b261687ff88bedaf71d63dcba72e2ea455e5",
     "packages/core/test/inbox.test.ts": "s:fa4454be1ec37d7a7fe853ab00e9e9a36981ccb8"
   },
   "carried": {
-    "from": "eab0e90efed3d4869b23e407e2b31d80989e9999",
-    "why": "Inline exact-diff review: review fields, serialized review routes and the reviewed callback are additive. Durable zarg questions have no review field; load/replay, raise, ordinary answer delivery and thread restart handling are unchanged. Current inbox/thread tests pass. Original live question/restart execution retained, not rerun.",
-    "at": "2026-10-12T08:57:07.172Z"
+    "from": "b034e959791c0794b20760394b947c7cf02ed885",
+    "why": "Inline exact-diff review: only provider auth setup/registration/redaction/finalizer changed. Durable question persistence/reload/reply and agent thread implementation are unchanged; the journey uses no managed login. Inbox/thread tests pass. Original live restart execution retained, not rerun.",
+    "at": "2026-10-12T19:46:27.933Z"
   }
 }
