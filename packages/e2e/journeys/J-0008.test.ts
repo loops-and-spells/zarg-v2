@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path"
 import { scenarioVersion } from "@zarg/audit/version"
 import { Snapshot } from "@zarg/graph/pure"
-import { answerLoads, choresGraph, command, journey, liveModel, openNav, quit, seed, termOf, type World } from "../src"
+import { answerLoads, choresGraph, command, journey, liveModel, openNav, quit, resume, seed, termOf, type World } from "../src"
 
 const versionOf = (root: string, id: string) => {
   const dir = join(root, ".zarg", "graph", "nodes")
@@ -49,6 +49,8 @@ journey("J-0008", { tier: "fast" }, (proves) => {
     Bun.spawnSync(["git", "commit", "-qm", "the graph, its feedback and plans"], { cwd: s.w.project, env: s.w.env })
     const t = await s.open()
     await answerLoads(t, "backlog")
+    // Every core starts paused: the Planner applies a Ready plan once the session is live.
+    await resume(t)
     t.press("esc")
     await t.waitGone("esc closes", 10_000)
     await openNav(t, "Feedback")

@@ -40,16 +40,25 @@ export const answerLoads = async (t: Term, allow?: string) => {
 export const PROBE = join(import.meta.dir, "..", "fixtures", "probe")
 
 /** Every core starts paused: /resume starts it (the default model warms on a live core; a stub has nothing to warm).
- * Leaves zarg's sheet open: answering grant questions navigates home, and the session's first turn shows there. */
+ * Closes whatever sheet is open first (first-run setup may sit over everything and take the keys), runs /resume,
+ * waits for its notice (never a vacuous wait on a banner hidden under a sheet), then leaves zarg's sheet open —
+ * the session's first turn shows there. */
 export const resume = async (t: Term) => {
+  for (let k = 0; k < 4 && t.screen().includes("esc closes"); k++) {
+    t.press("esc")
+    await Bun.sleep(300)
+  }
   await command(t, "/resume")
-  await t.waitGone("zarg is paused", 30_000)
+  await t.waitFor(/zarg is resumed|stays paused/, 30_000)
   t.press("esc")
   await Bun.sleep(300)
   t.press("alt+m")
   await Bun.sleep(300)
   if (!t.screen().includes("esc closes")) t.press("alt+m")
   await t.waitFor("esc closes", 5_000)
+  // Leave the bar (the sheet stays, view-focused): a following esc closes the sheet, not just the bar.
+  t.press("esc")
+  await Bun.sleep(300)
 }
 
 /** The terminal an earlier step opened (a step that goes on in the same session). */
