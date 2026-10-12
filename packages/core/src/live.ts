@@ -353,7 +353,9 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     )
     // Plugins that lack only their load grant: asked about now that main can ask (YOLO loads them without asking).
     // Then the agents pick up where a restart left them: a Ready plan, a journey's stage halfway.
-    yield* Effect.forkDetach(Effect.andThen(loadPlugins, Effect.andThen(syncPlugins, Effect.andThen(session.hold(planner.tick), Effect.andThen(session.hold(planner.sweep), Effect.andThen(session.hold(triageTick), session.hold(intentTick)))))))
+    // The boot wake queues too: /resume is what starts the session, so zarg wakes with its agenda then (the attach
+    // ping a client posts is refused while paused and no longer the first-turn trigger).
+    yield* Effect.forkDetach(Effect.andThen(loadPlugins, Effect.andThen(syncPlugins, Effect.andThen(session.hold(planner.tick), Effect.andThen(session.hold(planner.sweep), Effect.andThen(session.hold(triageTick), Effect.andThen(session.hold(intentTick), session.hold(wakeMain))))))))
     // First-run setup: providers, then the default model; it opens by itself while the driver has no working model.
     const ctx = yield* Effect.context<Env | import("effect").FileSystem.FileSystem | import("effect").Path.Path>()
     const secrets = yield* Effect.provide(Effect.gen(function* () { return yield* Secrets.Secrets }), Secrets.layer(USER_DIR).pipe(Layer.provide(Layer.succeedContext(ctx))))
