@@ -4,7 +4,7 @@ import { codeOf } from "@zarg/audit/evidence"
 import { EVIDENCE_DIR, type Evidence } from "@zarg/evidence-capture"
 import { MAIN } from "./world"
 
-export type Stale = { readonly scenario: string; readonly gherkin: string; readonly files: ReadonlyArray<string>; readonly evidence: Evidence }
+export type Stale = { readonly scenario: string; readonly gherkin: string; readonly files: ReadonlyArray<string>; readonly tags: ReadonlyArray<{ readonly file: string; readonly line: number }>; readonly evidence: Evidence }
 export type Judge = (q: { readonly scenario: string; readonly gherkin: string; readonly diff: string }) => Promise<{ readonly impact: boolean; readonly why: string }>
 
 /** Past this a diff is not judged: its journey runs again. */
@@ -29,7 +29,7 @@ export const carryOrRerun = async (root: string, stale: ReadonlyArray<Stale>, ju
       rerun.add(s.evidence.journey)
       continue
     }
-    const e: Evidence = { ...s.evidence, code: codeOf(root, s.files), carried: { from: landed, why: verdict.why, at: new Date().toISOString() } }
+    const e: Evidence = { ...s.evidence, code: codeOf(root, s.files, s.tags), carried: { from: landed, why: verdict.why, at: new Date().toISOString() } }
     writeFileSync(join(root, file), `${JSON.stringify(e, null, 2)}\n`)
     carried.push(s.scenario)
   }
@@ -39,11 +39,19 @@ export const carryOrRerun = async (root: string, stale: ReadonlyArray<Stale>, ju
 /** The stale proofs `zarg audit` reports, with each scenario's Gherkin and tagged files. */
 export const staleProofs = (root: string): ReadonlyArray<Stale> => {
   const zarg = (...a: Array<string>) => Bun.spawnSync([process.execPath, MAIN, ...a], { cwd: root }).stdout.toString()
-  const report = JSON.parse(zarg("audit", "--json")) as { scenarios: ReadonlyArray<{ id: string; tags: ReadonlyArray<{ file: string }> }>; proofs: ReadonlyArray<{ scenario: string; proof: string; evidence?: Evidence }> }
+  const parsed = (() => {
+    try {
+      return JSON.parse(zarg("audit", "--json")) as { scenarios: ReadonlyArray<{ id: string; tags: ReadonlyArray<{ file: string; line: number }> }>; proofs: ReadonlyArray<{ scenario: string; proof: string; evidence?: Evidence }> }
+    } catch (e) {
+      throw new Error(`zarg audit --json did not parse: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  })()
+  const report = parsed
   return report.proofs.flatMap((p) => {
     if (p.proof !== "stale" || p.evidence === undefined) return []
-    const files = [...new Set(report.scenarios.find((s) => s.id === p.scenario)?.tags.map((t) => t.file) ?? [])]
-    return [{ scenario: p.scenario, gherkin: zarg("render", "--focus", p.scenario, "--k", "0"), files, evidence: p.evidence }]
+    const tags = report.scenarios.find((s) => s.id === p.scenario)?.tags ?? []
+    const files = [...new Set(tags.map((t) => t.file))]
+    return [{ scenario: p.scenario, gherkin: zarg("render", "--focus", p.scenario, "--k", "0"), files, tags, evidence: p.evidence }]
   })
 }
 
@@ -60,7 +68,12 @@ export const routerJudge = (url: string, model: string): Judge => async (q) => {
     signal: AbortSignal.timeout(120_000),
   })
   const text = String(((await r.json()) as { choices?: Array<{ message?: { content?: string } }> }).choices?.[0]?.message?.content ?? "")
-  const json = JSON.parse(/\{[\s\S]*\}/.exec(text)?.[0] ?? "") as { impact?: unknown; why?: unknown }
+  let json: { impact?: unknown; why?: unknown }
+  try {
+    json = JSON.parse(/\{[\s\S]*\}/.exec(text)?.[0] ?? "") as { impact?: unknown; why?: unknown }
+  } catch {
+    throw new Error("no verdict: the model's answer was not JSON")
+  }
   if (typeof json.impact !== "boolean") throw new Error("no verdict")
   return { impact: json.impact, why: String(json.why ?? "") }
 }

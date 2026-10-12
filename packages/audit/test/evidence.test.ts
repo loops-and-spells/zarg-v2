@@ -73,13 +73,13 @@ test("code by content: the tagged files' hashes at the run; an edit, a new or a 
   const code = codeOf(root, ["a.ts"])
   expect(Object.keys(code)).toEqual(["a.ts"])
   expect(code["a.ts"]).toMatch(/^[0-9a-f]{40}$/)
-  const e = ev({ commit: "gone123", code })
-  expect(codeChanged(root, ["a.ts"], e)).toBe(false)
+  const e = ev({ commit: "gone123", code: codeOf(root, ["a.ts"]) })
+  expect(codeChanged(root, ["a.ts"], undefined, e)).toBe(false)
   writeFileSync(join(root, "b.ts"), "y\n")
-  expect(codeChanged(root, ["a.ts", "b.ts"], e)).toBe(true)
-  expect(codeChanged(root, [], e)).toBe(true)
+  expect(codeChanged(root, ["a.ts", "b.ts"], undefined, e)).toBe(true)
+  expect(codeChanged(root, [], undefined, e)).toBe(true)
   writeFileSync(join(root, "a.ts"), "z\n")
-  expect(codeChanged(root, ["a.ts"], e)).toBe(true)
+  expect(codeChanged(root, ["a.ts"], undefined, e)).toBe(true)
   // With code recorded, a commit this clone lacks is no integrity problem.
   mkdirSync(join(root, ".zarg", "evidence"), { recursive: true })
   writeFileSync(join(root, ".zarg", "evidence", "S-0001.json"), JSON.stringify(e))
@@ -97,9 +97,88 @@ test("evidence that hashed tagged blocks compares its files with the commit that
   writeFileSync(join(root, ".zarg", "evidence", "S-0001.json"), JSON.stringify(e))
   git("add", "-A")
   git("commit", "-qm", "code and its proof")
-  expect(codeChanged(root, ["a.ts"], e)).toBe(false)
+  expect(codeChanged(root, ["a.ts"], undefined, e)).toBe(false)
   writeFileSync(join(root, "a.ts"), "y\n")
-  expect(codeChanged(root, ["a.ts"], e)).toBe(true)
+  expect(codeChanged(root, ["a.ts"], undefined, e)).toBe(true)
+})
+
+// @scenario S-0117
+test("blocks: a scenario's own tagged blocks hash; code beside them changes nothing, a change inside stales, a formatter's pass does not", () => {
+  const root = mkdtempSync(join(tmpdir(), "zt-code-blocks-"))
+  Bun.spawnSync(["git", "init", "-q"], { cwd: root })
+  const original = [
+    "// @scenario S-0001",
+    "export const one = (x: number) => {",
+    "  return x + 1 // braces { inside a comment",
+    "}",
+    "",
+    "// @scenario S-0002",
+    "export const two = { a: \"}\" }",
+    "",
+    "export const three = 3",
+    "",
+  ].join("\n")
+  writeFileSync(join(root, "a.ts"), original)
+  const s1 = [{ file: "a.ts", line: 1 }]
+  const s2 = [{ file: "a.ts", line: 6 }]
+  const code = codeOf(root, ["a.ts"], [...s1, ...s2])
+  expect(code["a.ts"]).toMatch(/^s:[0-9a-f]{40}$/)
+  // Each scenario's evidence records ITS OWN blocks: the two hashes differ.
+  expect(codeOf(root, ["a.ts"], s1)["a.ts"]).not.toBe(codeOf(root, ["a.ts"], s2)["a.ts"])
+  const e1 = ev({ commit: "gone123", code: codeOf(root, ["a.ts"], s1) })
+  const e2 = ev({ commit: "gone123", code: codeOf(root, ["a.ts"], s2) })
+  expect(codeChanged(root, ["a.ts"], s1, e1)).toBe(false)
+  expect(codeChanged(root, ["a.ts"], s2, e2)).toBe(false)
+  // Beside both blocks: neither scenario stales.
+  writeFileSync(join(root, "a.ts"), original.replace("export const three = 3", "export const three = 4"))
+  expect(codeChanged(root, ["a.ts"], s1, e1)).toBe(false)
+  expect(codeChanged(root, ["a.ts"], s2, e2)).toBe(false)
+  // Inside S-0001's block only: S-0001 stales, S-0002 does not.
+  writeFileSync(join(root, "a.ts"), original.replace("return x + 1", "return x + 2"))
+  expect(codeChanged(root, ["a.ts"], s1, e1)).toBe(true)
+  expect(codeChanged(root, ["a.ts"], s2, e2)).toBe(false)
+  // A formatter's pass: indentation and a dropped comment change nothing.
+  writeFileSync(join(root, "a.ts"), original.replace("  return x + 1 // braces { inside a comment", "    return x + 1"))
+  expect(codeChanged(root, ["a.ts"], s1, e1)).toBe(false)
+})
+
+// @scenario S-0117
+test("blocks: braces in strings and template literals do not cut a block; a braceless one-liner ends at its blank line", () => {
+  const root = mkdtempSync(join(tmpdir(), "zt-code-braces-"))
+  Bun.spawnSync(["git", "init", "-q"], { cwd: root })
+  const original = [
+    "// @scenario S-0001",
+    "export const s = `a ${ `{ }` } b` + \"}\" + '}' + /* { */ 1",
+    "",
+    "export const after = 2",
+  ].join("\n")
+  writeFileSync(join(root, "a.ts"), original)
+  const tags = [{ file: "a.ts", line: 1 }]
+  const e = ev({ commit: "gone123", code: codeOf(root, ["a.ts"], tags) })
+  expect(codeChanged(root, ["a.ts"], tags, e)).toBe(false)
+  // A brace in a string would have ended an indent-or-brace-count block early: the change below still does not stale.
+  writeFileSync(join(root, "a.ts"), original.replace("export const after = 2", "export const after = 3"))
+  expect(codeChanged(root, ["a.ts"], tags, e)).toBe(false)
+  // The tagged statement's own tokens changing does.
+  writeFileSync(join(root, "a.ts"), original.replace("/* { */ 1", "/* { */ 2"))
+  expect(codeChanged(root, ["a.ts"], tags, e)).toBe(true)
+})
+
+// @scenario S-0117
+test("blocks: evidence without tags still compares whole files; old b: and blob evidence keep their paths", () => {
+  const root = mkdtempSync(join(tmpdir(), "zt-code-legacy-"))
+  Bun.spawnSync(["git", "init", "-q"], { cwd: root })
+  writeFileSync(join(root, "a.ts"), "// @scenario S-0001\nexport const one = 1\n")
+  const whole = codeOf(root, ["a.ts"])
+  expect(whole["a.ts"]).toMatch(/^[0-9a-f]{40}$/)
+  const e = ev({ commit: "gone123", code: whole })
+  // No tags given: the whole file still compares (the s: path needs this scenario's tags).
+  expect(codeChanged(root, ["a.ts"], undefined, e)).toBe(false)
+  writeFileSync(join(root, "a.ts"), "// @scenario S-0001\nexport const one = 2\n")
+  expect(codeChanged(root, ["a.ts"], undefined, e)).toBe(true)
+  // s: evidence with tags given: the block compare runs.
+  const e2 = ev({ commit: "gone123", code: { "a.ts": "s:0000000000000000000000000000000000000000" } })
+  expect(codeChanged(root, ["a.ts"], [{ file: "a.ts", line: 1 }], e2)).toBe(true)
 })
 
 test("an evidence file named for another scenario is bad evidence", () => {

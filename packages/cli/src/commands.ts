@@ -49,9 +49,12 @@ const toolCall = Command.make("call",
   },
   ({ name, params, expect }) =>
     Effect.gen(function* () {
-      const raw = yield* Effect.try({
-        try: () => JSON.parse(params) as unknown,
-        catch: () => new Error(`params must be JSON, got: ${params}`),
+      const raw = yield* Effect.try(() => {
+        try {
+          return JSON.parse(params) as unknown
+        } catch {
+          throw new Error(`params must be JSON, got: ${params}`)
+        }
       })
       const expected = yield* parseExpect(expect)
       const result = yield* PluginHost.use((h) => h.call(name, raw, expected))
@@ -141,7 +144,10 @@ const fullReport = (loaded: { readonly snapshot: Snapshot.Snapshot; readonly pro
       invalid: loaded.problems.map((p) => ({ id: basename(p.file, ".json"), detail: p.message })),
       findings,
       agenda,
-      changedSince: (scenario, evidence) => codeChanged(root, found.filter((t) => t.id === scenario).map((t) => t.file), evidence),
+      changedSince: (scenario, evidence) => {
+        const own = found.filter((t) => t.id === scenario)
+        return codeChanged(root, own.map((t) => t.file), own.map((t) => ({ file: t.file, line: t.line })), evidence)
+      },
       hasCommit: (sha) => gitOut("cat-file", "-e", `${sha}^{commit}`).exitCode === 0,
       strict,
     })

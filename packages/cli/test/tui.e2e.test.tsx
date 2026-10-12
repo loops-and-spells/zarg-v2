@@ -55,8 +55,26 @@ describe("tui end to end", () => {
         await Bun.sleep(300)
         await t.renderOnce()
       }
-      // No agent is open: zarg's sheet shows the question with its options.
-      await frameUntil(t, (f) => f.includes("› Checkout (recommended) — most used") && !f.includes("wants to load"))
+      // No agent is open: zarg's sheet shows the paused banner until /resume starts the session, then the question.
+      await frameUntil(t, (f) => f.includes("zarg is paused") && !f.includes("wants to load"))
+      t.mockInput.pressEscape()
+      await t.renderOnce()
+      // alt+m focuses the bar; the command may need a second press (a sheet that did not close) and an Enter retry
+      // (an Enter that lands while its completions draw only completes).
+      for (let i = 0; i < 3; i++) {
+        t.mockInput.pressKey("m", { meta: true })
+        await t.renderOnce()
+        t.mockInput.typeText("/resume")
+        await t.renderOnce()
+        if (t.captureCharFrame().includes("/resume")) break
+      }
+      for (let k = 0; k < 3; k++) {
+        t.mockInput.pressEnter()
+        await Bun.sleep(300)
+        await t.renderOnce()
+        if (!t.captureCharFrame().includes("zarg is paused")) break
+      }
+      await frameUntil(t, (f) => f.includes("› Checkout (recommended) — most used"))
       t.mockInput.pressEnter()
       const frame = await frameUntil(t, (f) => f.includes("What next?"))
       expect(frame).toContain("you  Checkout")

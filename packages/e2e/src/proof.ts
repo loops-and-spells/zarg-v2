@@ -176,6 +176,9 @@ export const journey = (id: string, opts: { readonly tier: Tier; readonly seed?:
             const asked = now.live - before.live
             if (replayed + asked > 0) staged?.attach(text("model turns", `${replayed} replayed, ${asked} asked the model`))
           }
+          // The scenario's own tags, for its code's block hashes (`s:`): code beside them changes nothing, so a proof
+          // only goes stale when the tagged code itself does.
+          const own = (await (tagged ??= Effect.runPromise(tags(root)))).filter((t) => t.id === scenario)
           const evidence: Evidence = {
             scenario,
             version: scenarioVersion(graph, scenario)!,
@@ -189,7 +192,13 @@ export const journey = (id: string, opts: { readonly tier: Tier; readonly seed?:
             media: staged?.media() ?? [],
             // @scenario S-0116
             failure: passed ? null : { expected: error instanceof Error ? error.message : String(error), saw: term?.screen() ?? lastNote },
-            code: codeOf(root, (await (tagged ??= Effect.runPromise(tags(root)))).filter((t) => t.id === scenario).map((t) => t.file)),
+            // The scenario's own tagged blocks (`s:`): code beside them changes nothing, so a proof only goes stale
+            // when the tagged code itself does.
+            code: codeOf(
+              root,
+              own.map((t) => t.file),
+              own.map((t) => ({ file: t.file, line: t.line })),
+            ),
           }
           commitEvidence(evidenceDir, staged, evidence)
           if (!passed) throw error
