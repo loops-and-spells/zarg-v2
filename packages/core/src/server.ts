@@ -150,7 +150,10 @@ const routes = HttpRouter.addAll(
           const resume = (input as { resume?: Array<{ interruptId: string; payload?: unknown }> }).resume
           // @scenario S-0125
           // Guarded before the ids are marked seen: a refused post leaves its message unseen, so the retry after /resume delivers it.
-          if (sessionGate._tag === "Some" && message !== undefined && (yield* sessionGate.value.isPaused)) return error(409, "zarg is paused — POST /resume first")
+          // While paused only an operator's word starts a turn: a message is refused, and so is the bare attach ping a client
+          // posts to open its stream (no message, no answer). An answer to a pending question (resume) proceeds and warms on demand.
+          if (sessionGate._tag === "Some" && (yield* sessionGate.value.isPaused) && (message !== undefined || resume === undefined))
+            return error(409, message !== undefined ? "zarg is paused — POST /resume first" : "zarg is paused — the stream opens, but zarg takes no turn until /resume")
           for (const m of input.messages) seenMessages.add(m.id)
           const thread = yield* threads.get(input.threadId, focus)
           return sse(thread.run({ runId: input.runId, ...(message !== undefined ? { message } : {}), ...(resume ? { resume } : {}) }), heartbeat)

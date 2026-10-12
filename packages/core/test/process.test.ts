@@ -79,6 +79,8 @@ describe("zarg-core process", () => {
     await proc.stdout.getReader().read()
     const info = readInfo(root)!
     expect(info.driver).toBe("stub:scripted")
+    // Every core starts paused: /resume starts the session, then the run reaches the scripted turn.
+    await Effect.runPromise(makeClient(info).resume())
     const events = await Effect.runPromise(Stream.runCollect(makeClient(info).run({ threadId: "main" })).pipe(Effect.map((c) => [...c])))
     expect(events.at(-1)).toMatchObject({ type: "RUN_FINISHED", outcome: { type: "interrupt", interrupts: [{ message: "Stubbed?" }] } })
     proc.stdin.end()
@@ -89,6 +91,7 @@ describe("zarg-core process", () => {
     const proc = Bun.spawn([process.execPath, main, "--root", root, "--mode", "child"], { stdin: "pipe", stdout: "pipe", stderr: "pipe", env: { ...process.env, ZARG_TRUSTED_AGENTS: "none" } })
     await proc.stdout.getReader().read()
     const info = readInfo(root)!
+    await Effect.runPromise(makeClient(info).resume())
     const events = await Effect.runPromise(Stream.runCollect(makeClient(info).run({ threadId: "main" })).pipe(Effect.map((c) => [...c])))
     const text = events.filter((e) => e.type === "TEXT_MESSAGE_CONTENT").map((e) => String((e as { delta?: unknown }).delta)).join("")
     expect(text).toStartWith("zarg is not loaded:")

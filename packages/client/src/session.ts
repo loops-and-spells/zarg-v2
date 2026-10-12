@@ -114,7 +114,13 @@ export const makeSession = (opts: { readonly client: Client; readonly threadId: 
   const post = (r: Omit<RunRequest, "threadId" | "focus">) =>
     fork(
       Stream.runDrain(opts.client.run({ threadId: opts.threadId, ...(opts.focus ? { focus: opts.focus } : {}), ...r })).pipe(
-        Effect.catch((e) => Effect.sync(() => set({ ...state, notice: e.message }))),
+        // While paused the attach ping's refusal is the banner's job: never a notice of its own.
+        Effect.catch((e) =>
+          Effect.sync(() => {
+            if (state.thread.paused === true && e.message.startsWith("zarg is paused")) return
+            set({ ...state, notice: e.message })
+          }),
+        ),
       ),
     )
 
