@@ -21,3 +21,7 @@ packages/plugin/test/fixtures/.gen/
 # the built catalog (mise run catalog)
 site/
 packages/e2e/fixtures/*/dist/
+
+# agent worktrees (pi, Claude Code)
+.pi-worktrees/
+.claude/worktrees/
