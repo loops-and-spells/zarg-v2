@@ -302,9 +302,11 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
     // The host's plugin problems in the operator's inbox, whenever an agenda changes (and once plugins load, below).
     const syncPlugins = Effect.ignore(Effect.flatMap(host.agenda(), (items) => syncPluginTopics(inbox, items)))
     // zarg wakes for agenda items it has not seen: a dropped plan or an item settled is no work for it.
+    // Without a driver model there is nothing to wake for (setup owns that path): the wake would only error.
+    const driverRef = () => config.roles.driver ?? config.roles.default
     const fresh = newWork()
     // The agenda wake queues while paused; /resume flushes it in enqueue order.
-    wakeMain = Effect.ignore(Effect.flatMap(agenda(undefined), (items) => (fresh(items.map((i) => i.id)) ? session.hold(main.wake) : Effect.void)))
+    wakeMain = Effect.ignore(Effect.flatMap(agenda(undefined), (items) => (driverRef() !== undefined && fresh(items.map((i) => i.id)) ? session.hold(main.wake) : Effect.void)))
     control.setAgendaChanged((plugin) => {
       if (plugin === "host") return void Effect.runFork(syncPlugins) // inbox topics only: no model
       Effect.runFork(session.hold(wakeMain))

@@ -72,8 +72,9 @@ export const openNav = async (t: Term, label: string) => {
   const on = () => t.screen().split("\n").some((l) => l.slice(0, 23).includes("▍") && l.slice(0, 23).includes(label))
   t.press("alt+a")
   await Bun.sleep(300)
-  for (let k = 0; k < 10 && !on(); k++) {
-    t.press("up")
+  // The rail may clamp or wrap at its edges: walk the whole band one way, then the other.
+  for (let k = 0; k < 14 && !on(); k++) {
+    t.press(k < 7 ? "down" : "up")
     await Bun.sleep(200)
   }
   expect(on()).toBe(true)

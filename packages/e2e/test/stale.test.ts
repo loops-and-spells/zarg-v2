@@ -17,7 +17,7 @@ const repo = () => {
   git("commit", "-qm", "code and its proof")
   return { root, git, ev }
 }
-const stale = (ev: object) => [{ scenario: "S-0001", gherkin: "Scenario: S-0001", files: ["a.ts"], evidence: ev as never }]
+const stale = (ev: object) => [{ scenario: "S-0001", gherkin: "Scenario: S-0001", files: ["a.ts"], tags: [{ file: "a.ts", line: 1 }], evidence: ev as never }]
 
 // @scenario S-0114
 test("a stale proof the change cannot affect is carried forward with the judge's reason; one it can affect re-runs its journey", async () => {
@@ -29,7 +29,7 @@ test("a stale proof the change cannot affect is carried forward with the judge's
   expect(carried.rerun).toEqual([])
   expect(carried.carried).toEqual(["S-0001"])
   const e = JSON.parse(readFileSync(join(root, ".zarg", "evidence", "S-0001.json"), "utf8"))
-  expect(e.code["a.ts"]).toMatch(/^[0-9a-f]{40}$/)
+  expect(e.code["a.ts"]).toMatch(/^s:[0-9a-f]{40}$/)
   expect(e.carried).toMatchObject({ why: "adds b beside a" })
 
   const again = repo()
