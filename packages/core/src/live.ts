@@ -233,8 +233,13 @@ export const liveCore = (root: string, opts: { readonly stub?: boolean } = {}) =
       log,
       sensitive,
       agenda,
-      // zarg's turns wait for the driver's model to be warm (warmup is set below; read when called).
-      modelReady: Effect.suspend(() => (warmup === undefined ? Effect.succeed(true) : warmup.ready)),
+      // zarg's turns wait for the driver's model to be warm — and one that starts (an answer to a durable question
+      // on a core that has not resumed yet) warms it here, on demand: the gate holds automatic triggers, not a turn
+      // the operator asked for (warmup is set below; read when called). // @scenario S-0098
+      modelReady: Effect.suspend(() => {
+        if (opts.stub || warmup === undefined) return Effect.succeed(true)
+        return warmup.ensure
+      }),
       // Turning reconcile on, as /reconcile does (turnOn is defined below; read when called).
       reconcile: { on: () => reconcile !== undefined, turnOn: Effect.suspend(() => turnOn) },
       outsideReads: outsideReads({ grants: agentGrants, userDir: USER_DIR, ask: ((q: Question) => grantAsk(inbox)("agents", q)) as never, yolo: () => yoloControl.on("zarg:agents") }),
