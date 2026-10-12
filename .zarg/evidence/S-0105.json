@@ -38,9 +38,14 @@
   ],
   "failure": null,
   "code": {
-    "packages/agent-rehearse/src/index.ts": "b:323db81b4740753c2d6d07ceb4d2e7c1f1919efa",
-    "packages/agent-rehearse/src/run.ts": "b:5f2db09abbf55f162b471e9ec92513806b2d50ca",
-    "packages/agent-rehearse/test/plugin.test.ts": "b:60a9b13f79dd055261153ca3ec1e70cec10c69de",
-    "packages/agent-rehearse/test/run.test.ts": "b:9890047439367ec5636483e3cd4f632d28e5da52"
+    "packages/agent-rehearse/src/index.ts": "s:c26731ce9f42b04c3ccb11ea228647c7074d835b",
+    "packages/agent-rehearse/src/run.ts": "s:a632948b8744e13a65899bda1e9136ed142d6427",
+    "packages/agent-rehearse/test/plugin.test.ts": "s:f552afb9d31ea59c43e0e552dfc6dd63f39617d3",
+    "packages/agent-rehearse/test/run.test.ts": "s:982aee90fc898df35b589580da234b5798e8fdb5"
+  },
+  "carried": {
+    "from": "3c3777de838a62a6793f2722eaec9240e8f43be6",
+    "why": "Reviewed full diff since the original proof: only agent-rehearse/test/run.test.ts changed, to wait for final view/agenda/release side effects, fail explicit wait timeouts, and reproduce the race with a delayed test dependency. Production rehearse code and journey steps are unchanged; these unit-test helpers are never loaded by the end-to-end journey. Unit suite rerun: 61 passed. Original live proof retained, not rerun.",
+    "at": "2026-10-12T07:27:56.618Z"
   }
 }

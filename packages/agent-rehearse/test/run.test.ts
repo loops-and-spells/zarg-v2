@@ -7,7 +7,7 @@ import { FEEDBACK_COLUMNS, RunView, TesterView } from "../src/views"
 
 const noul = (p: number): Answer => ({ type: "noul", answer: p >= 0.5, probability: p, confidence: 0 })
 
-type Opts = { fileDown?: boolean; noStories?: boolean; statusDown?: boolean; fileSome?: boolean; inFlight?: number; slowWrite?: number; down?: boolean; slowDecide?: number; gone?: ReadonlyArray<string>; state?: string; on?: boolean; unreachable?: number; personas?: ReadonlyArray<{ name: string; text: string; scenarios: ReadonlyArray<string> }>; files?: Map<string, string>; scenarioText?: (scenario: string) => string; built?: Record<string, "planned" | "untagged">; prompts?: Array<string>; codeDown?: boolean }
+type Opts = { fileDown?: boolean; noStories?: boolean; statusDown?: boolean; fileSome?: boolean; inFlight?: number; slowWrite?: number; slowStatus?: number; down?: boolean; slowDecide?: number; gone?: ReadonlyArray<string>; state?: string; on?: boolean; unreachable?: number; personas?: ReadonlyArray<{ name: string; text: string; scenarios: ReadonlyArray<string> }>; files?: Map<string, string>; scenarioText?: (scenario: string) => string; built?: Record<string, "planned" | "untagged">; prompts?: Array<string>; codeDown?: boolean }
 const setup = (o: Opts = {}) =>
   Effect.gen(function* () {
     const files = o.files ?? new Map<string, string>()
@@ -72,7 +72,7 @@ const setup = (o: Opts = {}) =>
       walking: (run, journeys) => Effect.sync(() => void walking.push([run, journeys])),
       journeysOf: (scenarios) => Effect.succeed(scenarios.length > 0 ? ["Checkout"] : []),
       file: (entries, opts) => (o.fileDown === true ? Effect.fail({ message: "backlog: the call timed out" }) : Effect.sync(() => (filedCalls.push(entries), filedWith.push(opts ?? {}), { ids: entries.map((_, i) => (o.fileSome === true ? "" : `F-${i}`)) }))),
-      status: (ids) => (o.statusDown === true ? Effect.fail("down") : Effect.succeed(ids.map((id) => ({ id, state: o.state ?? "open", on: o.on ?? true })))),
+      status: (ids) => Effect.andThen(Effect.sleep(o.slowStatus ?? 0), o.statusDown === true ? Effect.fail("down") : Effect.succeed(ids.map((id) => ({ id, state: o.state ?? "open", on: o.on ?? true })))),
       views: {
         set: (agent, v, path, data) => Effect.sync(() => void pushes.push({ agent, path, data, view: v.name })),
         append: (agent, _v, path, lines) => Effect.sync(() => void pushes.push({ agent, path, lines })),
@@ -86,19 +86,28 @@ const setup = (o: Opts = {}) =>
 const until = (check: () => boolean) =>
   Effect.gen(function* () {
     for (let i = 0; i < 300 && !check(); i++) yield* Effect.sleep(10)
+    if (!check()) yield* Effect.fail(new Error("timed out waiting for rehearse test condition"))
   })
 const finish = (o: Opts = {}) =>
   Effect.runPromise(
     Effect.gen(function* () {
       const t = yield* setup(o)
       const s = (yield* t.r.start({})) as { run: string }
-      yield* until(() => t.r.record(s.run)?.status === "done")
+      // The done record precedes the final views, notification and release.
+      yield* until(() => t.agendaChanges.n === 1 && t.walking.at(-1)?.[1].length === 0)
       return { ...t, run: s.run }
     }),
   )
 type Pushes = ReadonlyArray<{ agent: string; path: string; data?: unknown; lines?: unknown }>
 /** The rows an agent's table shows now: its last push. */
 const rowsNow = (pushes: Pushes, agent: string, path: string) => ((pushes.filter((p) => p.agent === agent && p.path === path).at(-1)?.data as { rows?: ReadonlyArray<{ id: string; cells: Record<string, string> }> } | undefined)?.rows ?? [])
+
+test("finish waits for final feedback rendering, agenda notification and journey release", async () => {
+  const t = await finish({ slowStatus: 50, on: false })
+  expect(rowsNow(t.pushes, "tester-1", "review.feedback").map((r) => r.cells.now)).toEqual(["off"])
+  expect(t.agendaChanges.n).toBe(1)
+  expect(t.walking.at(-1)).toEqual([t.run, []])
+})
 
 describe("the run's line", () => {
   test("counts stories as stories (never storys)", async () => {
@@ -162,7 +171,8 @@ describe("rehearse runs in the plugin", () => {
       Effect.gen(function* () {
         const t = yield* setup()
         const s = (yield* t.r.start({ draft, file: false })) as { run: string }
-        yield* until(() => t.r.record(s.run)?.status === "done")
+        // Draft runs do not acquire a journey lock; the agenda notification is last.
+        yield* until(() => t.agendaChanges.n === 1)
         return { ...t, run: s.run }
       }),
     )
@@ -273,7 +283,7 @@ describe("rehearse runs in the plugin", () => {
       Effect.gen(function* () {
         const t = yield* setup({ files })
         yield* t.r.resume
-        yield* until(() => t.r.record(run)?.status === "done")
+        yield* until(() => t.agendaChanges.n === 1 && t.walking.at(-1)?.[1].length === 0)
         return t
       }),
     )
@@ -366,7 +376,7 @@ describe("rehearse runs in the plugin", () => {
         const before = t.pushes.length
         yield* t.r.refresh
         const out = t.pushes.slice(before).some((p) => p.path.startsWith("review.") && ((p.data as { rows?: ReadonlyArray<{ id: string }> }).rows ?? []).some((r) => r.id === id))
-        yield* until(() => t.r.record(s.run)?.status === "done")
+        yield* until(() => t.agendaChanges.n === 2 && t.walking.at(-1)?.[0] === s.run && t.walking.at(-1)?.[1].length === 0)
         return out
       }),
     )
