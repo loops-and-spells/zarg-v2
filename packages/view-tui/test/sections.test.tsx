@@ -47,6 +47,27 @@ const frame = async (v: ViewState, ui = initialViewUi, size = { width: 100, heig
 }
 
 describe("the terminal draws an agent's view", () => {
+  // @scenario S-0132
+  test("model roles show the Save key; the scoped model list is hidden until opened", async () => {
+    const v: ViewState = {
+      agent: "core:setup",
+      layout: { name: "setup", sections: [
+        { id: "models", title: "Choose a model", kind: "table", role: "primary", search: true, columns: [{ id: "model", label: "model" }] },
+        { id: "roles", title: "Model roles", kind: "table", role: "primary", columns: [{ id: "role", label: "role" }, { id: "model", label: "model" }], actions: [{ id: "role", label: "Choose role", on: "row", default: true }, { id: "save", label: "Save these roles", key: "s", on: "none" }] },
+      ] },
+      data: { models: { hidden: true, rows: [{ id: "p:m", cells: { model: "p:scoped-model" } }] }, roles: { rows: [{ id: "default", cells: { role: "1 · default", model: "p:one" } }, { id: "decisions", cells: { role: "2 · decisions", model: "p:judge" } }], actions: ["role", "save"] } },
+    }
+    const closed = await frame(v, initialViewUi, { width: 120, height: 30 })
+    expect(closed).toContain("1 · default")
+    expect(closed).toContain("2 · decisions")
+    expect(closed).toContain("s save these roles")
+    expect(closed).not.toContain("Choose a model")
+    expect(closed).not.toContain("p:scoped-model")
+    destroy?.()
+    const opened = await frame({ ...v, data: { ...v.data, models: { hidden: false, rows: [{ id: "p:m", cells: { model: "p:scoped-model" } }] } } }, initialViewUi, { width: 120, height: 30 })
+    expect(opened).toContain("Choose a model")
+    expect(opened).toContain("p:scoped-model")
+  })
   // @scenario S-0076
   test("text sections size themselves to rendered Markdown diagrams", async () => {
     const v: ViewState = {

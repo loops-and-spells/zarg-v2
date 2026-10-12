@@ -9,12 +9,13 @@
                        │                                                                                                
  AGENTS              2 │                                                                                                
   ● zarg           0/0 │                                                                                                
-  ⠙ setup          0/1 │                                                                                                
+  ⠼ setup          0/1 │                                                                                                
                        │                                                                                                
                        │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   
                        │     setup  setup   esc closes                                                                  
-                       │     0 providers ready · default: openrouter:e2e/one                                            
-                       │     Log in to a provider (⏎ on it), then pick the default model every agent uses.              
+                       │     0 providers ready · default: openrouter:e2e/one · decisions: openrouter:e2e/decision       
+                       │     Review both choices, then s to save · warming waits for /resume                            
+                       │     Log in to a provider first (⏎ on it).                                                      
                        │                                                                                                
                        │     Providers                                                             ⏎ on a row log i     
                        │      ▐ Log in ▌                                                                                
@@ -23,7 +24,7 @@
                        │      openrouter   ✗ is it running?                                                             
                        │                                                                                                
                        │                                                                                                
-                       │     Log in                                           ⏎ on a row set · space marks · d clea     
+                       │     Log in                                      ⏎ on a row set · d clear · c check and sav     
                        │      ▐ Set ▌  ▐ Clear  d ▌  ▐ Check and save  c ▌                                              
                        │      setting                                                                                   
                        │     ▍OPENROUTER_API_KEY  OpenRouter API key (https://openrouter.ai/keys) (required) · set      
@@ -31,10 +32,9 @@
                        │                                                                                                
                        │     ┃ OPENROUTER_API_KEY   OpenRouter API key (https://openrouter.ai/keys) (required) · s      
                        │                                                                                                
-                       │     Default model                                ⏎ on a row use as default · type to searc     
-                       │      ▐ Use as default ▌                                                                        
-                       │      ⌕ search                                                                                  
-                       │      nothing yet                                                                               
+                       │                                                                                                
+                       │                                                                                                
+                       │                                                                                                
                        │ · OPENROUTER_API_KEY cleared                                                                   
                        │ › message zarg… (alt+m or /)                                                                   
                        │ core child · 1 open · idle · threa…   [ ] section   esc close   PgUp PgDn scroll   esc collapse

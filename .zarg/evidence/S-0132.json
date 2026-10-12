@@ -1,0 +1,50 @@
+{
+  "scenario": "S-0132",
+  "version": "45f512c86bc9",
+  "commit": "c8f38419",
+  "run": "e2e-2026-10-12T06-42-52.279Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T06:43:04.718Z",
+  "ms": 55,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0132/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/text",
+      "caption": "the explicitly saved roles pair",
+      "path": "media/S-0132/2-text.txt",
+      "meta": {
+        "fold": false
+      }
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0132/3-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0132/4-step.cast",
+      "meta": {
+        "startAt": 12.1
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/core/src/setup.ts": "s:45942de2bb5cb087940a717958514cd06def9f40",
+    "packages/core/test/setup.test.ts": "s:52f294fdd83ea2190adb9c7ecfc398945dc1f6d2",
+    "packages/model/src/config.ts": "s:a0ada91e2b71223173410efaeef387bccdee5e00",
+    "packages/model/test/config.test.ts": "s:cf7e495a5193628b90a96b41da13b8d02c02645f",
+    "packages/view-tui/src/layers.ts": "s:09fd5a5eafd1cd4648e3213960e08616e11d03c4",
+    "packages/view-tui/test/sections.test.tsx": "s:847984526a58299ee4828522db8820101cbbffa1",
+    "packages/view-tui/test/setup-keys.test.ts": "s:cc28ca26ae38997dffcd97fa3936e55536d7bec1",
+    "packages/view/test/hidden.test.ts": "s:b2e7b66c17c18da247fc9c03ae4dcb0ead88fcb4"
+  }
+}

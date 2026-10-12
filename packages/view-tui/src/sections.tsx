@@ -525,7 +525,7 @@ export const AgentView = (props: { readonly view: ViewState; readonly ui: ViewUi
   const C = useColors()
   const dims = useTerminalDimensions()
   const width = Math.max(10, (props.width ?? dims.width) - 2)
-  const all = ordered(props.view.layout)
+  const all = ordered(props.view.layout, props.view.data)
   const [heights, setHeights] = useState<Record<string, number>>({})
   // A table's buttons row: its height (it wraps when wide), so a column menu drops below the header under it.
   const [buttonRows, setButtonRows] = useState<Record<string, number>>({})
@@ -589,13 +589,14 @@ export const AgentView = (props: { readonly view: ViewState; readonly ui: ViewUi
         const buttons = props.onAct === undefined ? undefined : buttonsOf(props.view, props.ui, leaf)
         // A table's hint on its title line: what it offers now — the default action (Enter on a row), search, the keys.
         // @scenario S-0128
-        const acts = leaf.leaf.kind === "table" ? enabledActions(props.view, leaf.path).filter((a) => a.on !== "none" && a.highlight !== true) : []
+        const acts = leaf.leaf.kind === "table" ? enabledActions(props.view, leaf.path).filter((a) => a.highlight !== true) : []
         const def = acts.find((a) => a.default === true)
         const hint = leaf.leaf.kind === "table"
           ? [
               ...(def !== undefined ? [`⏎ on a row ${def.label.toLowerCase()}`] : []),
               ...(leaf.leaf.search === true ? ["type to search"] : []),
-              ...(acts.some((a) => a.key !== undefined) ? ["space marks", ...acts.filter((a) => a.key !== undefined).map((a) => `${a.key} ${a.label.toLowerCase()}`)] : []),
+              ...(leaf.leaf.selectable === true ? ["space marks"] : []),
+              ...acts.flatMap((a) => { const key = keyFor(a, "terminal"); return key === undefined ? [] : [`${key} ${a.label.toLowerCase()}`] }),
             ].join(" · ")
           : ""
         // Its cursor row's card under the rows, a blank row above and below.

@@ -1,0 +1,38 @@
+{
+  "scenario": "S-0133",
+  "version": "cbdf8959c7e4",
+  "commit": "c8f38419",
+  "run": "e2e-2026-10-12T06-42-52.279Z",
+  "journey": "J-0002",
+  "passed": true,
+  "flaky": false,
+  "at": "2026-10-12T06:43:04.660Z",
+  "ms": 408,
+  "media": [
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen before",
+      "path": "media/S-0133/1-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/frame",
+      "caption": "the screen after",
+      "path": "media/S-0133/2-frame.json"
+    },
+    {
+      "kind": "evidence-terminal/cast",
+      "caption": "the step as it played",
+      "path": "media/S-0133/3-step.cast",
+      "meta": {
+        "startAt": 11.7
+      }
+    }
+  ],
+  "failure": null,
+  "code": {
+    "packages/core/src/setup.ts": "s:5374b7b5e11e60d9b80bb3c4d3e526c3a3633fde",
+    "packages/core/test/setup.test.ts": "s:581e5b2f1586ed813ddd5e00382cd74d7aa42e2d",
+    "packages/model/src/config.ts": "s:a0ada91e2b71223173410efaeef387bccdee5e00",
+    "packages/model/test/config.test.ts": "s:cf7e495a5193628b90a96b41da13b8d02c02645f"
+  }
+}

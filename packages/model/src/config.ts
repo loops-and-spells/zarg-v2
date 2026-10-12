@@ -171,17 +171,17 @@ export const roleModel = (config: ZargConfig, role: string) => {
 export const reload = (config: ZargConfig, opts: { readonly userDir: string; readonly projectDir: string }) =>
   Effect.flatMap(load(opts), (next) => Effect.sync(() => setters.get(config)?.(next)))
 
-// @scenario S-0035
+// @scenario S-0035 S-0132 S-0133
 /**
- * Edit the user config: `roles.default`, and a provider section only when it is missing. Other lines stay as they are; an edit
+ * Edit the user config: explicit `roles.default` and `roles.decision`, and a provider section only when it is missing. Other lines stay as they are; an edit
  * that would not parse is refused (the file untouched); the write is atomic. Answers what was there before (for `restoreUserConfig`).
  */
 export const setUserConfig = (
   file: string,
   edit: {
     readonly default?: string
-    /** roles.decision, only where none is set (the operator's own choice stays). */
-    readonly decisionIfUnset?: string
+    /** The operator's explicit decision model, replacing any previous choice. */
+    readonly decision?: string
     readonly provider?: { readonly name: string; readonly settings: Readonly<Record<string, string>> }
   },
 ) =>
@@ -215,7 +215,7 @@ export const setUserConfig = (
       }
     }
     if (edit.default !== undefined) role("default", edit.default, true)
-    if (edit.decisionIfUnset !== undefined) role("decision", edit.decisionIfUnset, false)
+    if (edit.decision !== undefined) role("decision", edit.decision, true)
     if (edit.provider !== undefined && header(`providers.${edit.provider.name}`) < 0) {
       while (lines.length > 0 && lines.at(-1)!.trim() === "") lines.pop()
       lines = [...lines, ...(lines.length > 0 ? [""] : []), `[providers.${edit.provider.name}]`, ...Object.entries(edit.provider.settings).map(([k, v]) => `${k} = ${JSON.stringify(v)}`)]

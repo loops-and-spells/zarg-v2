@@ -129,14 +129,14 @@ describe("the user config writer", () => {
       '# my zarg\n[providers.zarg-router]\nbase_url = "${ZARG_ROUTER_URL}"  # local\n\n[roles]\ndefault = "openrouter:x"\nplan = "zarg-router:p"\n\n[providers.openrouter]\nbase_url = "${OPENROUTER_URL}"\napi_key = "${OPENROUTER_API_KEY}"\n',
     )
   })
-  test("a decision model is set only where none is: the operator's own choice stays", async () => {
+  // @scenario S-0132 S-0133
+  test("explicit roles are written together; replacing decisions preserves unrelated settings", async () => {
     const d = dirs()
     const file = join(d.userDir, "config.toml")
-    await run(Config.setUserConfig(file, { default: "zarg-router:big", decisionIfUnset: "zarg-router:judge" }))
-    expect(readFileSync(file, "utf8")).toBe('[roles]\ndecision = "zarg-router:judge"\ndefault = "zarg-router:big"\n')
-    await run(Config.setUserConfig(file, { decisionIfUnset: "zarg-router:other" }))
-    expect(readFileSync(file, "utf8")).toContain('decision = "zarg-router:judge"')
-    expect(readFileSync(file, "utf8")).not.toContain("other")
+    await run(Config.setUserConfig(file, { default: "zarg-router:big", decision: "zarg-router:judge" }))
+    expect(Bun.TOML.parse(readFileSync(file, "utf8"))).toEqual({ roles: { default: "zarg-router:big", decision: "zarg-router:judge" } })
+    await run(Config.setUserConfig(file, { decision: "zarg-router:other" }))
+    expect(Bun.TOML.parse(readFileSync(file, "utf8"))).toEqual({ roles: { default: "zarg-router:big", decision: "zarg-router:other" } })
   })
   test("a missing file gets a [roles] section", async () => {
     const d = dirs()

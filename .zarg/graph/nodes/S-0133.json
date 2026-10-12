@@ -19,7 +19,6 @@
   ],
   "id": "S-0133",
   "props": {
-    "planned": true,
     "title": "Operator chooses the decision model",
     "when": "the operator chooses the decision model"
   },
