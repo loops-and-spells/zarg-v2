@@ -1,0 +1,60 @@
+{
+  "title": "Operator turns on reconcile from the CLI",
+  "journey": "Reconcile",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "add-persona",
+      "params": {
+        "name": "Operator",
+        "kind": "human",
+        "text": "The operator owns the intent and talks to zarg through the CLI"
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator turns reconcile on",
+        "when": "the operator types /reconcile",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "in": [],
+        "arrives": {
+          "text": "the operator works in the zarg session"
+        },
+        "then": [
+          {
+            "text": "reconcile runs from now on"
+          },
+          {
+            "text": "the Planner Agent writes a plan for each changed scenario"
+          },
+          {
+            "text": "a pass cannot run here is shown instead"
+          }
+        ],
+        "given": [
+          {
+            "text": "a checkout a pass cannot land on"
+          }
+        ]
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "The operator can turn reconciliation on from the CLI, and zarg says where a pass cannot run."
+  ],
+  "serves": "gherkin/outcome:O-0011@ce27458b8f6c",
+  "id": "B-12",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

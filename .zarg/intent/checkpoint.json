@@ -1,0 +1,221 @@
+{
+  "statements": {
+    "O-0001": {
+      "version": "3a6ff92ed148",
+      "state": "nothing",
+      "journeys": [
+        "J-0001"
+      ]
+    },
+    "O-0002": {
+      "version": "c142d6c2ef8c",
+      "state": "nothing",
+      "journeys": [
+        "J-0001"
+      ]
+    },
+    "O-0003": {
+      "version": "e3ede24abd48",
+      "state": "nothing",
+      "journeys": [
+        "J-0001"
+      ]
+    },
+    "O-0004": {
+      "version": "608f2a90321d",
+      "state": "planned",
+      "plans": [
+        "B-10"
+      ],
+      "journeys": [
+        "J-0001"
+      ]
+    },
+    "O-0005": {
+      "version": "50ce881dd440",
+      "state": "asked",
+      "topic": "T-87db215a",
+      "options": [
+        {
+          "id": "notify",
+          "label": "Post a topic for the escalation as it reaches the agenda"
+        },
+        {
+          "id": "silent",
+          "label": "Leave escalations only on the agenda, without a topic"
+        },
+        {
+          "id": "leave",
+          "label": "Leave it"
+        }
+      ],
+      "journeys": [
+        "J-0004",
+        "J-0008"
+      ]
+    },
+    "O-0006": {
+      "version": "3ecb2a0b5ae8",
+      "state": "nothing",
+      "journeys": [
+        "J-0001",
+        "J-0006",
+        "J-0008"
+      ]
+    },
+    "O-0007": {
+      "version": "6b03fafc39a8",
+      "state": "nothing",
+      "journeys": [
+        "J-0003"
+      ]
+    },
+    "O-0008": {
+      "version": "19b2e0c5f7b5",
+      "state": "planned",
+      "plans": [
+        "B-11"
+      ],
+      "journeys": [
+        "J-0003"
+      ]
+    },
+    "O-0009": {
+      "version": "c5dba748eaa2",
+      "state": "nothing",
+      "journeys": [
+        "J-0004"
+      ]
+    },
+    "O-0010": {
+      "version": "b8a2ed0e355f",
+      "state": "nothing",
+      "journeys": [
+        "J-0006"
+      ]
+    },
+    "O-0011": {
+      "version": "ce27458b8f6c",
+      "state": "planned",
+      "plans": [
+        "B-12",
+        "B-13"
+      ],
+      "journeys": [
+        "J-0004",
+        "J-0005",
+        "J-0009"
+      ]
+    },
+    "O-0012": {
+      "version": "ab820a54ec7e",
+      "state": "nothing",
+      "journeys": [
+        "J-0002"
+      ]
+    },
+    "O-0013": {
+      "version": "dccbadb11115",
+      "state": "planned",
+      "plans": [
+        "B-14"
+      ],
+      "journeys": [
+        "J-0007"
+      ]
+    },
+    "O-0014": {
+      "version": "24c75fa83052",
+      "state": "planned",
+      "plans": [
+        "B-15"
+      ],
+      "journeys": [
+        "J-0007"
+      ]
+    },
+    "O-0015": {
+      "version": "3afbb060e5aa",
+      "state": "planned",
+      "plans": [
+        "B-16",
+        "B-17",
+        "B-18",
+        "B-19",
+        "B-20",
+        "B-21"
+      ],
+      "journeys": [
+        "J-0008"
+      ]
+    },
+    "O-0016": {
+      "version": "93d5a32eb4ec",
+      "state": "nothing",
+      "journeys": [
+        "J-0005",
+        "J-0009"
+      ]
+    },
+    "K-0001": {
+      "version": "561540ed5dea",
+      "state": "planned",
+      "plans": [
+        "B-22"
+      ]
+    },
+    "K-0002": {
+      "version": "5a8652b7e64a",
+      "state": "planned",
+      "plans": [
+        "B-25"
+      ]
+    },
+    "K-0003": {
+      "version": "ea59c5a8c2a2",
+      "state": "left",
+      "topic": "T-29999d6e",
+      "options": [
+        {
+          "id": "again",
+          "label": "Draft again",
+          "recommended": true
+        },
+        {
+          "id": "leave",
+          "label": "Leave it"
+        }
+      ],
+      "seen": "J-0001@17269b68c62c:S-0008,S-0009,S-0010,S-0011,S-0012,S-0013,S-0014,S-0015,S-0016,S-0017,S-0018,S-0019,S-0071,S-0072,S-0075,S-0076,S-0077,S-0078;J-0002@081c68a993d6:S-0026,S-0027,S-0028,S-0029,S-0030,S-0032,S-0034,S-0035,S-0036,S-0037,S-0038,S-0039,S-0060,S-0061,S-0062,S-0063,S-0064,S-0065,S-0066,S-0067,S-0068,S-0069,S-0070,S-0084,S-0085,S-0086,S-0087,S-0088,S-0089,S-0090,S-0091,S-0123,S-0124,S-0125,S-0126,S-0127,S-0128,S-0129,S-0130,S-0131,S-0132,S-0133,S-0139,S-0140,S-0141;J-0003@b981cc05839a:S-0040,S-0041,S-0042,S-0043,S-0044,S-0045,S-0046,S-0047,S-0048,S-0073,S-0074;J-0004@15f3f145e5b3:S-0020,S-0021,S-0022,S-0023,S-0024,S-0025,S-0047,S-0049,S-0050,S-0051,S-0052,S-0053,S-0054,S-0055,S-0056,S-0057,S-0058,S-0059,S-0122;J-0005@494be8e61113:S-0001,S-0002,S-0003,S-0004,S-0005,S-0006,S-0007,S-0079,S-0080,S-0081,S-0082,S-0083;J-0006@e23235aecb6e:S-0092,S-0093,S-0094,S-0095,S-0096,S-0097,S-0098,S-0110,S-0134,S-0135,S-0136,S-0137,S-0138;J-0007@02619e86779b:S-0099,S-0100,S-0101,S-0102,S-0103,S-0104;J-0008@5bae2f286ea0:S-0105,S-0106,S-0107,S-0108,S-0109,S-0110,S-0111,S-0112,S-0121,S-0122;J-0009@6269686b9156:S-0113,S-0114,S-0115,S-0116,S-0117,S-0118,S-0119,S-0120"
+    },
+    "K-0004": {
+      "version": "a6da5c22a131",
+      "state": "planned",
+      "plans": [
+        "B-26"
+      ]
+    },
+    "K-0005": {
+      "version": "985da4362097",
+      "state": "planned",
+      "plans": [
+        "B-23"
+      ]
+    },
+    "K-0006": {
+      "version": "9a1ef3d92499",
+      "state": "planned",
+      "plans": [
+        "B-27"
+      ]
+    },
+    "K-0007": {
+      "version": "842fc2cafa51",
+      "state": "planned",
+      "plans": [
+        "B-24"
+      ]
+    }
+  },
+  "journeys": {}
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Intent Agent keeps outcomes it delivers",
+  "journey": "Intents",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Intent Agent keeps outcomes it delivers",
+        "when": "the run writes to the graph",
+        "by": [
+          {
+            "name": "Intent Agent"
+          }
+        ],
+        "in": [
+          {
+            "name": "Intents"
+          }
+        ],
+        "arrives": {
+          "text": "the run wrote something to the graph"
+        },
+        "given": [],
+        "then": [
+          {
+            "text": "outcomes delivered by a journey are checked"
+          },
+          {
+            "text": "the outcome whose scenario stopped delivering it has a plan"
+          },
+          {
+            "text": "the outcome whose persona stopped being named has a question"
+          }
+        ]
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "check each outcome whose journey still serves it",
+    "add a plan to Backlog for the outcome a scenario stopped delivering",
+    "ask the operator how to go on for the outcome a persona stopped being named"
+  ],
+  "serves": "gherkin/outcome:O-0013@dccbadb11115",
+  "id": "B-14",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

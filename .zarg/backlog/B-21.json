@@ -1,0 +1,32 @@
+{
+  "title": "Operator opens the Feedback view",
+  "journey": "Rehearse and refine",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0121@fa1b08ef8a0b"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0121",
+        "edge": "bounds",
+        "constraint": "K-0003"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "The bound is that nobody but the operator may note or toggle a journey's feedback, named by K-0003"
+  ],
+  "serves": "gherkin/outcome:O-0015@3afbb060e5aa",
+  "id": "B-21",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

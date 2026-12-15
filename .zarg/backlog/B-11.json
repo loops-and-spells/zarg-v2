@@ -1,0 +1,40 @@
+{
+  "title": "Operator watches agents work",
+  "journey": "Watch agents",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0040@6f02dbbcaac5"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0042",
+        "text": "each agent shows its handed budget"
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0040",
+        "when": "the operator opens the activity view",
+        "title": "Operator watches agents work"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "ST-0042 reworded: 'each agent shows its budget use' become 'each agent shows its handed budget'",
+    "every scenario that uses ST-0042 now says handed budget"
+  ],
+  "serves": "gherkin/outcome:O-0008@19b2e0c5f7b5",
+  "id": "B-11",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

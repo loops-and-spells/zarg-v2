@@ -1,0 +1,51 @@
+{
+  "title": "Next question then resolution",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0009@246c8cf2e6d2"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "The save routes the journey onwards",
+        "when": "the answer is saved to the graph",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0011"
+        },
+        "then": [
+          {
+            "text": "the next question or the resolution is shown",
+            "state": {
+              "text": "present next question or conclude"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "feedback": [
+    "F-b40a2ead"
+  ],
+  "steps": [
+    "Link a then showing the next question.",
+    "Link a then showing the resolution."
+  ],
+  "persona": "Operator",
+  "severity": "high",
+  "id": "B-34",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

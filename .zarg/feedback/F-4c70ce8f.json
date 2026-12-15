@@ -14,12 +14,30 @@
   "triage": {
     "on": true,
     "why": "ask · real 0.73",
-    "by": "agent"
+    "by": "operator"
   },
   "id": "F-4c70ce8f",
   "count": 2,
   "runs": [
     "rehearse:r-254dec3c",
     "rehearse:r-bc02dc92"
-  ]
+  ],
+  "updated": 1791847287903,
+  "operatorNote": "",
+  "review": {
+    "status": "accepted",
+    "revision": 1,
+    "batch": "fc46e8737586",
+    "history": [
+      {
+        "version": "692cb2f6992f",
+        "note": "The jump from typed answer straight to graph save reads as abrupt, with no confirm/edit beat between them. An explicit post-answer choice would make the sequence's next step follow. / The choice after saving is unclear: no stated next step, whether another question appears or the Driver Agent proceeds. The step does not follow from the prior one. / The step after saving likely reads a choice, but free text doesn't satisfy the options contract; the transition is not deterministic. Graph change: append op `resolve_choice_from_typed_answer` that converts/marks the choice before the next step runs.",
+        "comment": "",
+        "decision": "accept",
+        "at": 1791847287903
+      }
+    ],
+    "queued": true
+  },
+  "state": "planned"
 }

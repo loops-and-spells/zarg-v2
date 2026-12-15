@@ -1,0 +1,60 @@
+{
+  "title": "Operator keeps uncommitted edits",
+  "journey": "",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator keeps uncommitted edits",
+        "when": "the operator edits a file while zarg works it",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "in": [
+          {
+            "name": "Set up"
+          }
+        ],
+        "arrives": {
+          "text": "the operator's uncommitted edits"
+        },
+        "then": [
+          {
+            "text": "zarg notices the edits"
+          },
+          {
+            "text": "zarg leaves the edits untouched"
+          }
+        ],
+        "given": []
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "edge": "bounds",
+        "constraint": "K-0007",
+        "journey": {
+          "id": "J-0002"
+        }
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "Add the scenario where the operator edits a file while zarg works it, arriving at the operator's uncommitted edits, with zarg noticing and leaving them untouched.",
+    "Bound K-0007 onto J-0002 Set up, where the operator edits files."
+  ],
+  "serves": "gherkin/constraint:K-0007@842fc2cafa51",
+  "id": "B-24",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

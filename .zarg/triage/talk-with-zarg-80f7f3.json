@@ -1,6 +1,973 @@
 {
   "journey": "Talk with zarg",
-  "stage": "triage",
-  "proposals": [],
-  "draft": []
+  "stage": "planned",
+  "proposals": [
+    {
+      "scenario": "S-0015",
+      "changes": [
+        {
+          "tool": "edit-scenario",
+          "params": {
+            "id": "S-0015",
+            "title": "Operator picks a topic to work on",
+            "when": "the operator picks a topic from the what-next question shown"
+          }
+        },
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0015",
+            "edge": "then",
+            "state": {
+              "text": "the topic becomes the Driver Agent's focus"
+            }
+          }
+        },
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0015",
+            "edge": "then",
+            "state": {
+              "text": "a question about the topic's own node is shown"
+            }
+          }
+        },
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0015",
+            "edge": "then",
+            "state": {
+              "text": "its options come from that node's next goals"
+            }
+          }
+        },
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0015",
+            "edge": "then",
+            "state": {
+              "text": "one of those options is marked recommended"
+            }
+          }
+        },
+        {
+          "tool": "unlink",
+          "params": {
+            "scenario": "S-0015",
+            "edge": "then",
+            "state": "ST-0009"
+          }
+        }
+      ],
+      "answers": [
+        "F-07f074b2"
+      ],
+      "summary": "The picking scenario now says the topic drives focus and that the question shown asks the topic's own node, with options from its next goals and one recommended.",
+      "status": "accepted",
+      "title": "Operator picks a topic",
+      "tries": [
+        {
+          "ms": 5349,
+          "tokensIn": 1846,
+          "tokensOut": 254,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0071",
+      "changes": [
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0071",
+            "edge": "then",
+            "state": {
+              "text": "the Driver Agent reads the agenda again"
+            },
+            "arrives": {
+              "id": "ST-0012",
+              "text": "the question stays open for discussion"
+            }
+          }
+        }
+      ],
+      "answers": [
+        "F-1cda2a48"
+      ],
+      "summary": "Added a successor step: after the answer is saved, the Driver Agent reads the agenda again, then one question with options is shown.",
+      "status": "accepted",
+      "title": "Driver Agent chooses for the operator",
+      "tries": [
+        {
+          "ms": 6296,
+          "tokensIn": 1736,
+          "tokensOut": 106,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0013",
+      "changes": [
+        {
+          "tool": "edit-scenario",
+          "params": {
+            "id": "S-0013",
+            "title": "Driver Agent cannot weigh the message",
+            "when": "the Driver Agent finds the message unusable for the agenda"
+          }
+        },
+        {
+          "tool": "add-scenario",
+          "params": {
+            "title": "Driver Agent falls back to the prior topic",
+            "when": "the Driver Agent confirms nothing was shaped",
+            "by": [
+              {
+                "name": "Driver Agent"
+              }
+            ],
+            "arrives": {
+              "id": "ST-0013"
+            },
+            "then": [
+              {
+                "text": "zarg tells the operator the message did not shape a question"
+              },
+              {
+                "text": "the prior topic or what next is asked for"
+              }
+            ]
+          }
+        }
+      ],
+      "answers": [
+        "F-1e5119e2"
+      ],
+      "summary": "The unusable-message case now says zarg reports it instead of shaping a question, and a second scenario falls back to the prior topic or what-next.",
+      "status": "accepted",
+      "title": "Driver Agent responds to the interjection",
+      "tries": [
+        {
+          "ms": 3161,
+          "tokensIn": 1622,
+          "tokensOut": 176,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0008",
+      "changes": [
+        {
+          "tool": "add-scenario",
+          "params": {
+            "title": "Operator answers, Driver Agent records, next question shown",
+            "when": "the operator answers the shown question",
+            "by": [
+              {
+                "name": "Operator"
+              }
+            ],
+            "arrives": {
+              "id": "ST-0008"
+            },
+            "then": [
+              {
+                "text": "the Driver Agent records it as a requirement"
+              },
+              {
+                "text": "next question shown"
+              },
+              {
+                "text": "the recommended option is marked"
+              }
+            ]
+          }
+        }
+      ],
+      "answers": [
+        "F-3d8e714c"
+      ],
+      "summary": "Added a scenario where Operator answers the shown question, Driver Agent records it as a requirement, and next question shown.",
+      "status": "accepted",
+      "title": "Driver Agent opens with a question",
+      "tries": [
+        {
+          "ms": 1757,
+          "tokensIn": 1119,
+          "tokensOut": 126,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0011",
+      "changes": [
+        {
+          "tool": "edit-scenario",
+          "params": {
+            "id": "S-0011",
+            "title": "Operator adds their own answer and picks a post-answer step",
+            "when": "the operator types their own answer then chooses what happens next"
+          }
+        },
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0011",
+            "edge": "then",
+            "state": {
+              "text": "the operator picks what happens after the answer is saved"
+            },
+            "id": "ST-0011"
+          }
+        }
+      ],
+      "answers": [
+        "F-4c70ce8f"
+      ],
+      "summary": "I reworded S-0011 so the operator, after typing their own answer, explicitly picks the post-answer step: the typed answer converts to the choice first, then that pick drives what follows.",
+      "status": "accepted",
+      "title": "Operator types their own answer",
+      "tries": [
+        {
+          "ms": 2704,
+          "tokensIn": 1461,
+          "tokensOut": 152,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0016",
+      "changes": [
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0016",
+            "edge": "then",
+            "state": {
+              "text": "the save is refused, saying the node was changed by another thread"
+            }
+          }
+        },
+        {
+          "tool": "edit-scenario",
+          "params": {
+            "id": "S-0016",
+            "title": "A newer edit refuses the save",
+            "when": "the note keeper writes a note"
+          }
+        }
+      ],
+      "answers": [
+        "F-7266e88c",
+        "F-9ca3f2be"
+      ],
+      "summary": "The refusal then now names the changed node and who changed it, and the When says the persona writes a note.",
+      "status": "accepted",
+      "title": "Answer meets a newer edit",
+      "tries": [
+        {
+          "ms": 9550,
+          "tokensIn": 2253,
+          "tokensOut": 309,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": [
+            "the change reaches S-0025, S-0038, S-0098, outside Talk with zarg (a state it shares): link a new state for S-0016 instead of rewording a shared one"
+          ]
+        },
+        {
+          "ms": 2268,
+          "tokensIn": 2312,
+          "tokensOut": 125,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0018",
+      "changes": [
+        {
+          "tool": "edit-state",
+          "params": {
+            "id": "ST-0016",
+            "text": "the save is refused, and the edits conflicting are found"
+          }
+        },
+        {
+          "tool": "edit-scenario",
+          "params": {
+            "id": "S-0018",
+            "title": "Driver Agent sees conflicting edits refused as stale",
+            "when": "the Driver Agent holds its edit that does not land"
+          }
+        },
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0018",
+            "edge": "then",
+            "state": {
+              "text": "the Driver Agent re-reads the node and compares the two edits"
+            }
+          }
+        },
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0018",
+            "edge": "then",
+            "state": {
+              "text": "a merge question is shown"
+            }
+          }
+        },
+        {
+          "tool": "unlink",
+          "params": {
+            "scenario": "S-0018",
+            "edge": "then",
+            "state": "ST-0018"
+          }
+        }
+      ],
+      "answers": [
+        "F-7cd5b4bf",
+        "F-a57782aa"
+      ],
+      "summary": "The stale refusal now also says the conflicting edits are found, and the scenario shows the operator re-reading and comparing before the merge question, so detection precedes refusal and the question visibly follows.",
+      "status": "accepted",
+      "title": "Driver Agent asks about conflicting edits",
+      "tries": [
+        {
+          "ms": 4932,
+          "tokensIn": 1689,
+          "tokensOut": 231,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0009",
+      "changes": [
+        {
+          "tool": "add-scenario",
+          "params": {
+            "title": "The save routes the journey onwards",
+            "when": "the answer is saved to the graph",
+            "by": [
+              {
+                "name": "Operator"
+              }
+            ],
+            "arrives": {
+              "id": "ST-0011"
+            },
+            "then": [
+              {
+                "text": "the next question or the resolution is shown",
+                "state": {
+                  "text": "present next question or conclude"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "answers": [
+        "F-b40a2ead"
+      ],
+      "summary": "After the save, a following step shows the next question or the resolution, so the journey no longer stalls at the boundary.",
+      "status": "accepted",
+      "title": "Operator picks an option",
+      "tries": [
+        {
+          "ms": 3481,
+          "tokensIn": 1950,
+          "tokensOut": 118,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0017",
+      "changes": [
+        {
+          "tool": "edit-scenario",
+          "params": {
+            "id": "S-0017",
+            "title": "Driver Agent rebases stale answer and merges compatible edits",
+            "when": "the Driver Agent holds its rename against the thread's text edit"
+          }
+        },
+        {
+          "tool": "add-scenario",
+          "params": {
+            "title": "Driver Agent saves after version match",
+            "when": "the Driver Agent rebases its answer onto the thread's version",
+            "by": [
+              {
+                "name": "Driver Agent"
+              }
+            ],
+            "arrives": {
+              "id": "ST-0016"
+            },
+            "then": [
+              {
+                "text": "the answer is saved to the graph",
+                "id": "ST-0011"
+              },
+              {
+                "text": "the merge is noted in the thread"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "add-scenario",
+          "params": {
+            "title": "Operator hears the axes apart",
+            "when": "the operator reads the refusal and merge notes",
+            "by": [
+              {
+                "name": "Operator"
+              }
+            ],
+            "arrives": {
+              "id": "ST-0016"
+            },
+            "then": [
+              {
+                "text": "stale means the node's version drift"
+              },
+              {
+                "text": "merge means same node and field reconciliation"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "link",
+          "params": {
+            "scenario": "S-0017",
+            "edge": "then",
+            "state": {
+              "text": "compatible means same node and field only"
+            }
+          }
+        }
+      ],
+      "answers": [
+        "F-bef75194",
+        "F-f382e67c"
+      ],
+      "summary": "Split the compatible merge from the rebase save, name each axis, and word every clause under 15 words.",
+      "status": "accepted",
+      "title": "Driver Agent merges compatible edits",
+      "tries": [
+        {
+          "ms": 6926,
+          "tokensIn": 2213,
+          "tokensOut": 278,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": [
+            "ST-0184: \"the Driver Agent rebases its answer onto the thread's version after both are found compatible by node and field\" has 19 words; keep clauses to 15 or fewer",
+            "ST-0185: \"the Driver Agent tells the operator stale means version drift, merge means content reconciliation on one node and field\" has 19 words; keep clauses to 15 or fewer",
+            "S-0017: \"the Driver Agent holds a pending rename against a thread's text edit on the same node and field\" has 18 words; keep clauses to 15 or fewer"
+          ]
+        },
+        {
+          "ms": 5045,
+          "tokensIn": 2348,
+          "tokensOut": 287,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0076",
+      "changes": [
+        {
+          "tool": "add-scenario",
+          "params": {
+            "title": "Operator reads a report too long for its share",
+            "when": "the agent's report holds Markdown past what the share fits",
+            "by": [
+              {
+                "name": "Operator"
+              }
+            ],
+            "arrives": {
+              "id": "ST-0076"
+            },
+            "then": [
+              {
+                "text": "the overflow shows by scrolling inside the share"
+              },
+              {
+                "text": "the share keeps its place beside the view"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "edit-state",
+          "params": {
+            "id": "ST-0085",
+            "text": "the section grows only up to what the share fits"
+          }
+        }
+      ],
+      "answers": [
+        "F-c3fcd375"
+      ],
+      "summary": "Added an overflow scenario for Markdown past the share and reworded ST-0085 so no growth is promised for the excess.",
+      "status": "accepted",
+      "title": "Operator reads an agent's formatted report",
+      "tries": [
+        {
+          "ms": 4053,
+          "tokensIn": 1771,
+          "tokensOut": 158,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    },
+    {
+      "scenario": "S-0012",
+      "changes": [
+        {
+          "tool": "edit-scenario",
+          "params": {
+            "id": "S-0012",
+            "title": "Operator chats about the question",
+            "when": "the operator picks Chat about this to talk it over"
+          }
+        },
+        {
+          "tool": "edit-state",
+          "params": {
+            "id": "ST-0013",
+            "text": "the chat answers back with one reshaped question to pick from"
+          }
+        }
+      ],
+      "answers": [
+        "F-eebec657"
+      ],
+      "summary": "The chat scenario now names the chat action, and its closing then says the chat answers back with one reshaped question to pick from, so the operator can tell what their words changed and where picking resumes.",
+      "status": "accepted",
+      "title": "Operator chats about the question",
+      "tries": [
+        {
+          "ms": 2922,
+          "tokensIn": 1744,
+          "tokensOut": 128,
+          "reasoning": 0,
+          "finish": "stop",
+          "problems": []
+        }
+      ]
+    }
+  ],
+  "draft": [
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0015",
+        "title": "Operator picks a topic to work on",
+        "when": "the operator picks a topic from the what-next question shown"
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0015",
+        "edge": "then",
+        "state": {
+          "text": "the topic becomes the Driver Agent's focus"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0015",
+        "edge": "then",
+        "state": {
+          "text": "a question about the topic's own node is shown"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0015",
+        "edge": "then",
+        "state": {
+          "text": "its options come from that node's next goals"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0015",
+        "edge": "then",
+        "state": {
+          "text": "one of those options is marked recommended"
+        }
+      }
+    },
+    {
+      "tool": "unlink",
+      "params": {
+        "scenario": "S-0015",
+        "edge": "then",
+        "state": "ST-0009"
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0071",
+        "edge": "then",
+        "state": {
+          "text": "the Driver Agent reads the agenda again"
+        },
+        "arrives": {
+          "id": "ST-0012",
+          "text": "the question stays open for discussion"
+        }
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0013",
+        "title": "Driver Agent cannot weigh the message",
+        "when": "the Driver Agent finds the message unusable for the agenda"
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Driver Agent falls back to the prior topic",
+        "when": "the Driver Agent confirms nothing was shaped",
+        "by": [
+          {
+            "name": "Driver Agent"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0013"
+        },
+        "then": [
+          {
+            "text": "zarg tells the operator the message did not shape a question"
+          },
+          {
+            "text": "the prior topic or what next is asked for"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator answers, Driver Agent records, next question shown",
+        "when": "the operator answers the shown question",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0008"
+        },
+        "then": [
+          {
+            "text": "the Driver Agent records it as a requirement"
+          },
+          {
+            "text": "next question shown"
+          },
+          {
+            "text": "the recommended option is marked"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0011",
+        "title": "Operator adds their own answer and picks a post-answer step",
+        "when": "the operator types their own answer then chooses what happens next"
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0011",
+        "edge": "then",
+        "state": {
+          "text": "the operator picks what happens after the answer is saved"
+        },
+        "id": "ST-0011"
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0016",
+        "edge": "then",
+        "state": {
+          "text": "the save is refused, saying the node was changed by another thread"
+        }
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0016",
+        "title": "A newer edit refuses the save",
+        "when": "the note keeper writes a note"
+      }
+    },
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0016",
+        "text": "the save is refused, and the edits conflicting are found"
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0018",
+        "title": "Driver Agent sees conflicting edits refused as stale",
+        "when": "the Driver Agent holds its edit that does not land"
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0018",
+        "edge": "then",
+        "state": {
+          "text": "the Driver Agent re-reads the node and compares the two edits"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0018",
+        "edge": "then",
+        "state": {
+          "text": "a merge question is shown"
+        }
+      }
+    },
+    {
+      "tool": "unlink",
+      "params": {
+        "scenario": "S-0018",
+        "edge": "then",
+        "state": "ST-0018"
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "The save routes the journey onwards",
+        "when": "the answer is saved to the graph",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0011"
+        },
+        "then": [
+          {
+            "text": "the next question or the resolution is shown",
+            "state": {
+              "text": "present next question or conclude"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0017",
+        "title": "Driver Agent rebases stale answer and merges compatible edits",
+        "when": "the Driver Agent holds its rename against the thread's text edit"
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Driver Agent saves after version match",
+        "when": "the Driver Agent rebases its answer onto the thread's version",
+        "by": [
+          {
+            "name": "Driver Agent"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0016"
+        },
+        "then": [
+          {
+            "text": "the answer is saved to the graph",
+            "id": "ST-0011"
+          },
+          {
+            "text": "the merge is noted in the thread"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator hears the axes apart",
+        "when": "the operator reads the refusal and merge notes",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0016"
+        },
+        "then": [
+          {
+            "text": "stale means the node's version drift"
+          },
+          {
+            "text": "merge means same node and field reconciliation"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0017",
+        "edge": "then",
+        "state": {
+          "text": "compatible means same node and field only"
+        }
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator reads a report too long for its share",
+        "when": "the agent's report holds Markdown past what the share fits",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0076"
+        },
+        "then": [
+          {
+            "text": "the overflow shows by scrolling inside the share"
+          },
+          {
+            "text": "the share keeps its place beside the view"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0085",
+        "text": "the section grows only up to what the share fits"
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0012",
+        "title": "Operator chats about the question",
+        "when": "the operator picks Chat about this to talk it over"
+      }
+    },
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0013",
+        "text": "the chat answers back with one reshaped question to pick from"
+      }
+    }
+  ],
+  "inputs": [
+    "F-07f074b2",
+    "F-1cda2a48",
+    "F-1e5119e2",
+    "F-3d8e714c",
+    "F-4c70ce8f",
+    "F-7266e88c",
+    "F-7cd5b4bf",
+    "F-9ca3f2be",
+    "F-a57782aa",
+    "F-b40a2ead",
+    "F-bef75194",
+    "F-c3fcd375",
+    "F-eebec657",
+    "F-f382e67c"
+  ],
+  "queued": 2,
+  "items": [
+    "B-28",
+    "B-29",
+    "B-30",
+    "B-31",
+    "B-32",
+    "B-33",
+    "B-34",
+    "B-35",
+    "B-36",
+    "B-37"
+  ]
 }

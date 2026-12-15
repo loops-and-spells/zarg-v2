@@ -2,6 +2,7 @@
 
 [providers.zarg-router]
 base_url = "${ZARG_ROUTER_URL}"
+api_key  = "${ZARG_ROUTER_API_KEY:-}"
 
 [providers.openrouter]
 base_url = "${OPENROUTER_URL}"

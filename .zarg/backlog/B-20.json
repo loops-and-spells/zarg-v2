@@ -1,0 +1,32 @@
+{
+  "title": "Operator drops a plan",
+  "journey": "Rehearse and refine",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0112@00d0a6baab19"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0112",
+        "edge": "bounds",
+        "constraint": "K-0003"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "The bound is that dropping respects the operator's say on the dropped requirements, named by K-0003"
+  ],
+  "serves": "gherkin/outcome:O-0015@3afbb060e5aa",
+  "id": "B-20",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

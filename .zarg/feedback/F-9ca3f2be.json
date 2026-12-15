@@ -14,12 +14,30 @@
   "triage": {
     "on": true,
     "why": "ask · real 0.66",
-    "by": "agent"
+    "by": "operator"
   },
   "id": "F-9ca3f2be",
   "count": 2,
   "runs": [
     "rehearse:r-254dec3c",
     "rehearse:r-bc02dc92"
-  ]
+  ],
+  "updated": 1791847287903,
+  "operatorNote": "",
+  "review": {
+    "status": "accepted",
+    "revision": 1,
+    "batch": "fc46e8737586",
+    "history": [
+      {
+        "version": "c29a4bee6a3d",
+        "note": "The stale refusal does follow from the node being changed, so this transition is fine. Only the aftermath is unclear, which belongs to the gap above, not here. / The refusal follows an external edit with no visible cause, so the next step \"choice\" does not follow from \"save is refused as stale\" unless it re-issues the question. In op, draw an edge from the refusal to re-asking the current node before any choice is recorded. / No earlier step introduces a second thread or any node revision. So \"another thread changed the node being answered\" arrives unannounced and the step does not follow from the one before.",
+        "comment": "",
+        "decision": "accept",
+        "at": 1791847287903
+      }
+    ],
+    "queued": true
+  },
+  "state": "planned"
 }

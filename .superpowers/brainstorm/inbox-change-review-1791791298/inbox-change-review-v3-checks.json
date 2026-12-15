@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "scope": "Local DOM-double and state tests; not automated Firefox rendering",
+  "checks": [
+    "Overview defaults to Needs review / Priority first, showing four open topics",
+    "Overview type, source, status, search and chronological sorts work",
+    "Comment appears before actions and default finding order is priority first",
+    "Comment stays on acted-on entry; action advances in priority order",
+    "Refine requires a comment without advancing or staging an invalid decision",
+    "Empty filtered view preserves hidden decisions and exposes recovery",
+    "Finding type, severity, search and sort combine correctly",
+    "Switching topics preserves staged decisions, comments and each topic’s filters",
+    "Removing a staged Refine comment blocks submission without changing other entries",
+    "Submit includes hidden drafts; refinement return does not reopen settled siblings",
+    "Actions follow filtered chronological order and never jump outside the filter",
+    "Advancement wraps within the visible sorted subset"
+  ]
+}

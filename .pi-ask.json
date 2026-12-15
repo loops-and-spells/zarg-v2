@@ -1,0 +1,17 @@
+{
+  "question": "How should subagents get a model without churning the router?",
+  "options": [
+    {
+      "label": "Point agents at glm-5.3-flash (Recommended)",
+      "description": "Edit ~/.pi/agent/agents worker.md and reviewer.md to use the already-warm glm-5.3-flash, then continue subagent-driven execution. Controller and workers share the model; no unload."
+    },
+    {
+      "label": "Execute inline instead",
+      "description": "Drop subagent-driven development; I implement the plan myself in this session with checkpoints (executing-plans). No extra model needed, but no isolated-context reviews."
+    },
+    {
+      "label": "Let qwen warm anyway",
+      "description": "Accept the one-time swap: qwen3.8-27b loads for the subagents, glm unloads until you resume. Retry dispatch until it warms."
+    }
+  ]
+}

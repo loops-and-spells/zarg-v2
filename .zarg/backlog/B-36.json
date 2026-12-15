@@ -1,0 +1,58 @@
+{
+  "title": "Excess never promised growth",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0076@0e5ff73275d7"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator reads a report too long for its share",
+        "when": "the agent's report holds Markdown past what the share fits",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0076"
+        },
+        "then": [
+          {
+            "text": "the overflow shows by scrolling inside the share"
+          },
+          {
+            "text": "the share keeps its place beside the view"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0085",
+        "text": "the section grows only up to what the share fits"
+      }
+    }
+  ],
+  "feedback": [
+    "F-c3fcd375"
+  ],
+  "steps": [
+    "Add an overflow scenario for Markdown past the share.",
+    "Reword ST-0085 so no growth is promised for the excess."
+  ],
+  "persona": "Operator",
+  "severity": "high",
+  "id": "B-36",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

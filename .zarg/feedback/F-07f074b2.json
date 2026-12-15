@@ -14,12 +14,30 @@
   "triage": {
     "on": true,
     "why": "ask · real 0.53",
-    "by": "agent"
+    "by": "operator"
   },
   "id": "F-07f074b2",
   "count": 2,
   "runs": [
     "rehearse:r-254dec3c",
     "rehearse:r-bc02dc92"
-  ]
+  ],
+  "updated": 1791847287902,
+  "operatorNote": "",
+  "review": {
+    "status": "accepted",
+    "revision": 1,
+    "batch": "fc46e8737586",
+    "history": [
+      {
+        "version": "a59389dd326a",
+        "note": "After picking a topic, the question shown and where its options come from are unnamed, so you can't tell if it reuses the what-next options or pulls fresh ones from the topic. The graph op should split this step: query the chosen topic's node, then show its question with options derived from that node. / After picking a topic, the following question with options is shown, but the step does not state how those options relate to the chosen topic or which is recommended. So the choice after it is unclear at the exact point the operator must decide.",
+        "comment": "",
+        "decision": "accept",
+        "at": 1791847287902
+      }
+    ],
+    "queued": true
+  },
+  "state": "planned"
 }

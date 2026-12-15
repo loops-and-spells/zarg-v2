@@ -1,0 +1,47 @@
+{
+  "title": "Chat answers back reshaped",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0012@c13f2e00d1bc"
+    },
+    {
+      "ref": "gherkin/scenario:S-0013@4617ffc75389"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0012",
+        "title": "Operator chats about the question",
+        "when": "the operator picks Chat about this to talk it over"
+      }
+    },
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0013",
+        "text": "the chat answers back with one reshaped question to pick from"
+      }
+    }
+  ],
+  "feedback": [
+    "F-eebec657"
+  ],
+  "steps": [
+    "Change S-0012's When to the chat action.",
+    "Reword ST-0077 so the closing then says the chat answers back.",
+    "Reword ST-0099 so one reshaped question is shown for picking."
+  ],
+  "persona": "Operator",
+  "severity": "high",
+  "id": "B-37",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

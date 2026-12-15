@@ -1,0 +1,60 @@
+{
+  "title": "Bad message reports, falls back",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0013@4617ffc75389"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0013",
+        "title": "Driver Agent cannot weigh the message",
+        "when": "the Driver Agent finds the message unusable for the agenda"
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Driver Agent falls back to the prior topic",
+        "when": "the Driver Agent confirms nothing was shaped",
+        "by": [
+          {
+            "name": "Driver Agent"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0013"
+        },
+        "then": [
+          {
+            "text": "zarg tells the operator the message did not shape a question"
+          },
+          {
+            "text": "the prior topic or what next is asked for"
+          }
+        ]
+      }
+    }
+  ],
+  "feedback": [
+    "F-1e5119e2"
+  ],
+  "steps": [
+    "Reword S-0013's then so zarg reports it, not shapes a question.",
+    "Add a scenario falling back to the prior topic.",
+    "Add a scenario falling back to what-next."
+  ],
+  "persona": "Driver Agent",
+  "severity": "high",
+  "id": "B-30",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

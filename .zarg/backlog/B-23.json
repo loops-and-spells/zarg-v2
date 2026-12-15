@@ -1,0 +1,30 @@
+{
+  "title": "Operator lands work on the operator's branch",
+  "journey": "",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "edge": "bounds",
+        "constraint": "K-0005",
+        "journey": {
+          "id": "J-0002"
+        }
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "Link K-0005 onto Set up, where Git and the operator's branch already hold"
+  ],
+  "serves": "gherkin/constraint:K-0005@985da4362097",
+  "id": "B-23",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

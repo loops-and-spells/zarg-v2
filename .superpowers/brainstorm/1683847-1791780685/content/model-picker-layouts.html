@@ -1,0 +1,62 @@
+<h2>The model picker: which layout feels right?</h2>
+<p class="subtitle">The complaint: clicking a model set it and the sheet vanished — no confirmation, no way to also choose the decision model. All three options keep the sheet open after a pick and let you choose <em>both</em> roles explicitly.</p>
+
+<style>
+  .term { background:#101418; color:#c9d1d9; font-family:ui-monospace,Menlo,monospace; font-size:12px; line-height:1.45; padding:10px 12px; border-radius:8px; white-space:pre; overflow-x:auto; }
+  .term .hl { color:#7ee787; } .term .dim { color:#8b949e; } .term .acc { color:#79c0ff; } .term .warn { color:#ffa657; }
+</style>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="term"><span class="acc">Default model</span>   <span class="dim">⏎/click on a row uses it · type to search</span>
+       ▐ Use as default ▌   ▐ Decisions off ▌
+      model                          about
+    <span class="hl">●</span> zarg-router:glm-5.3-flash      1024k · tools · decisions
+      zarg-router:deepseek-v4.1…     262k · tools
+      zarg-router:jevk5              32k · tools · decisions
+
+ <span class="dim">✓ default: glm-5.3-flash · decisions: auto (jevk5)</span>
+ <span class="dim">sheet stays open — esc to close</span></div>
+    </div>
+    <div class="card-body">
+      <h3>A · One table, two marks</h3>
+      <p>Each model row carries a <b>default dot</b>; a second action ("Decisions on/off") assigns the decision role to the highlighted model. The picked row keeps a green dot; a status line under the table names both roles. Nothing closes until you close it.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="term"><span class="acc">Default model</span>  <span class="dim">tabs:</span> <span class="hl">▍default</span> <span class="dim">decisions</span>
+       ▐ Use as default ▌
+      model                          about
+    <span class="hl">●</span> zarg-router:glm-5.3-flash      1024k · tools · decisions
+      zarg-router:deepseek-v4.1…     262k · tools
+      zarg-router:jevk5              32k · tools · decisions
+ <span class="dim">tab → switches to the decision model's own list</span></div>
+    </div>
+    <div class="card-body">
+      <h3>B · Tabs per role</h3>
+      <p>The section gains a tab strip: <b>default</b> and <b>decisions</b>. Each tab is the same model list; picking under a tab assigns that role. Each tab's header shows its current pick. Familiar from the platform's other tabbed views.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="term"><span class="acc">Model roles</span>
+      1 · default     <span class="hl">glm-5.3-flash</span>   <span class="dim">(← change)</span>
+      2 · decisions   <span class="warn">not chosen — auto: jevk5</span>  <span class="dim">(← choose)</span>
+
+      <span class="dim">choosing 2 lists the models; a ✓ review card then shows both roles
+      before anything is saved</span></div>
+    </div>
+    <div class="card-body">
+      <h3>C · Roles summary, then pick</h3>
+      <p>The section leads with a <b>roles summary</b> — what default and decisions are set to, and what's auto. Choosing a role drops into the model list; a review card shows both roles side by side before saving. Most explicit, most steps.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="subtitle">Every option also fixes the vanish: after any change the sheet stays open, the summary line names both roles, and closing is your own esc.</p>
+</div>

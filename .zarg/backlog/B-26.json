@@ -1,0 +1,128 @@
+{
+  "title": "Operator guards code changes with requirements",
+  "journey": "",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator guards code changes with requirements",
+        "when": "the operator says code changes only match requirements",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "in": [
+          {
+            "name": "Intents"
+          }
+        ],
+        "arrives": {
+          "text": "the constraint guard armed"
+        },
+        "then": [
+          {
+            "text": "zarg checks each proposed change against requirements"
+          },
+          {
+            "text": "a change failing match is refused, named by the requirement"
+          }
+        ],
+        "given": [
+          {
+            "text": "the operator owns the intent"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0142",
+        "edge": "in",
+        "journey": {
+          "name": "Intents"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "edge": "bounds",
+        "constraint": "K-0004",
+        "journey": {
+          "name": "Intents"
+        }
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Implementer Agent applies only matched changes",
+        "when": "the Implementer Agent works a matched change",
+        "by": [
+          {
+            "name": "Implementer Agent"
+          }
+        ],
+        "in": [
+          {
+            "name": "Set up"
+          }
+        ],
+        "arrives": {
+          "text": "the matched change worked"
+        },
+        "then": [
+          {
+            "text": "zarg lands it on the operator's branch"
+          },
+          {
+            "text": "it still shows the requirement it matched"
+          }
+        ],
+        "given": [
+          {
+            "text": "the constraint guard armed"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0143",
+        "edge": "in",
+        "journey": {
+          "name": "Set up"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0143",
+        "edge": "then",
+        "state": {
+          "text": "the requirement shown in the landed change"
+        }
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "Name the operator-owned constraint inside Intents.",
+    "Refuse any change that fails requirement match, naming the requirement.",
+    "Run the matched change through Set up and land it on the operator's branch."
+  ],
+  "serves": "gherkin/constraint:K-0004@a6da5c22a131",
+  "id": "B-26",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Operator moves a plan to Ready",
+  "journey": "Rehearse and refine",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0111@807837da9af6"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0111",
+        "edge": "bounds",
+        "constraint": "K-0003"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "The bound is that the plan's scenario changes respect the requirements, named by K-0003"
+  ],
+  "serves": "gherkin/outcome:O-0015@3afbb060e5aa",
+  "id": "B-19",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

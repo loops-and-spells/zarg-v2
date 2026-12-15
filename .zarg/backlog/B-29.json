@@ -1,0 +1,42 @@
+{
+  "title": "Agenda reads again after answer",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0071@da35ee920012"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0071",
+        "edge": "then",
+        "state": {
+          "text": "the Driver Agent reads the agenda again"
+        },
+        "arrives": {
+          "id": "ST-0012",
+          "text": "the question stays open for discussion"
+        }
+      }
+    }
+  ],
+  "feedback": [
+    "F-1cda2a48"
+  ],
+  "steps": [
+    "Link a then where the Driver Agent reads the agenda again.",
+    "Link a then where one question with options shown."
+  ],
+  "persona": "Driver Agent",
+  "severity": "high",
+  "id": "B-29",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

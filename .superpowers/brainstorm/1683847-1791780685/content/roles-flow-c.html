@@ -1,0 +1,67 @@
+<h2>Option C, in full: the three states of the flow</h2>
+<p class="subtitle">The setup sheet, start to finish. The roles summary leads; picking a role opens the model list; a review card shows both roles before anything saves.</p>
+
+<style>
+  .term { background:#101418; color:#c9d1d9; font-family:ui-monospace,Menlo,monospace; font-size:11.5px; line-height:1.5; padding:10px 12px; border-radius:8px; white-space:pre; overflow-x:auto; }
+  .term .hl { color:#7ee787; } .term .dim { color:#8b949e; } .term .acc { color:#79c0ff; } .term .warn { color:#ffa657; } .term .err { color:#ff7b72; }
+  .state { margin-bottom:8px; } .state h4 { margin:2px 0 6px; font-size:13px; }
+</style>
+
+<div class="state">
+  <h4>1 · The sheet opens: roles summary leads</h4>
+<div class="term"><span class="acc">zarg · setup</span>                                                     <span class="dim">esc closes</span>
+ 1 provider ready · default: <span class="hl">glm-5.3-flash</span> · decisions: <span class="warn">auto (jevk5)</span>
+
+ <span class="acc">Model roles</span>
+  1 · default     <span class="hl">zarg-router:glm-5.3-flash</span>     <span class="dim">(⏎ change)</span>
+  2 · decisions   auto — jevk5 (the provider's decision model)  <span class="dim">(⏎ choose)</span>
+
+ <span class="acc">Providers</span>                                     <span class="dim">⏎ on a row log in</span>
+  provider        state
+  zarg-router     ✓ reachable · 16 models
+  openrouter      ◇ not set up</div>
+</div>
+
+<div class="state">
+  <h4>2 · Choosing a role: the list, scoped and reversible</h4>
+<div class="term"><span class="acc">Model roles</span> <span class="dim">— choosing</span> <span class="acc">2 · decisions</span>   <span class="dim">(esc back to the roles)</span>
+
+  model                        about
+    zarg-router:glm-5.3-flash    1024k · tools · <span class="hl">decisions</span>
+    zarg-router:jevk5            32k · tools · <span class="hl">decisions</span>
+    zarg-router:qwen3.8-flash…   262k · tools
+    zarg-router:deepseek-v4.1…   262k · tools
+
+ <span class="dim">⏎/click on a row picks it · models without tool calls are refused for either role</span></div>
+</div>
+
+<div class="state">
+  <h4>3 · The review card: both roles, then one save</h4>
+<div class="term"><span class="acc">Model roles</span>
+  1 · default     zarg-router:glm-5.3-flash
+  2 · decisions   <span class="hl">zarg-router:jevk5</span>  <span class="dim">(was auto)</span>
+
+   <span class="hl">✓ Save these roles</span>   <span class="dim">← back</span>
+
+ <span class="dim">saving writes both roles at once, warms the default, and closes the sheet —
+ esc anywhere before the save changes nothing</span></div>
+</div>
+
+<div class="state">
+  <h4>The vanish, fixed</h4>
+<div class="term">After <span class="hl">✓ Save</span> the sheet closes <span class="dim">(that gesture is yours)</span> — and every other
+ change leaves the sheet open with the roles summary naming both roles:
+ <span class="err">✗ glm-5.3-flash did not start: out of memory — pick another below</span>
+ <span class="dim">…and while zarg is paused: picks change nothing until /resume (the sheet says so).</span></div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="ok" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content"><h3>This flow is right</h3><p>Proceed to the semantics questions (auto-decisions, what Save means) in the terminal.</p></div>
+  </div>
+  <div class="option" data-choice="tweak" onclick="toggleSelect(this)">
+    <div class="letter">✎</div>
+    <div class="content"><h3>Tweak it first</h3><p>Tell me what's off — the review card, the scoping, the wording.</p></div>
+  </div>
+</div>

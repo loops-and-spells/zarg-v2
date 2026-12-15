@@ -1,0 +1,34 @@
+{
+  "title": "Driver Agent asks what next",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0014@3a445c457242"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0014",
+        "edge": "then",
+        "state": {
+          "text": "the recommended option is marked with why it comes first"
+        }
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "add one then to S-0014: the recommended option is marked with why it comes first"
+  ],
+  "serves": "gherkin/outcome:O-0004@608f2a90321d",
+  "id": "B-10",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

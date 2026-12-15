@@ -1,0 +1,27 @@
+{
+  "title": "Intent Agent plans budget visibility",
+  "journey": "Intents",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0042",
+        "text": "each agent shows its handed budget"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "after B-11, the state ST-0042 is re-worded to handed budget"
+  ],
+  "serves": "gherkin/outcome:O-0014@24c75fa83052",
+  "id": "B-15",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "title": "Refusal names node and changer",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0016@0c7b8a7c6544"
+    },
+    {
+      "ref": "gherkin/scenario:S-0018@b97686aa97e4"
+    },
+    {
+      "ref": "gherkin/scenario:S-0017@a38f67b89edf"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0016",
+        "edge": "then",
+        "state": {
+          "text": "the save is refused, saying the node was changed by another thread"
+        }
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0016",
+        "title": "A newer edit refuses the save",
+        "when": "the note keeper writes a note"
+      }
+    },
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0016",
+        "text": "the save is refused, and the edits conflicting are found"
+      }
+    },
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0018",
+        "title": "Driver Agent sees conflicting edits refused as stale",
+        "when": "the Driver Agent holds its edit that does not land"
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0018",
+        "edge": "then",
+        "state": {
+          "text": "the Driver Agent re-reads the node and compares the two edits"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0018",
+        "edge": "then",
+        "state": {
+          "text": "a merge question is shown"
+        }
+      }
+    },
+    {
+      "tool": "unlink",
+      "params": {
+        "scenario": "S-0018",
+        "edge": "then",
+        "state": "ST-0018"
+      }
+    }
+  ],
+  "feedback": [
+    "F-7266e88c",
+    "F-7cd5b4bf",
+    "F-9ca3f2be",
+    "F-a57782aa"
+  ],
+  "steps": [
+    "Change S-0016's When to the persona writes a note.",
+    "Reword S-0016's then so it names the changed node.",
+    "Reword S-0016's then so it names who changed it."
+  ],
+  "persona": "Driver Agent",
+  "severity": "high",
+  "id": "B-33",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

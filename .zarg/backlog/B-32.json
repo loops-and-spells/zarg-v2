@@ -1,0 +1,48 @@
+{
+  "title": "Typed answer converts then picks",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0011@237cec01b2dd"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0011",
+        "title": "Operator adds their own answer and picks a post-answer step",
+        "when": "the operator types their own answer then chooses what happens next"
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0011",
+        "edge": "then",
+        "state": {
+          "text": "the operator picks what happens after the answer is saved"
+        },
+        "id": "ST-0011"
+      }
+    }
+  ],
+  "feedback": [
+    "F-4c70ce8f"
+  ],
+  "steps": [
+    "Reword S-0011's When so the operator types their own answer.",
+    "Link a then that the typed answer converts to the choice.",
+    "Link a then that the pick drives what follows."
+  ],
+  "persona": "Operator",
+  "severity": "high",
+  "id": "B-32",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

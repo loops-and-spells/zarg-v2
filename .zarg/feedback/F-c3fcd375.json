@@ -14,12 +14,30 @@
   "triage": {
     "on": true,
     "why": "ask · real 0.72",
-    "by": "agent"
+    "by": "operator"
   },
   "id": "F-c3fcd375",
   "count": 2,
   "runs": [
     "rehearse:r-254dec3c",
     "rehearse:r-bc02dc92"
-  ]
+  ],
+  "updated": 1791847287904,
+  "operatorNote": "",
+  "review": {
+    "status": "accepted",
+    "revision": 1,
+    "batch": "fc46e8737586",
+    "history": [
+      {
+        "version": "9d5154832b4d",
+        "note": "Nothing states what happens when the Markdown exceeds the share — truncate, scroll, shrink font, or expand the share. That failure has no handling, so I have nothing to run.",
+        "comment": "",
+        "decision": "accept",
+        "at": 1791847287904
+      }
+    ],
+    "queued": true
+  },
+  "state": "planned"
 }

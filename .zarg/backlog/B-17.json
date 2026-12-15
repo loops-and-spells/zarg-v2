@@ -1,0 +1,42 @@
+{
+  "title": "Tester Agent files a finding",
+  "journey": "Rehearse and refine",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0106@b8d418ed8532"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0106",
+        "edge": "then",
+        "state": {
+          "text": "a secret reaching a model or log is filed naming its file"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0106",
+        "edge": "bounds",
+        "constraint": "K-0001"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "A finding a moment a persona's secret reached a model or log names that file in its refusal"
+  ],
+  "serves": "gherkin/outcome:O-0015@3afbb060e5aa",
+  "id": "B-17",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

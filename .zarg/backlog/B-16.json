@@ -1,0 +1,42 @@
+{
+  "title": "Operator starts a rehearsal",
+  "journey": "Rehearse and refine",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0105@a42d272c91a9"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0105",
+        "edge": "then",
+        "state": {
+          "text": "the refusal names the file whose secret would reach a model or log"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0105",
+        "edge": "bounds",
+        "constraint": "K-0001"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "The rehearsal refuses (not starts) when a secret would reach the testers, still named by the file"
+  ],
+  "serves": "gherkin/outcome:O-0015@3afbb060e5aa",
+  "id": "B-16",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Operator watches agents work",
+  "journey": "Reconcile",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "edit-state",
+      "params": {
+        "id": "ST-0042",
+        "text": "each agent shows its handed budget"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "ST-0042 now says handed budget, matching the operator's intent beyond B-11."
+  ],
+  "serves": "gherkin/outcome:O-0011@ce27458b8f6c",
+  "id": "B-13",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

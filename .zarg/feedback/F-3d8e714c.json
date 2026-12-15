@@ -14,12 +14,30 @@
   "triage": {
     "on": true,
     "why": "ask · real 0.66",
-    "by": "agent"
+    "by": "operator"
   },
   "id": "F-3d8e714c",
   "count": 2,
   "runs": [
     "rehearse:r-254dec3c",
     "rehearse:r-bc02dc92"
-  ]
+  ],
+  "updated": 1791847287903,
+  "operatorNote": "",
+  "review": {
+    "status": "accepted",
+    "revision": 1,
+    "batch": "fc46e8737586",
+    "history": [
+      {
+        "version": "92ad1885c2f5",
+        "note": "The step ends at marking the recommended option; it never says the operator answers it, that the answer is recorded as a requirement, or which question follows. Make the chain explicit: 'Operator answers the shown question' → 'Driver Agent records it as a requirement' → 'next question shown'.",
+        "comment": "",
+        "decision": "accept",
+        "at": 1791847287903
+      }
+    ],
+    "queued": true
+  },
+  "state": "planned"
 }

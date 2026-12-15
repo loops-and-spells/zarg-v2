@@ -1,0 +1,69 @@
+{
+  "title": "Operator grants plugin scopes",
+  "journey": "",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "add-persona",
+      "params": {
+        "name": "Plugin Agent",
+        "kind": "agent",
+        "text": "an agent plugin the operator grants scopes to before it runs"
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator grants plugin scopes",
+        "when": "the operator grants a plugin its scopes",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "in": [
+          {
+            "name": "CLI actor"
+          }
+        ],
+        "arrives": {
+          "text": "the plugin's granted scopes"
+        },
+        "then": [
+          {
+            "text": "the plugin's granted scopes are stated"
+          },
+          {
+            "text": "a plugin run starts with those granted scopes"
+          }
+        ],
+        "given": []
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "edge": "bounds",
+        "constraint": "K-0002",
+        "journey": {
+          "name": "CLI actor"
+        }
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "Add the Plugin Agent persona",
+    "Add the Operator grants plugin scopes scenario to the CLI actor journey",
+    "Bound K-0002 onto the CLI actor journey"
+  ],
+  "serves": "gherkin/constraint:K-0002@5a8652b7e64a",
+  "id": "B-25",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

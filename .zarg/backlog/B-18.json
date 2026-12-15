@@ -1,0 +1,42 @@
+{
+  "title": "Operator turns a finding off",
+  "journey": "Rehearse and refine",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0108@54504fb8b42e"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0108",
+        "edge": "then",
+        "state": {
+          "text": "the finding names the file whose secret would reach a model or log"
+        }
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0108",
+        "edge": "bounds",
+        "constraint": "K-0001"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "The finding names the file whose secret would reach a model or log"
+  ],
+  "serves": "gherkin/outcome:O-0015@3afbb060e5aa",
+  "id": "B-18",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

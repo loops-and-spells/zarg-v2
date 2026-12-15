@@ -1,0 +1,55 @@
+{
+  "title": "Tester Agent files a finding",
+  "journey": "",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Tester Agent files a finding",
+        "when": "the secret reaches a model or log",
+        "by": [
+          {
+            "name": "Tester Agent"
+          }
+        ],
+        "in": [
+          {
+            "name": "Rehearse and refine"
+          }
+        ],
+        "arrives": {
+          "text": "a finding moment"
+        },
+        "then": [
+          {
+            "text": "the finding names the file"
+          }
+        ],
+        "given": []
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0139",
+        "edge": "bounds",
+        "constraint": "K-0001"
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "Tester Agent files a finding scenario is added to the Rehearse and refine journey",
+    "K-0001 bounds S-0139 so secrets never reach model, log or wire"
+  ],
+  "serves": "gherkin/constraint:K-0001@561540ed5dea",
+  "id": "B-22",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

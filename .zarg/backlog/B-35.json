@@ -1,0 +1,98 @@
+{
+  "title": "Merge and rebase named axes",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0017@a38f67b89edf"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "edit-scenario",
+      "params": {
+        "id": "S-0017",
+        "title": "Driver Agent rebases stale answer and merges compatible edits",
+        "when": "the Driver Agent holds its rename against the thread's text edit"
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Driver Agent saves after version match",
+        "when": "the Driver Agent rebases its answer onto the thread's version",
+        "by": [
+          {
+            "name": "Driver Agent"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0016"
+        },
+        "then": [
+          {
+            "text": "the answer is saved to the graph",
+            "id": "ST-0011"
+          },
+          {
+            "text": "the merge is noted in the thread"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator hears the axes apart",
+        "when": "the operator reads the refusal and merge notes",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0016"
+        },
+        "then": [
+          {
+            "text": "stale means the node's version drift"
+          },
+          {
+            "text": "merge means same node and field reconciliation"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "scenario": "S-0017",
+        "edge": "then",
+        "state": {
+          "text": "compatible means same node and field only"
+        }
+      }
+    }
+  ],
+  "feedback": [
+    "F-bef75194",
+    "F-f382e67c"
+  ],
+  "steps": [
+    "Add a scenario for the compatible merge axis.",
+    "Add a scenario for the rebase save axis.",
+    "Word every clause under 15 words."
+  ],
+  "after": [
+    "B-33"
+  ],
+  "persona": "Driver Agent",
+  "severity": "high",
+  "id": "B-35",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

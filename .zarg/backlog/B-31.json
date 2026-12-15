@@ -1,0 +1,55 @@
+{
+  "title": "Recorder turns answers to requirements",
+  "journey": "Talk with zarg",
+  "scenarios": [
+    {
+      "ref": "gherkin/scenario:S-0008@9472b268b8cb"
+    }
+  ],
+  "changes": [
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator answers, Driver Agent records, next question shown",
+        "when": "the operator answers the shown question",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "arrives": {
+          "id": "ST-0008"
+        },
+        "then": [
+          {
+            "text": "the Driver Agent records it as a requirement"
+          },
+          {
+            "text": "next question shown"
+          },
+          {
+            "text": "the recommended option is marked"
+          }
+        ]
+      }
+    }
+  ],
+  "feedback": [
+    "F-3d8e714c"
+  ],
+  "steps": [
+    "Change S-0008's title to answer to requirement.",
+    "Link a then where the Driver Agent records the answer.",
+    "Link a then showing the next question."
+  ],
+  "persona": "Driver Agent",
+  "severity": "high",
+  "id": "B-31",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Triage Agent"
+    }
+  ]
+}

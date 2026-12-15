@@ -1,0 +1,67 @@
+{
+  "title": "Operator reaches unsettled conflicts",
+  "journey": "",
+  "scenarios": [],
+  "changes": [
+    {
+      "tool": "add-journey",
+      "params": {
+        "name": "Escalate"
+      }
+    },
+    {
+      "tool": "add-scenario",
+      "params": {
+        "title": "Operator settles an unsettled conflict",
+        "when": "zarg hands the conflict to the operator",
+        "by": [
+          {
+            "name": "Operator"
+          }
+        ],
+        "in": [
+          {
+            "name": "Escalate"
+          }
+        ],
+        "arrives": {
+          "text": "the operator with an unsettled conflict"
+        },
+        "then": [
+          {
+            "text": "the operator settles it"
+          },
+          {
+            "text": "zarg records the operator's say"
+          }
+        ],
+        "given": []
+      }
+    },
+    {
+      "tool": "link",
+      "params": {
+        "edge": "bounds",
+        "constraint": "K-0006",
+        "journey": {
+          "id": "J-0010"
+        }
+      }
+    }
+  ],
+  "feedback": [],
+  "steps": [
+    "Add a new journey named Escalate.",
+    "Add the scenario where zarg hands an unsettled conflict to the Operator, arriving at the operator with an unsettled conflict.",
+    "Bound K-0006 onto the Escalate journey."
+  ],
+  "serves": "gherkin/constraint:K-0006@9a1ef3d92499",
+  "id": "B-27",
+  "status": "backlog",
+  "events": [
+    {
+      "what": "planned",
+      "by": "Intent Agent"
+    }
+  ]
+}

@@ -14,12 +14,30 @@
   "triage": {
     "on": true,
     "why": "ask · real 0.73",
-    "by": "agent"
+    "by": "operator"
   },
   "id": "F-f382e67c",
   "count": 2,
   "runs": [
     "rehearse:r-254dec3c",
     "rehearse:r-bc02dc92"
-  ]
+  ],
+  "updated": 1791847287904,
+  "operatorNote": "",
+  "review": {
+    "status": "accepted",
+    "revision": 1,
+    "batch": "fc46e8737586",
+    "history": [
+      {
+        "version": "322c41151b00",
+        "note": "The first save was refused as stale due to version mismatch, yet the same save now passes once edits are 'compatible'. Compatibility of content does not reconcile versions; insert a rebase/version-match step between refusal and save. / Refusal \"as stale\" is about the node being changed by another thread, while \"compatible\" is about edit content; the step treats them as one axis without saying which governs. State that stale is version drift and merge is content reconciliation, or the refusal reason reads as overwritten.",
+        "comment": "",
+        "decision": "accept",
+        "at": 1791847287904
+      }
+    ],
+    "queued": true
+  },
+  "state": "planned"
 }
